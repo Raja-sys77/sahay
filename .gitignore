@@ -1,0 +1,13 @@
+data/raw/
+*.log
+*.pt
+*.onnx
+*.engine
+*.weights
+*.bin
+__pycache__/
+*.pyc
+.pytest_cache/
+*.key
+*.pem
+id_rsa*
