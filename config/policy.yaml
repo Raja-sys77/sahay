@@ -1,0 +1,18 @@
+version: 1.0.3
+timings:
+  T_CONFIRM: 20
+  MAX_REPROMPT: 1
+  T_SUPPRESS: 900
+  T_VACANCY: 1200
+thresholds:
+  AREA_MIN: 200
+  AREA_HUMAN_ONLY: 2000
+  FACE_THRESH: 0.62
+  TEMP_HIGH: 30
+  TEMP_DWELL: 600
+limits:
+  PROMPT_CAP_PER_HOUR: 6
+quiet_hours:
+  start: "22:00"
+  end: "06:00"
+tier_overrides: {}

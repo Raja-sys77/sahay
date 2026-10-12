@@ -1,0 +1,34 @@
+scan_id: scan_20261015_1
+origin:
+  x_mm: 0
+  y_mm: 0
+  theta_deg: 0
+camera_homography:
+  - [1.0, 0.0, 0.0]
+  - [0.0, 1.0, 0.0]
+  - [0.0, 0.0, 1.0]
+zones:
+  - name: kitchen_door
+    spoken_as: "near the door"
+    polygon_mm:
+      - [1200, 300]
+      - [2100, 300]
+      - [2100, 1400]
+      - [1200, 1400]
+    exclusion: false
+  - name: couch
+    spoken_as: "by the couch"
+    polygon_mm:
+      - [300, 1800]
+      - [1500, 1800]
+      - [1500, 2800]
+      - [300, 2800]
+    exclusion: false
+  - name: bedroom_doorway
+    spoken_as: "the bedroom door"
+    polygon_mm:
+      - [2600, 200]
+      - [3200, 200]
+      - [3200, 900]
+      - [2600, 900]
+    exclusion: true
