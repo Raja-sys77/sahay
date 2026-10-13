@@ -174,7 +174,8 @@ FAILED sahay/tests/test_fsm_authz.py::test_test_t1_safety_01_exhaustive_fsm
 - [ ] Blocked — exact blocker with the real error output:
 
 ## 9. Deviations from the phase prompt
-Board run deferred pending board power-up, per user instruction.
+1. Board run deferred pending board power-up, per user instruction.
+2. Function signature `decide(event, context, policy_cfg, zones_cfg)`: added optional fourth argument `zones_cfg` to allow pure lookup of exclusion zones and spoken zone names without global state or side effects.
 
 ## 10. Git
 Commit hash(es) and messages for this phase:
