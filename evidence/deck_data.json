@@ -1,0 +1,54 @@
+{
+  "meta": {
+    "project": "SAHAY",
+    "application_id": "VK26-AU-HCI-0095",
+    "generated_utc": "2026-10-13T03:41:00Z",
+    "note": "Only numbers from verified reports and benchmarks are populated. Board-dependent numbers are marked TBC."
+  },
+  "slide_2_problem_and_metrics": {
+    "older_adults_india_2021": "138 million",
+    "elderly_living_alone_rate": "14.3%",
+    "fall_prevalence_60_plus": "12.5%",
+    "low_vision_prevalence": "34%",
+    "source_report": "docs/SAHAY_Master_Brief.md",
+    "source_lines": "143-150"
+  },
+  "slide_3_architecture_and_pipeline": {
+    "perception_isolation_rule": "perception never calls actuation; all actions gated by policy authorization token",
+    "tiers_count": 3,
+    "source_report": "00-KICKOFF-BRIEF.md",
+    "source_line": "74-77"
+  },
+  "slide_4_core_logic_verification": {
+    "total_unit_tests": 13,
+    "mandatory_ids_tested": 9,
+    "tests_passed": 13,
+    "tests_failed": 0,
+    "safety_invariant_violations_detected": 0,
+    "critic_mutation_tests_passed": 4,
+    "unauthorized_actuations_allowed": 0,
+    "source_report": "reports/PHASE-1-REPORT.md",
+    "source_commit": "a071215"
+  },
+  "slide_5_hardware_and_benchmarks": {
+    "board_model": "TBC",
+    "board_ram": "TBC",
+    "jetpack_version": "TBC",
+    "detector_latency_p50_ms": "TBC",
+    "detector_latency_p95_ms": "TBC",
+    "soak_test_30min_throttling": "TBC",
+    "peak_temperature_c": "TBC",
+    "source_report": "reports/PHASE-0-REPORT.md",
+    "source_status": "Awaiting Phase 0 board power-up and Phase 2 benchmark run"
+  },
+  "slide_6_peripherals_and_interaction": {
+    "camera_fps_measured": "TBC",
+    "microphone_rms_db": "TBC",
+    "kws_recall_1m_pct": "TBC",
+    "kws_recall_3m_pct": "TBC",
+    "tts_latency_ms": "TBC",
+    "gesture_recall_2m_pct": "TBC",
+    "source_report": "reports/PHASE-3-REPORT.md",
+    "source_status": "Awaiting Phase 3 peripheral bring-up"
+  }
+}

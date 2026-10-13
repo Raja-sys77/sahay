@@ -1,0 +1,102 @@
+flowchart TD
+  %% SAHAY System Block Diagram with Subsystem Layering
+  %% Per Master Brief Section 6.1 and Phase 8 Task 1
+
+  subgraph MECH["Mechanical Subsystem"]
+    HEAD_ENC["Fixed Sensor Head Enclosure<br/>(Wall / High Mount, Pan-Tilt Base)"]
+    LID_ENC["LiDAR Low Stand Enclosure<br/>(Floor-Plane Stand: 30-50 cm)"]
+    VENT["Passive Chimney Convection Vents"]
+  end
+
+  subgraph SENSE["Electronic / Sensing Subsystem"]
+    CAM["Camera Sensor<br/>[TBC — Phase 0/3]"]
+    MIC["Microphone Array<br/>[TBC — Phase 0/3]"]
+    LID["2D Scanning LiDAR<br/>[TBC — Phase 0/3]"]
+    TMP["Temperature Sensor (I2C)<br/>[TBC]"]
+  end
+
+  subgraph COMPUTE["Electronic / Compute Subsystem"]
+    JETSON["Jetson Compute Board<br/>(Model / RAM / JetPack: TBC)"]
+  end
+
+  subgraph PWR["Power Subsystem"]
+    MAIN_IN["12V / 19V DC Power In<br/>(External Low-Voltage Brick)"]
+    BUCK_LOGIC["5V Buck Converter<br/>(Logic & Compute)"]
+    BUCK_PERIPH["3.3V LDO / Regulators<br/>(Sensors & Actuator Control)"]
+    FUSE["Over-Current PPTC Fuse & Reverse Polarity Diode"]
+  end
+
+  subgraph LOGIC["Firmware / Logic Subsystem (On-Device Inference Stack)"]
+    subgraph PERC["Perception Layer"]
+      HAZ["Hazard Detector (FP16)"]
+      PER["Person Detector"]
+      FAC["Face Embedding & Match"]
+      GES["Gesture Recognizer"]
+      KWS["Voice Keyword Spotter (KWS)"]
+    end
+
+    subgraph GROUND["Spatial Grounding"]
+      ZMAP["Static Zone Map & Homography"]
+    end
+
+    subgraph BRAIN["Brain & Decision Layer"]
+      CTX["Context State Engine<br/>(Occupancy, Dwell, Clock)"]
+      POL["Severity Policy Engine<br/>(Pure Rule Decision Table)"]
+      FSM["Tier 1 Confirm FSM<br/>(Injected Clock, Race Protection)"]
+    end
+  end
+
+  subgraph HCI_IO["Electronic / HCI Subsystem"]
+    TTS_SPK["Audio Amplifier & Speaker<br/>(Prompt Output: TBC)"]
+    LED_CUE["RGB / Amber-Green Status LED"]
+  end
+
+  subgraph ACT_SUB["Electronic / Actuation Subsystem"]
+    AUTHZ["Authorization Token Gate<br/>(Single-use HMAC)"]
+    IR_TX["Infrared Transmitter (IR LED Driver)"]
+    STANDIN["Stand-in Test Actuator (Relay / LED Load)<br/>[actuator=STANDIN]"]
+  end
+
+  subgraph AUDIT_STOR["Storage & External Interface"]
+    AUDIT_LOG[("Local Append-Only Audit Log<br/>(JSONL with fsync)")]
+    CAREGIVER_ROADMAP["Caregiver Alert Notification<br/>[ROADMAP ONLY - Not Demoed]"]
+  end
+
+  %% Power Routing
+  MAIN_IN --> FUSE
+  FUSE --> BUCK_LOGIC & BUCK_PERIPH
+  BUCK_LOGIC -.-> JETSON
+  BUCK_PERIPH -.-> SENSE & HCI_IO & ACT_SUB
+
+  %% Sensing to Perception Dataflow
+  CAM --> HAZ & PER & FAC & GES
+  MIC --> KWS
+  LID --> ZMAP
+  TMP --> CTX
+
+  %% Grounding & Context
+  HAZ & PER --> ZMAP
+  ZMAP --> CTX
+  FAC --> CTX
+  CTX --> POL
+
+  %% Severity Tier Routing
+  POL -- "Tier 1: Routine (Prompt & Confirm)" --> FSM
+  POL -- "Tier 2: Ambient (Act Silently)" --> AUTHZ
+  POL -- "Tier 3: Safety-Adjacent (Act & Escalate)" --> AUTHZ
+  POL -. "Tier 3 Alert" .-> CAREGIVER_ROADMAP
+
+  %% HCI Confirmation Loop
+  FSM -- "Prompt Text" --> TTS_SPK
+  FSM -- "Visual Cue" --> LED_CUE
+  KWS -- "Voice 'yes'/'no'" --> FSM
+  GES -- "Gesture thumbs-up/palm" --> FSM
+
+  %% Actuation Authority
+  FSM -- "Issue Auth Token" --> AUTHZ
+  AUTHZ --> IR_TX & STANDIN
+
+  %% Audit Logging
+  POL --> AUDIT_LOG
+  AUTHZ --> AUDIT_LOG
+  STANDIN --> AUDIT_LOG
