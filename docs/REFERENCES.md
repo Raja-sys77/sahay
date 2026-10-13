@@ -23,18 +23,17 @@
 
 ---
 
-## 2. Software Frameworks & Licensing Check
+## 2. Software Frameworks & Licensing Verification
 
-All software components integrated or targeted for integration comply with the permissive license policy (no AGPL or GPL code permitted in the repository):
+Licenses verified directly from local package dist-info files on host:
 
-| Component / Library | Purpose in SAHAY | License | Verification Source |
-|---|---|---|---|
-| **Python Standard Library (dataclasses, hmac, json)** | Core schemas, tokens, audit logging | PSF License 2.0 (Permissive) | Python Software Foundation |
-| **PyYAML** | Configuration loading (`policy.yaml`, `zones.yaml`) | MIT License | Official PyPI metadata & repo license |
-| **pytest** | Deterministic unit & safety testing | MIT License | Official pytest source license |
-| **OpenCV (`cv2`)** | Camera capture, homography calibration | Apache License 2.0 | OpenCV repository `LICENSE` |
-| **NumPy** | Array manipulations & embedding operations | BSD 3-Clause | NumPy repository `LICENSE.txt` |
-| **ZeroMQ (`pyzmq`)** | Inter-process message passing broker | BSD 3-Clause / LGPL (pyzmq is BSD-3-Clause) | PyZMQ source repo `LICENSE.BSD` |
+| Component / Library | Purpose in SAHAY | Declared License | Verified Local License File & Quoted First Line | Verification Status |
+|---|---|---|---|---|
+| **pytest** | Deterministic unit & safety testing | MIT License | File: `/home/magiclab/.local/lib/python3.10/site-packages/pytest-9.1.1.dist-info/licenses/LICENSE`<br>First Line: `"The MIT License (MIT)"` | **VERIFIED** |
+| **NumPy (`numpy`)** | Array manipulation & embeddings | BSD 3-Clause | File: `/home/magiclab/.local/lib/python3.10/site-packages/numpy-1.26.4.dist-info/LICENSE.txt`<br>First Line: `"Copyright (c) 2005-2023, NumPy Developers."` | **VERIFIED** |
+| **PyYAML (`yaml`)** | Configuration loading (`policy.yaml`, `zones.yaml`) | MIT License | System debian package (`python3-yaml`). File: `/usr/share/doc/python3-yaml/copyright`<br>License section: `"MIT License"` | **VERIFIED** |
+| **OpenCV (`cv2`)** | Camera capture & homography | Apache 2.0 / BSD | Host package metadata not installed in user site; targeted for board JetPack runtime. | **UNVERIFIED (Targeted for Board)** |
+| **ZeroMQ (`pyzmq`)** | Multi-process IPC broker | BSD 3-Clause / LGPL | Host package metadata not installed in user site; targeted for board runtime. | **UNVERIFIED (Targeted for Board)** |
 
 ---
 

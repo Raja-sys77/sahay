@@ -33,7 +33,7 @@
 - **Commit:** `242f85e` (`feat(compliance): Worker C deliver BOM, FMEA, standards list, references, and human todo checklist`)
 
 ### 4. Reviewer (`reviewer`)
-- Audited repository files: confirmed all 11 required deliverables exist in their designated directories (`evidence/`, `hardware/`, `docs/`, `cad/`).
+- Audited repository files: confirmed all 12 required design artifacts exist on disk in their designated directories (`evidence/`, `hardware/`, `docs/`, `cad/`).
 - Verified that all schemas, markdown formatting, and table columns conform to the Kickoff Brief and Phase 8 prompt.
 
 ### 5. Critic (`critic`)

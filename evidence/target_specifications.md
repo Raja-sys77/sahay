@@ -3,6 +3,10 @@
 **Date/time:** Tue Oct 13 03:40:30 UTC 2026  
 **Document status:** Phase 8 Deliverable (Hardware unmeasured facts tagged `TBC` per Kickoff Brief §4 and Phase 8 instructions).
 
+> [!WARNING]
+> **PROVISIONAL SPECIFICATIONS BANNER:**
+> All hardware parameters marked `TBC` (compute board model, RAM size, JetPack OS version, sensor resolutions, audio interfaces, and thermal soak behavior) are provisional design targets and have not been measured on physical hardware. They must be empirically measured and verified in Phase 0, 2, and 3 upon board power-up.
+
 | Subsystem / Metric | Parameter | Target Gate (Master Brief 8.3 & 6.8) | Selected Hardware / Protocol / Implementation | Status / Provenance |
 |---|---|---|---|---|
 | **Compute** | Board Model & Architecture | ARM64 / Jetson-class, FP16 GPU inference | NVIDIA Jetson board | `TBC` (Board unpowered in Phase 0) |

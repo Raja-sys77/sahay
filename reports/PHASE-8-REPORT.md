@@ -141,7 +141,20 @@ Commit hash(es) and messages for this phase:
 - `e76ac65` `feat(hardware): Worker B deliver low-voltage wiring notes, KiCad schematic, ERC status report, and enclosure design brief`
 - `242f85e` `feat(compliance): Worker C deliver BOM, FMEA, standards list, references, and human todo checklist`
 
-## 11. STOP gate
+## 11. Verification Follow-up Table (Items 1–8)
+
+| Item # | Verification / Fix Task | Status | Evidence / Notes |
+|---|---|---|---|
+| **1** | Git history audit (`git log -10`, `git show --stat`) | **DONE** | Log shows clean progression across commits `fa30f61`, `e76ac65`, `242f85e`, `39784ab` with author `Raja-sys77`. |
+| **2** | Remove IEEE 2089-2021 from `docs/STANDARDS.md` | **DONE** | IEEE 2089 removed completely. Exact titles and verified official webstore URLs provided for IEC 62368-1, ISO 9241-210, IEC 60825-1. |
+| **3** | Parse checks (JSON, CSV columns, KiCad parens, Mermaid) | **DONE** | `deck_data.json` valid JSON; `BOM.csv` exactly 7 columns across all 19 rows; `sahay.kicad_sch` matched 120/120 parens; Mermaid CLI `mmdc` NOT RUN (not installed on host). |
+| **4** | FMEA citation check & Status column in `docs/FMEA.md` | **DONE** | Audited via script: all 9 files exist; all cited tests confirmed in `pytest -v` output. Status column added: 7 IMPLEMENTED+TESTED, 1 PLANNED (watchdog), 1 DESIGNED NOT IMPLEMENTED (mains rule). |
+| **5** | License evidence in `docs/REFERENCES.md` | **DONE** | Quoted exact first lines from local package files for `pytest` ("The MIT License (MIT)"), `numpy` ("Copyright (c) 2005-2023, NumPy Developers"), and `python3-yaml` copyright. Uninstalled packages tagged UNVERIFIED. |
+| **6** | PROVISIONAL banners in wiring notes, enclosure brief, target specs | **DONE** | Banners added. Envelope labeled "provisional design target, not derived from measured hardware". Thermal claims deleted and marked unmeasured. |
+| **7** | Statement on `.STEP` file | **DONE** | Confirmed 0 `.STEP` files produced (`find` returned empty). Brief delivered in `cad/ENCLOSURE_BRIEF.md` for human CAD modeling. |
+| **8** | Deliverable count verification & correction | **DONE** | Exactly 12 design artifacts verified on disk across `evidence/`, `hardware/`, `docs/`, `cad/`. Counts corrected. |
+
+## 12. STOP gate
 Do not continue to other phases. Wait for the human.
 
 **Open questions for the human:**

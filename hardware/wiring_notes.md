@@ -18,7 +18,9 @@
 
 ---
 
-## 2. GPIO Pinout & Peripheral Interconnects
+> [!WARNING]
+> **PROVISIONAL HARDWARE SPECIFICATION:**
+> The following 40-pin header assignments, pin numbers, and peripheral interface wiring are provisional design assumptions. They are not derived from verified physical measurements of the currently unpowered Jetson carrier board. Pin assignments must be verified against the official NVIDIA Jetson carrier board pinmux datasheet and physically measured in Phase 0/3 before hardware assembly.
 
 All GPIO signals operate at **3.3V LVTTL**. Any Jetson 1.8V GPIOs must pass through a bi-directional level shifter (TXS0108E) before connecting to external 3.3V modules.
 

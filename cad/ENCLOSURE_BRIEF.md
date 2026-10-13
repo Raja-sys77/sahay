@@ -21,10 +21,14 @@ SAHAY employs a two-enclosure architecture per Master Brief Chapter 10 and Kicko
   - Accommodates front-facing camera module (PCB size ~38 mm × 38 mm or standard USB webcam barrel).
   - Accommodates audio microphone array (stereo or 4-mic linear array ~80 mm × 20 mm).
   - Accommodates carrier daughterboard (relay, IR LED, status LEDs).
+> [!WARNING]
+> **PROVISIONAL ENCLOSURE SPECIFICATION:**
+> The 125 × 110 × 75 mm envelope is a **provisional design target, not derived from measured hardware**. Physical board dimensions, camera mount screw pitch, and heatsink clearance must be verified against physical hardware in Phase 0 before final 3D printing.
+
 - **External Envelope (Bounding Box):**
-  - **Width:** 125 mm
-  - **Depth:** 110 mm
-  - **Height:** 75 mm
+  - **Width:** 125 mm (provisional design target)
+  - **Depth:** 110 mm (provisional design target)
+  - **Height:** 75 mm (provisional design target)
   - **Wall Thickness:** 2.5 mm (recommended for FDM 3D printing in PETG or ABS).
 
 ---
@@ -34,7 +38,7 @@ SAHAY employs a two-enclosure architecture per Master Brief Chapter 10 and Kicko
 - **Thermal Strategy:** Passive chimney-effect convection cooling.
   - **Intake:** Slotted grille (1.5 mm wide ribs, total aperture area ≥ 1800 mm²) situated along the bottom underside of the enclosure.
   - **Exhaust:** Chimney exhaust louvers located on top rear face directly above the Jetson SoC heatsink fin array.
-  - **Thermal Reserve Note:** Jetson TDP is typically 10W–15W. While Phase 2 benchmark soak will measure exact board thermal equilibrium (`TBC`), passive convective ducting ensures no hot air pocketing occurs over the RAM/SoC.
+  - **Ventilation Note:** Passive convective ducting provides unforced airflow channels over the heatsink. Thermal performance has not been measured (board is unpowered); thermal equilibrium and soak behavior will be measured in Phase 2.
 
 ---
 
