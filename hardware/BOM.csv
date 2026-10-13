@@ -1,0 +1,19 @@
+Component,Exact Part/Model,Quantity,Source (Local/Imported),Lead Time,Unit Cost (INR),Status
+Compute Carrier & Module,"NVIDIA Jetson Board (Model: TBC)",1,Imported,TBC,,UNPRICED
+2D Scanning LiDAR,"2D Scanning LiDAR (Model: TBC)",1,Imported,TBC,,UNPRICED
+Perception Camera,"USB / CSI Camera Module (Model: TBC)",1,Local/Imported,TBC,,UNPRICED
+Audio Microphone,"Far-Field USB Microphone / Array (Model: TBC)",1,Local/Imported,TBC,,UNPRICED
+Audio Speaker,"Mini USB / 3.5mm Powered Speaker (Model: TBC)",1,Local,TBC,,UNPRICED
+Step-Down Buck Regulator,MP1584 / LM2596 5V 3A DC-DC Buck Module,1,Local,TBC,,UNPRICED
+Linear Voltage Regulator,AMS1117-3.3 SOT-223,1,Local,TBC,,UNPRICED
+Transistor (IR Driver),2N2222 NPN BJT TO-92,1,Local,TBC,,UNPRICED
+Infrared LED,TSAL6200 940nm 5mm IR Emitter,1,Local,TBC,,UNPRICED
+Small Signal MOSFET,2N7002 N-Channel SOT-23,1,Local,TBC,,UNPRICED
+Stand-in Actuator Relay,5V SPDT Subminiature Relay (SRD-05VDC-SL-C),1,Local,TBC,,UNPRICED
+Status Indicator LED (Amber),3mm Diffused Amber LED,1,Local,TBC,,UNPRICED
+Status Indicator LED (Green),3mm Diffused Green LED,1,Local,TBC,,UNPRICED
+Resistor Assortment,Through-hole Resistors (1k 100k 220 33 Ohm),10,Local,TBC,,UNPRICED
+Flyback / Clamping Diodes,1N4148 / 1N4007 Diodes,2,Local,TBC,,UNPRICED
+Enclosure Filament,PETG 3D Printing Filament (1kg Spool),0.2,Local,TBC,,UNPRICED
+Mounting Hardware,M3 Heat-Set Brass Inserts & Screws,8,Local,TBC,,UNPRICED
+Power Supply Adapter,12V 3A DC Barrel Jack AC-DC Adapter,1,Local,TBC,,UNPRICED
