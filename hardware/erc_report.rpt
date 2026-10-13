@@ -1,0 +1,21 @@
+# KiCad Electrical Rules Check (ERC) Status Report
+
+**Document:** `hardware/erc_report.rpt`  
+**Date/time:** Tue Oct 13 03:41:20 UTC 2026  
+**Status:** ERC NOT RUN (Host environment fact)
+
+## Environment Check
+Command executed on host PC:
+```bash
+kicad-cli --version
+```
+Output:
+```
+bash: line 1: kicad-cli: command not found
+```
+
+## Note for Team & Stage 2 Evidence Pack
+KiCad CLI is not installed on the host machine. In accordance with STANDING-RULES.md §1 (No fabrication) and the kickoff instructions:
+- ERC execution is honestly reported as **NOT RUN**.
+- The KiCad schematic source (`hardware/sahay.kicad_sch`) has been synthesized in native format v20230121.
+- Human action item: Open `hardware/sahay.kicad_sch` in the desktop KiCad IDE, run the graphical ERC, and capture the real ERC window screenshot for the Stage 2 presentation deck.

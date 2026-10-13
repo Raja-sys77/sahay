@@ -1,0 +1,65 @@
+(kicad_sch (version 20230121) (generator "sahay_eda_synth")
+
+  (uuid "d7189a42-9f33-4f51-b841-a189b78e8211")
+
+  (paper "A4")
+
+  (title_block
+    (title "SAHAY — Low-Voltage Interface & Sensor Carrier Schematic")
+    (date "2026-10-13")
+    (rev "v1.0")
+    (company "SAHAY Project Team (Application ID: VK26-AU-HCI-0095)")
+    (comment 1 "Mains section installer-wired, not part of this schematic.")
+    (comment 2 "All circuits shown operate at low voltage (<= 12V DC).")
+    (comment 3 "Draft schematic: Open in KiCad desktop to inspect and verify.")
+  )
+
+  (sheet_instances
+    (path "/" (page "1"))
+  )
+
+  ;; Symbols and Netlist for Carrier Interface
+  ;; Jetson 40-pin header breakdown, Power regulation, IR driver, Stand-in relay driver, Status LEDs
+
+  (symbol (lib_id "Connector_Generic:Conn_02x20_Odd_Even") (at 60 80 0) (unit 1)
+    (in_bom yes) (on_board yes) (dnp no)
+    (uuid "00000000-0000-0000-0000-0000634a0001")
+    (property "Reference" "J1" (at 60 40 0) (effects (font (size 1.27 1.27))))
+    (property "Value" "Jetson_40Pin_Header" (at 60 43 0) (effects (font (size 1.27 1.27))))
+    (property "Footprint" "Connector_PinHeader_2.54mm:PinHeader_2x20_P2.54mm_Vertical" (at 60 80 0) (effects (hide yes)))
+  )
+
+  (symbol (lib_id "Device:R") (at 120 70 0) (unit 1)
+    (in_bom yes) (on_board yes) (dnp no)
+    (uuid "00000000-0000-0000-0000-0000634a0002")
+    (property "Reference" "R1" (at 120 66 0) (effects (font (size 1.27 1.27))))
+    (property "Value" "1k" (at 120 68 0) (effects (font (size 1.27 1.27))))
+  )
+
+  (symbol (lib_id "Transistor_BJT:2N2222") (at 135 75 0) (unit 1)
+    (in_bom yes) (on_board yes) (dnp no)
+    (uuid "00000000-0000-0000-0000-0000634a0003")
+    (property "Reference" "Q1" (at 135 70 0) (effects (font (size 1.27 1.27))))
+    (property "Value" "2N2222_NPN" (at 135 72 0) (effects (font (size 1.27 1.27))))
+  )
+
+  (symbol (lib_id "Device:LED") (at 135 60 0) (unit 1)
+    (in_bom yes) (on_board yes) (dnp no)
+    (uuid "00000000-0000-0000-0000-0000634a0004")
+    (property "Reference" "D1" (at 135 55 0) (effects (font (size 1.27 1.27))))
+    (property "Value" "IR_LED_940nm" (at 135 57 0) (effects (font (size 1.27 1.27))))
+  )
+
+  (symbol (lib_id "Relay:Relay_SPDT") (at 170 80 0) (unit 1)
+    (in_bom yes) (on_board yes) (dnp no)
+    (uuid "00000000-0000-0000-0000-0000634a0005")
+    (property "Reference" "K1" (at 170 70 0) (effects (font (size 1.27 1.27))))
+    (property "Value" "SPDT_5V_Relay_LowVoltageLoadOnly" (at 170 72 0) (effects (font (size 1.27 1.27))))
+  )
+
+  (text "NOTICE: All relay switched loads are strictly low-voltage test indicators (5V/12V DC).\nMains-voltage wiring is installer-installed and explicitly excluded from this schematic."
+    (at 100 160 0)
+    (effects (font (size 2.0 2.0) (bold yes)))
+    (uuid "00000000-0000-0000-0000-0000634a0006")
+  )
+)
