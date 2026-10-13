@@ -126,8 +126,8 @@ sahay/hardware/BOM.csv:19:Power Supply Adapter,12V 3A DC Barrel Jack AC-DC Adapt
 | A3 | ERC output saved and quoted. | PASS (Reported as NOT RUN due to missing kicad-cli) | Section 4.2 & `hardware/erc_report.rpt` |
 
 ## 8. Honest status
-- [x] Fully complete and verified (Host-side evidence pack deliverables complete. Board entries tagged TBC awaiting board power-up).
-- [ ] Partially complete — exactly what remains:
+- [ ] Fully complete and verified
+- [x] Partially complete — exactly what remains: Hardware fact confirmation from Phase 0/3 board audit (board model, camera, mic, speaker, LiDAR specs, benchmarks, and real unit listings remain TBC / UNPRICED until board is powered on).
 - [ ] Blocked — exact blocker with the real error output:
 
 ## 9. Deviations from the phase prompt
