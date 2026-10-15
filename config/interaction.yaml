@@ -1,0 +1,24 @@
+# config/interaction.yaml - Interaction thresholds and parameters
+# Owned by Worker D. Preserves frozen policy.yaml per governance rules.
+
+voice:
+  keywords:
+    confirm: ["yes", "proceed", "clean", "confirm"]
+    decline: ["no", "cancel", "stop", "decline"]
+  min_confidence: 0.80
+  energy_threshold_rms: 0.015
+  sample_rate_hz: 16000
+
+gesture:
+  gestures:
+    confirm: ["thumbs_up", "nod"]
+    decline: ["open_palm", "shake_head"]
+  min_confidence: 0.85
+  min_hold_frames: 5
+
+feedback:
+  tts_rate_wpm: 150
+  tts_volume: 0.9
+  led_indicator_gpio:
+    amber_pin: 18
+    green_pin: 23
