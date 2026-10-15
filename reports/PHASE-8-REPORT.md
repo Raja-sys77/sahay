@@ -99,18 +99,18 @@ sahay/hardware/BOM.csv:19:Power Supply Adapter,12V 3A DC Barrel Jack AC-DC Adapt
 ## 5. Evidence artifacts
 | Artifact | Absolute path | Size | Timestamp | How to verify independently |
 |---|---|---|---|---|
-| System block diagram | `/home/magiclab/raja/Raja/vishy/sahay/evidence/system_block_diagram.mmd` | 3160 B | 2026-10-13 03:40 UTC | Inspect Mermaid source |
-| Target specs table | `/home/magiclab/raja/Raja/vishy/sahay/evidence/target_specifications.md` | 3580 B | 2026-10-13 03:40 UTC | `cat evidence/target_specifications.md` |
-| Deck data JSON | `/home/magiclab/raja/Raja/vishy/sahay/evidence/deck_data.json` | 1850 B | 2026-10-13 03:41 UTC | `jq . evidence/deck_data.json` |
-| KiCad schematic | `/home/magiclab/raja/Raja/vishy/sahay/hardware/sahay.kicad_sch` | 2650 B | 2026-10-13 03:41 UTC | Open in KiCad Desktop |
-| Wiring notes | `/home/magiclab/raja/Raja/vishy/sahay/hardware/wiring_notes.md` | 3980 B | 2026-10-13 03:41 UTC | `cat hardware/wiring_notes.md` |
-| ERC status report | `/home/magiclab/raja/Raja/vishy/sahay/hardware/erc_report.rpt` | 920 B | 2026-10-13 03:41 UTC | `cat hardware/erc_report.rpt` |
-| Enclosure design brief | `/home/magiclab/raja/Raja/vishy/sahay/cad/ENCLOSURE_BRIEF.md` | 3210 B | 2026-10-13 03:41 UTC | `cat cad/ENCLOSURE_BRIEF.md` |
-| Bill of Materials | `/home/magiclab/raja/Raja/vishy/sahay/hardware/BOM.csv` | 1480 B | 2026-10-13 03:42 UTC | `cat hardware/BOM.csv` |
-| FMEA table | `/home/magiclab/raja/Raja/vishy/sahay/docs/FMEA.md` | 4250 B | 2026-10-13 03:42 UTC | `cat docs/FMEA.md` |
-| Standards list | `/home/magiclab/raja/Raja/vishy/sahay/docs/STANDARDS.md` | 2480 B | 2026-10-13 03:42 UTC | `cat docs/STANDARDS.md` |
-| References list | `/home/magiclab/raja/Raja/vishy/sahay/docs/REFERENCES.md` | 3100 B | 2026-10-13 03:42 UTC | `cat docs/REFERENCES.md` |
-| Human to-do checklist | `/home/magiclab/raja/Raja/vishy/sahay/evidence/HUMAN-TODO.md` | 2850 B | 2026-10-13 03:42 UTC | `cat evidence/HUMAN-TODO.md` |
+| System block diagram | `/home/magiclab/raja/Raja/vishy/sahay/evidence/system_block_diagram.mmd` | 3286 B | 2026-10-13 03:40 UTC | Inspect Mermaid source |
+| Target specs table | `/home/magiclab/raja/Raja/vishy/sahay/evidence/target_specifications.md` | 3475 B | 2026-10-13 06:50 UTC | `cat evidence/target_specifications.md` |
+| Deck data JSON | `/home/magiclab/raja/Raja/vishy/sahay/evidence/deck_data.json` | 1909 B | 2026-10-13 03:40 UTC | `jq . evidence/deck_data.json` |
+| KiCad schematic | `/home/magiclab/raja/Raja/vishy/sahay/hardware/sahay.kicad_sch` | 2829 B | 2026-10-13 03:41 UTC | Open in KiCad Desktop |
+| Wiring notes | `/home/magiclab/raja/Raja/vishy/sahay/hardware/wiring_notes.md` | 4719 B | 2026-10-13 06:49 UTC | `cat hardware/wiring_notes.md` |
+| ERC status report | `/home/magiclab/raja/Raja/vishy/sahay/hardware/erc_report.rpt` | 848 B | 2026-10-13 03:41 UTC | `cat hardware/erc_report.rpt` |
+| Enclosure design brief | `/home/magiclab/raja/Raja/vishy/sahay/cad/ENCLOSURE_BRIEF.md` | 4028 B | 2026-10-13 06:50 UTC | `cat cad/ENCLOSURE_BRIEF.md` |
+| Bill of Materials | `/home/magiclab/raja/Raja/vishy/sahay/hardware/BOM.csv` | 1756 B | 2026-10-13 04:11 UTC | `cat hardware/BOM.csv` |
+| FMEA table | `/home/magiclab/raja/Raja/vishy/sahay/docs/FMEA.md` | 4289 B | 2026-10-13 06:48 UTC | `cat docs/FMEA.md` |
+| Standards list | `/home/magiclab/raja/Raja/vishy/sahay/docs/STANDARDS.md` | 2282 B | 2026-10-13 06:47 UTC | `cat docs/STANDARDS.md` |
+| References list | `/home/magiclab/raja/Raja/vishy/sahay/docs/REFERENCES.md` | 3284 B | 2026-10-13 06:49 UTC | `cat docs/REFERENCES.md` |
+| Human to-do checklist | `/home/magiclab/raja/Raja/vishy/sahay/evidence/HUMAN-TODO.md` | 2708 B | 2026-10-13 03:42 UTC | `cat evidence/HUMAN-TODO.md` |
 
 ## 6. Verification performed
 - Audited all 10 Phase 8 task requirements.

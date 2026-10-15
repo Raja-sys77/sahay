@@ -1,8 +1,8 @@
-# SAHAY — References and External Sources List
+# SAHAY — Sources and Licence Status
 
 **Document:** `docs/REFERENCES.md`  
-**Phase:** Phase 8 Deliverable (Worker C)  
-**Status:** Verified Sources, Citations & Software Licenses
+**Phase:** Phase 8 Deliverable  
+**Status:** Sources, Licences, and Pending Decisions
 
 ---
 
@@ -25,15 +25,16 @@
 
 ## 2. Software Frameworks & Licensing Verification
 
-Licenses verified directly from local package dist-info files on host:
+Licenses inspected on host and board filesystems:
 
-| Component / Library | Purpose in SAHAY | Declared License | Verified Local License File & Quoted First Line | Verification Status |
+| Component / Library | Purpose in SAHAY | Declared License | Verified Location & Quoted First Line | Verification Status |
 |---|---|---|---|---|
-| **pytest** | Deterministic unit & safety testing | MIT License | File: `/home/magiclab/.local/lib/python3.10/site-packages/pytest-9.1.1.dist-info/licenses/LICENSE`<br>First Line: `"The MIT License (MIT)"` | **VERIFIED** |
-| **NumPy (`numpy`)** | Array manipulation & embeddings | BSD 3-Clause | File: `/home/magiclab/.local/lib/python3.10/site-packages/numpy-1.26.4.dist-info/LICENSE.txt`<br>First Line: `"Copyright (c) 2005-2023, NumPy Developers."` | **VERIFIED** |
-| **PyYAML (`yaml`)** | Configuration loading (`policy.yaml`, `zones.yaml`) | MIT License | System debian package (`python3-yaml`). File: `/usr/share/doc/python3-yaml/copyright`<br>License section: `"MIT License"` | **VERIFIED** |
-| **OpenCV (`cv2`)** | Camera capture & homography | Apache 2.0 / BSD | Host package metadata not installed in user site; targeted for board JetPack runtime. | **UNVERIFIED (Targeted for Board)** |
-| **ZeroMQ (`pyzmq`)** | Multi-process IPC broker | BSD 3-Clause / LGPL | Host package metadata not installed in user site; targeted for board runtime. | **UNVERIFIED (Targeted for Board)** |
+| **pytest** | Deterministic unit & safety testing | MIT License | Host: `/home/magiclab/.local/lib/python3.10/site-packages/pytest-9.1.1.dist-info/licenses/LICENSE`<br>First Line: `"The MIT License (MIT)"` | **VERIFIED** |
+| **NumPy (`numpy`)** | Array manipulation in abstract interfaces & fake drivers | BSD 3-Clause | Board: `/home/orin/.local/lib/python3.10/site-packages/numpy-2.2.6.dist-info/LICENSE.txt`<br>First Line: `"Copyright (c) 2005-2024, NumPy Developers."` | **VERIFIED** |
+| **PyYAML (`yaml`)** | Configuration loading (`policy.yaml`, `zones.yaml`) | MIT License | Host: `/usr/share/doc/python3-yaml/copyright`<br>License section: `"MIT License"` | **VERIFIED** |
+| **OpenCV (`opencv_contrib_python`)** | Vision processing & camera capture | MIT / Apache 2.0 / BSD | Board: `/home/orin/.local/lib/python3.10/site-packages/opencv_contrib_python-5.0.0.93.dist-info/LICENSE.txt`<br>First Line: `"MIT License"` | **VERIFIED** |
+| **Ultralytics YOLOv8 (`yolov8n`)** | Stand-in hazard detector baseline (benchmarking only) | AGPL-3.0 / Enterprise | Board: `/home/orin/.local/lib/python3.10/site-packages/ultralytics-8.4.138.dist-info/licenses/LICENSE`<br>First Line: `"GNU AFFERO GENERAL PUBLIC LICENSE"` | **LICENCE DECISION PENDING.** Prohibited for final production under Standing Rules §10; used only as uncommitted stand-in until human selects permissive replacement (e.g., YOLOX / Apache-2.0). |
+| **ZeroMQ (`pyzmq`)** | Multi-process IPC broker | BSD 3-Clause / LGPL | Target runtime dependency for Phase 7 broker; package metadata not yet installed. | **NOT INSTALLED ON BOARD** |
 
 ---
 
@@ -42,6 +43,9 @@ Licenses verified directly from local package dist-info files on host:
 1. **NVIDIA Jetson Linux Developer Guide:**
    - URL: `https://docs.nvidia.com/jetson/`
    - Scope: JetPack L4T kernel documentation, GPIO memory mapping, NVidia nvpmodel power modes.
-2. **Vishay Semiconductors TSAL6200 High Speed Infrared Emitting Diode Datasheet:**
-   - Document: Rev. 2.5, Vishay Intertechnology, Inc.
-   - Scope: 940 nm peak wavelength, 30° half intensity angle, forward voltage 1.35V.
+2. **Vishay Semiconductors TSAL6200 High Speed Infrared Emitting Diode Datasheet (Document Number: 81010):**
+   - Datasheet Document Number: 81010, Vishay Intertechnology.
+   - Angle of half intensity: $\phi = \pm 17^\circ$ (per datasheet table: "Angle of half intensity: $\pm 17^\circ$").
+   - Forward voltage: $V_F = 1.35\text{ V}$ typical ($1.6\text{ V}$ max at $I_F = 100\text{ mA}$).
+   - Peak wavelength: $\lambda_p = 940\text{ nm}$.
+   - Photobiological eye safety: Subject to IEC 62471 (Exempt Group).

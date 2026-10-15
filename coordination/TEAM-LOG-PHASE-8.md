@@ -27,8 +27,8 @@
 - **Delivered:**
   - `hardware/BOM.csv`: All 18 line items formatted with empty unit costs and marked `UNPRICED` per standing rules. Unmeasured hardware marked `TBC`.
   - `docs/FMEA.md`: 9 detailed failure modes directly linking failure causes to codebase files and passing pytest IDs.
-  - `docs/STANDARDS.md`: Evaluated 5 industry standards (IEC 62368-1, ISO 13849-1, ISO 9241-210, IEC 60825-1, IEEE 2089-2021) with explicit "Considered" design status and zero false compliance claims.
-  - `docs/REFERENCES.md`: Verified demographic citations, hardware datasheets, and software licenses (MIT, Apache 2.0, BSD 3-Clause).
+  - `docs/STANDARDS.md`: Evaluated 4 industry standards (IEC 62368-1:2018, ISO 9241-210:2019, IEC 60825-1:2014, IEC 62471:2006) with explicit "Considered" design status and zero false compliance claims (IEEE 2089 removed as inapplicable to older adults).
+  - `docs/REFERENCES.md`: Documented demographic citations, hardware datasheets (TSAL6200 half-angle ±17°), and software licence statuses (including AGPL decision pending on Ultralytics YOLOv8).
   - `evidence/HUMAN-TODO.md`: Human tasks checklist including Application ID **VK26-AU-HCI-0095**, ID badge photos, CAD/KiCad session screenshots, and GitHub push.
 - **Commit:** `242f85e` (`feat(compliance): Worker C deliver BOM, FMEA, standards list, references, and human todo checklist`)
 

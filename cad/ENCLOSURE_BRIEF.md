@@ -35,17 +35,18 @@ SAHAY employs a two-enclosure architecture per Master Brief Chapter 10 and Kicko
 
 ## 3. Thermal Management & Ventilation Design
 
-- **Thermal Strategy:** Passive chimney-effect convection cooling.
-  - **Intake:** Slotted grille (1.5 mm wide ribs, total aperture area ≥ 1800 mm²) situated along the bottom underside of the enclosure.
-  - **Exhaust:** Chimney exhaust louvers located on top rear face directly above the Jetson SoC heatsink fin array.
-  - **Ventilation Note:** Passive convective ducting provides unforced airflow channels over the heatsink. Thermal performance has not been measured (board is unpowered); thermal equilibrium and soak behavior will be measured in Phase 2.
+- **Thermal Strategy:** Active fan-assisted cooling with forced convective ducting.
+  - Phase 2 hardware measurements confirmed that the Jetson Orin Nano developer kit features an active fan controlled by `nvfancontrol` (PWM duty cycle 66–70).
+  - **Intake:** Unobstructed fresh air intake grill positioned directly opposite the fan hub.
+  - **Exhaust:** Dedicated exhaust vents aligned with the heatsink fin discharge to prevent heated air recirculation inside the enclosure.
+  - **Ventilation Note:** PROVISIONAL specification. The fan requires unobstructed intake and exhaust paths. Exact fan cowl clearance must be verified against physical board measurements before final 3D printing.
 
 ---
 
 ## 4. Optical and Acoustic Apertures
 
 1. **Camera Window:** 28 mm circular aperture with an interior retaining bezel for 90° FOV lens clearance without edge vignetting.
-2. **Infrared Emitter:** 5 mm front-facing domed port for 940 nm IR LED with a wide-angle dispersion cone (30° half-angle).
+2. **Infrared Emitter:** 5 mm front-facing domed port for 940 nm IR LED (TSAL6200, half-intensity angle $\phi = \pm 17^\circ$ per Vishay Document Number 81010).
 3. **Microphone Ports:** Two 2.5 mm acoustic guide holes aligned with the electret/MEMS microphone capsules, backed by dust-protective acoustic mesh (Saati Acoustex or equivalent).
 4. **Visual Indicator Port:** Front-facing dual 3 mm light pipe channel for status LED visibility across the room.
 
@@ -61,7 +62,7 @@ SAHAY employs a two-enclosure architecture per Master Brief Chapter 10 and Kicko
 ## 6. LiDAR Stand Enclosure Brief (Low Stand: 30–50 cm)
 
 - **Base Footprint:** 140 mm diameter tripod or weighted circular base.
-- **Top Mount:** 3-point mounting pattern matching standard 2D scanning LiDAR units (RPLiDAR A1 / YDLIDAR) with clear 360° optical beam clearance.
+- **Top Mount:** Generic mounting flange with 360° optical beam clearance. (Specific screw pitch and PCD mounting pattern: PROVISIONAL / TBC until physical LiDAR hardware model is detected and verified against its manufacturer datasheet).
 - **Cable Egress:** Internal central conduit channel (diameter 12 mm) routing USB/UART data and 5V power cables cleanly down to the base.
 
 ---
