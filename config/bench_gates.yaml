@@ -1,38 +1,39 @@
-# config/bench_gates.yaml - Latency and Thermal Quality Gates
-# Derived strictly from Master Brief §8.3 (Gates B1 through B7)
+# config/bench_gates.yaml - Benchmark Plan and Quality Gates
+# Aligned strictly with Master Brief §8.3 (Benchmarks B1 through B7)
 gates:
-  B1_hazard_detector_latency_ms:
-    metric: "yolo_detector_p95_ms"
-    max_value: 30.0
+  B1_isolated_latency:
+    metric: "isolated_p95_ms"
     unit: "ms"
-    description: "Hazard detector latency on board (standalone)"
-  B2_face_encoder_latency_ms:
-    metric: "face_encoder_p95_ms"
-    max_value: 20.0
+    description: "Per-model latency, isolated, FP16 (500 frames each, report p50/p95). Baseline measurement."
+    internal_detector_target_ms: 30.0
+  B2_concurrent_latency:
+    metric: "concurrent_hazard_p95_ms"
+    max_value: 700.0
     unit: "ms"
-    description: "Face recognition / embedding latency (standalone)"
-  B3_gesture_recognizer_latency_ms:
-    metric: "gesture_recognizer_p95_ms"
-    max_value: 25.0
-    unit: "ms"
-    description: "Gesture classifier latency (standalone)"
-  B4_concurrency_degradation_pct:
-    metric: "concurrent_latency_degradation_pct"
-    max_value: 25.0
+    description: "Concurrent latency under realistic schedule (30-min soak, p95). Gate: hazard p95 <= 700 ms."
+  B3_e2e_detection_to_prompt:
+    metric: "e2e_prompt_p95_s"
+    max_value: 2.0
+    unit: "s"
+    description: "Detection to prompt spoken instrumented end-to-end (50 events). Gate: p95 <= 2.0 s."
+  B4_sustained_thermals:
+    metric: "thermal_throttle_loss_pct"
+    max_value: 10.0
     unit: "%"
-    description: "Max latency degradation when detector, face, and gesture run concurrently"
-  B5_thermal_margin_degc:
-    metric: "thermal_margin_headroom_c"
+    min_headroom_degc: 15.0
+    description: "Sustained thermals (60-min soak). Gate: no throttle, or <= 10% clock loss."
+  B5_memory_headroom:
+    metric: "free_ram_pct"
     min_value: 15.0
-    unit: "degC"
-    description: "Headroom below thermal throttle (15C headroom over 10-minute sustained load)"
-  B6_ram_headroom_mb:
-    metric: "ram_free_headroom_mb"
-    min_value: 500.0
-    unit: "MB"
-    description: "Free RAM remaining during peak execution"
-  B7_measurement_variance_pct:
-    metric: "cv_measurement_variance_pct"
-    max_value: 5.0
     unit: "%"
-    description: "Coefficient of variation across 100 runs must be below 5%"
+    min_mb: 500.0
+    description: "Memory headroom (peak RSS + GPU mem). Gate: >= 15% free RAM."
+  B6_power_draw:
+    metric: "power_draw_w"
+    unit: "W"
+    description: "Power draw under peak load (inline meter, 60 min). Gate: <= board rating, stable."
+  B7_stability_24h:
+    metric: "unplanned_restarts"
+    max_value: 0
+    unit: "count"
+    description: "24 h stability (run overnight x2). Gate: zero unplanned restarts."

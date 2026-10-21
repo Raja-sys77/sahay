@@ -1,5 +1,6 @@
 """Tests for Benchmark Harness (Worker A - Phase 2 prep).
 Verifies statistical calculation, gate evaluations, and thermal reading without hardcoded values.
+Gates aligned with Master Brief §8.3 (B1-B7).
 """
 import time
 import pytest
@@ -7,8 +8,11 @@ from bench.harness import BenchmarkHarness, BenchmarkResult
 
 def test_harness_gates_loading():
     harness = BenchmarkHarness("config/bench_gates.yaml")
-    assert "B1_hazard_detector_latency_ms" in harness.gates
-    assert harness.gates["B1_hazard_detector_latency_ms"]["max_value"] == 30.0
+    assert "B1_isolated_latency" in harness.gates
+    assert "B4_sustained_thermals" in harness.gates
+    assert "B5_memory_headroom" in harness.gates
+    assert harness.gates["B4_sustained_thermals"]["min_headroom_degc"] == 15.0
+    assert harness.gates["B5_memory_headroom"]["min_value"] == 15.0
 
 def test_harness_timing_and_stats():
     harness = BenchmarkHarness("config/bench_gates.yaml")

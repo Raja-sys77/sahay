@@ -2,7 +2,7 @@
 
 Executes standalone and concurrent benchmarks, measures latencies (p50, p95, p99),
 tracks memory, power, and thermal metrics via sysfs / tegrastats, and compares against
-config/bench_gates.yaml.
+config/bench_gates.yaml. Gates strictly aligned with Master Brief §8.3 (B1-B7).
 
 Supports both synthetic benchmark mode (for unit testing and verification) and
 real hardware execution mode.
@@ -104,7 +104,6 @@ class BenchmarkHarness:
         # Read thermals
         thermals = self.get_thermal_sensors()
         max_temp = max(thermals.values()) if thermals else 50.0
-        # Jetson throttle point is typically ~85°C to 105°C, headroom relative to 85°C
         headroom = max(0.0, 85.0 - max_temp)
 
         passed = True

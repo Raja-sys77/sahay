@@ -65,3 +65,27 @@ def test_exclusion_detection(zones_config):
     is_ex, zone_id = engine.check_exclusion(clear_pt)
     assert is_ex is False
     assert zone_id is None
+
+def test_camera_pixel_to_floor_homography():
+    """Verify camera-pixel to floor-plane homography transformation and reprojection error."""
+    from board.grounding.homography import PlanarHomography
+    
+    # 4 synthetic ground control points
+    img_points = [(480.0, 720.0), (1440.0, 720.0), (1200.0, 360.0), (720.0, 360.0)]
+    floor_points = [(500.0, 1000.0), (3500.0, 1000.0), (3500.0, 3500.0), (500.0, 3500.0)]
+    
+    homo, mean_err_mm = PlanarHomography.compute_from_points(img_points, floor_points)
+    
+    # Reprojection error should be sub-millimetre on synthetic correspondences
+    assert mean_err_mm < 1.0, f"Reprojection error too high: {mean_err_mm} mm"
+    
+    # Test forward projection
+    for (u, v), (x, y) in zip(img_points, floor_points):
+        pred_pt = homo.pixel_to_floor(u, v)
+        assert abs(pred_pt.x - x) < 0.5
+        assert abs(pred_pt.y - y) < 0.5
+
+    # Test inverse projection
+    u_rec, v_rec = homo.floor_to_pixel(500.0, 1000.0)
+    assert abs(u_rec - 480.0) < 0.5
+    assert abs(v_rec - 720.0) < 0.5
