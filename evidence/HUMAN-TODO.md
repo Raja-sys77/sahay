@@ -25,11 +25,12 @@ The organizers' Stage 2 evaluation requires authentic human and laboratory evide
   - Open `hardware/sahay.kicad_sch` inside the desktop KiCad Schematic Editor.
   - Run the graphical Electrical Rules Check (ERC).
   - Take a screenshot of the schematic canvas with the ERC dialog box showing real execution.
-- [ ] **CAD Modeling Session Screenshot:**
-  - Open `cad/ENCLOSURE_BRIEF.md` dimensions in FreeCAD / Fusion 360 / SolidWorks.
+- [ ] **CAD Modeling Session Screenshot & STEP Export:**
+  - AI parametric model draft provided in `cad/sahay_sensor_head.scad` (labeled AI-GENERATED DRAFT).
+  - Open `cad/sahay_sensor_head.scad` or `cad/ENCLOSURE_BRIEF.md` dimensions in FreeCAD / Fusion 360 / SolidWorks / OpenSCAD.
   - Model the sensor head enclosure shell and LiDAR floor stand.
   - Take a screenshot of the parametric CAD tree and 3D viewport.
-  - Export the native `.STEP` model as `cad/sahay_head.step`.
+  - Export the verified native `.STEP` model as `cad/sahay_head.step` (Note: STEP file generation requires a CAD CAD kernel like FreeCAD/Fusion/SolidWorks on host).
 
 ---
 
