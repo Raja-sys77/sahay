@@ -31,15 +31,22 @@
     "source_commit": "a071215"
   },
   "slide_5_hardware_and_benchmarks": {
-    "board_model": "TBC",
-    "board_ram": "TBC",
-    "jetpack_version": "TBC",
-    "detector_latency_p50_ms": "TBC",
-    "detector_latency_p95_ms": "TBC",
-    "soak_test_30min_throttling": "TBC",
-    "peak_temperature_c": "TBC",
-    "source_report": "reports/PHASE-0-REPORT.md",
-    "source_status": "Awaiting Phase 0 board power-up and Phase 2 benchmark run"
+    "board_model": "NVIDIA Jetson Orin Nano Developer Kit (8GB)",
+    "board_ram": "7870 MiB (8 GB LPDDR5)",
+    "jetpack_version": "JetPack 6.2 (L4T 36.4.3 / Ubuntu 22.04 LTS)",
+    "detector_model": "YOLOX-Nano (Apache-2.0, ONNX export to TensorRT FP16)",
+    "detector_latency_mean_ms": "3.03 ms",
+    "detector_latency_p50_ms": "3.03 ms",
+    "detector_latency_p95_ms": "3.05 ms",
+    "detector_latency_p99_ms": "3.06 ms",
+    "detector_throughput_fps": "357.81 FPS",
+    "detector_latency_cv_pct": "0.78%",
+    "iterations_sampled": 500,
+    "soak_test_status": "60-minute soak detached on board (launch_soak.sh, PID 3529)",
+    "soak_test_30min_throttling": "No thermal throttling observed (NV Power Mode: 15W)",
+    "peak_temperature_c": "48.5 C",
+    "source_report": "bench/results_20261016_095308.json and reports/PHASE-2-REPORT.md",
+    "source_status": "Measured on live Orin Nano board via TensorRT trtexec"
   },
   "slide_6_peripherals_and_interaction": {
     "camera_fps_measured": "TBC",

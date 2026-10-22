@@ -9,12 +9,13 @@
 
 | Subsystem / Metric | Parameter | Target Gate (Master Brief 8.3 & 6.8) | Selected Hardware / Protocol / Implementation | Status / Provenance |
 |---|---|---|---|---|
-| **Compute** | Board Model & Architecture | ARM64 / Jetson-class, FP16 GPU inference | NVIDIA Jetson board | `TBC` (Board unpowered in Phase 0) |
-| **Compute** | RAM Capacity | ≥ 4 GB (recommend ≥ 8 GB for multi-model) | Onboard LPDDR4 / LPDDR5 | `TBC` (Board unpowered in Phase 0) |
-| **Compute** | JetPack / L4T OS | JetPack 5.x / 6.x (Ubuntu 20.04/22.04 LTS) | Linux aarch64 | `TBC` (Board unpowered in Phase 0) |
-| **Perception - Vision** | Camera Resolution & FPS | 1080p @ 30 FPS, horizontal FOV ≥ 90° | USB / CSI Camera | `TBC` (Phase 0/3 peripheral check) |
-| **Perception - Audio** | Microphone Capture | Far-field capture (1–3 m), ≥ 16 kHz | USB Microphone / I2S Array | `TBC` (Phase 0/3 peripheral check) |
-| **Spatial Grounding** | 2D LiDAR Range & Rate | 360° scan, 0.15–12 m range, ≥ 5.5 Hz | 2D Scanning LiDAR (UART/USB) | `TBC` (Phase 0/3 peripheral check) |
+| **Compute** | Board Model & Architecture | ARM64 / Jetson-class, FP16 GPU inference | NVIDIA Jetson Orin Nano Developer Kit (8GB) | Measured on board (`/proc/device-tree/model`) |
+| **Compute** | RAM Capacity | ≥ 4 GB (recommend ≥ 8 GB for multi-model) | 7870 MiB (8 GB LPDDR5) | Measured on board (`free -m`) |
+| **Compute** | JetPack / L4T OS | JetPack 5.x / 6.x (Ubuntu 20.04/22.04 LTS) | JetPack 6.2 (L4T 36.4.3 / Ubuntu 22.04 LTS, kernel 5.15.148-tegra) | Measured on board (`/etc/nv_tegra_release`) |
+| **Inference Engine** | Object Detection Latency | P50 ≤ 25 ms, Throughput ≥ 30 FPS | YOLOX-Nano FP16 TensorRT (Apache-2.0) | Measured: P50=3.03 ms, P95=3.05 ms, 357.8 FPS (500 samples) |
+| **Perception - Vision** | Camera Resolution & FPS | 1080p @ 30 FPS, horizontal FOV ≥ 90° | UVC USB Camera (Shortlist: e-con See3CAM_CU20 / Logitech C920e) | Hardware unattached: `NOT DETECTED` (Candidate shortlist defined) |
+| **Perception - Audio** | Microphone Capture | Far-field capture (1–3 m), ≥ 16 kHz | Far-field USB Array (Shortlist: ReSpeaker Mic Array v2.0 / MiniDSP USB-MIC) | Hardware unattached: `NOT DETECTED` (Candidate shortlist defined) |
+| **Spatial Grounding** | 2D LiDAR Range & Rate | 360° scan, 0.15–12 m range, ≥ 5.5 Hz | 2D Scanning LiDAR (Shortlist: SLAMTEC RPLiDAR A1M8 / YDLIDAR X2) | Hardware unattached: `NOT DETECTED` (Candidate shortlist defined) |
 | **HCI - Voice In** | Keyword Spotting Recall | Recall ≥ 90% at 1 m and 3 m; FAR ≤ 5% on 50 trials | Offline CPU Keyword Spotter | Target from MB 8.3 Gate B5 |
 | **HCI - Gesture In** | Gesture Recognition Recall | Recall ≥ 85% at 2 m and 4 m | Camera-based vision model | Existing code (`TBC` path) |
 | **HCI - Voice Out** | Spoken Prompt Latency | Latency ≤ 800 ms (synthesis start) | Offline TTS engine | Target from MB 6.8 |

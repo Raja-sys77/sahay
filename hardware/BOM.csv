@@ -1,13 +1,13 @@
 Component,Exact Part/Model,Quantity,Source (Local/Imported),Lead Time,Unit Cost (INR),Status
-Compute Carrier & Module,"NVIDIA Jetson Board (Model: TBC)",1,Imported,TBC,,PROVISIONAL / UNPRICED
-2D Scanning LiDAR,"2D Scanning LiDAR (Model: TBC)",1,Imported,TBC,,PROVISIONAL / UNPRICED
-Perception Camera,"USB / CSI Camera Module (Model: TBC)",1,Local/Imported,TBC,,PROVISIONAL / UNPRICED
-Audio Microphone,"Far-Field USB Microphone / Array (Model: TBC)",1,Local/Imported,TBC,,PROVISIONAL / UNPRICED
-Audio Speaker,"Mini USB / 3.5mm Powered Speaker (Model: TBC)",1,Local,TBC,,PROVISIONAL / UNPRICED
+Compute Carrier & Module,NVIDIA Jetson Orin Nano Developer Kit (8GB),1,Imported,Available in Lab,,LAB ASSET / VERIFIED
+2D Scanning LiDAR,"Candidate 1: SLAMTEC RPLiDAR A1M8 (UART/USB); Candidate 2: YDLIDAR X2",1,Imported,TBC,,SHORTLIST / NOT CONNECTED
+Perception Camera,"Candidate 1: e-con See3CAM_CU20 Full HD UVC; Candidate 2: Logitech C920e 1080p UVC",1,Local/Imported,TBC,,SHORTLIST / NOT CONNECTED
+Audio Microphone,"Candidate 1: Seeed ReSpeaker Mic Array v2.0 (USB); Candidate 2: MiniDSP USB-MIC",1,Local/Imported,TBC,,SHORTLIST / NOT CONNECTED
+Audio Speaker,"Candidate 1: Mini USB Soundbar / 3.5mm Powered Speaker; Candidate 2: Adafruit STEMMA Speaker",1,Local,TBC,,SHORTLIST / NOT CONNECTED
 Step-Down Buck Regulator,MP1584 / LM2596 5V 3A DC-DC Buck Module,1,Local,TBC,,PROVISIONAL / UNPRICED
 Linear Voltage Regulator,AMS1117-3.3 SOT-223,1,Local,TBC,,PROVISIONAL / UNPRICED
 Transistor (IR Driver),2N2222 NPN BJT TO-92,1,Local,TBC,,PROVISIONAL / UNPRICED
-Infrared LED,TSAL6200 940nm 5mm IR Emitter,1,Local,TBC,,PROVISIONAL / UNPRICED
+Infrared LED,TSAL6200 940nm 5mm IR Emitter (Vishay 81010 +/-17 deg),1,Local,TBC,,PROVISIONAL / UNPRICED
 Small Signal MOSFET,2N7002 N-Channel SOT-23,1,Local,TBC,,PROVISIONAL / UNPRICED
 Stand-in Actuator Relay,5V SPDT Subminiature Relay (SRD-05VDC-SL-C),1,Local,TBC,,PROVISIONAL / UNPRICED
 Status Indicator LED (Amber),3mm Diffused Amber LED,1,Local,TBC,,PROVISIONAL / UNPRICED
@@ -16,4 +16,4 @@ Resistor Assortment,Through-hole Resistors (1k 100k 220 33 Ohm),10,Local,TBC,,PR
 Flyback / Clamping Diodes,1N4148 / 1N4007 Diodes,2,Local,TBC,,PROVISIONAL / UNPRICED
 Enclosure Filament,PETG 3D Printing Filament (1kg Spool),0.2,Local,TBC,,PROVISIONAL / UNPRICED
 Mounting Hardware,M3 Heat-Set Brass Inserts & Screws,8,Local,TBC,,PROVISIONAL / UNPRICED
-Power Supply Adapter,12V 3A DC Barrel Jack AC-DC Adapter,1,Local,TBC,,PROVISIONAL / UNPRICED
+Power Supply Adapter,19V / 12V 3A DC Barrel Jack AC-DC Adapter (IEC 62368-1 approved),1,Local,TBC,,PROVISIONAL / UNPRICED
