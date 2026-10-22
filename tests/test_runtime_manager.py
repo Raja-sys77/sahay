@@ -15,6 +15,12 @@ def test_boot_sequence_gate():
     mgr = RuntimeManager()
     assert mgr.state == SystemState.BOOTING
     
+    # Self-test or config failure must immediately trigger SAFE_IDLE and return False
+    mgr_failed = RuntimeManager()
+    ok_fail = mgr_failed.boot_sequence(config_valid=True, self_test_passed=False, stable_duration_s=35.0)
+    assert ok_fail is False
+    assert mgr_failed.state == SystemState.SAFE_IDLE
+
     # Sub-30s boot stability keeps state in BOOTING (Tier 1 disabled)
     ok = mgr.boot_sequence(config_valid=True, self_test_passed=True, stable_duration_s=15.0)
     assert ok is False
