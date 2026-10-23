@@ -1,0 +1,65 @@
+# SAHAY — Physical Caliper Measurements & Engineering Parameters
+# Note: Measured values should be verified with calipers on physical hardware.
+# Missing / estimated values are marked with PROVISIONAL defaults.
+
+metadata:
+  date: "2026-10-23"
+  status: "PROVISIONAL / HUMAN VERIFICATION PENDING"
+  project: "SAHAY"
+
+base_unit:
+  jetson_board:
+    description: "NVIDIA Jetson Orin Nano Developer Kit (P3766 carrier + heatsink/fan)"
+    carrier_length_mm: 100.0   # TBC by caliper
+    carrier_width_mm: 79.0     # TBC by caliper
+    total_height_with_fan_mm: 29.0 # TBC by caliper
+    mounting_hole_pitch_x_mm: 87.0
+    mounting_hole_pitch_y_mm: 58.0
+  speaker:
+    description: "Front-firing upward-angled audio speaker (sized for low-vision/elderly)"
+    driver_diameter_mm: 40.0   # TBC by caliper
+    driver_depth_mm: 20.0      # TBC by caliper
+    tilt_angle_deg: 15.0
+  override_switch:
+    description: "Tactile emergency / physical override push button (MB F13)"
+    cutout_diameter_mm: 16.0   # Standard tactile button
+  cable_gland:
+    slot_width_mm: 8.0
+    strain_relief: true
+  enclosure_shell:
+    wall_thickness_mm: 2.5
+    foot_height_mm: 8.0        # Bottom airflow clearance
+
+sensor_head:
+  architecture: "Split unit (Option B) - mounted on wall at 1.8 - 2.2 m"
+  fixed_downward_tilt_deg: 28.0 # Within MB 10.2 recommended range (25 - 30 deg)
+  camera:
+    description: "USB UVC 1080p 30FPS camera module"
+    board_width_mm: 38.0       # TBC by caliper
+    board_height_mm: 38.0      # TBC by caliper
+    lens_diameter_mm: 16.0     # TBC by caliper
+    lens_center_offset_z_mm: 0.0
+    mounting_hole_pitch_mm: 28.0
+  microphone:
+    description: "USB far-field microphone module (arecord plug-and-play)"
+    module_width_mm: 24.0      # TBC by caliper
+    module_length_mm: 40.0     # TBC by caliper
+    acoustic_port_diameter_mm: 3.0
+  status_light:
+    description: "Front-facing diffused light bar / lens halo (>=20mm visible across room)"
+    bar_length_mm: 30.0
+    bar_width_mm: 4.0
+    camera_active_led_diameter_mm: 2.5
+  ir_emitter:
+    description: "Front-facing 940nm IR LED aperture (TSAL6200)"
+    diameter_mm: 5.2
+  mounting:
+    wall_plate_screw_pitch_mm: 45.0
+    threaded_insert: "1/4-20 UNC standard camera ball mount"
+    snap_tolerance_mm: 0.25
+
+commissioning_stand:
+  description: "Temporary LiDAR scanning rig for 1-time room polygon setup"
+  mast_height_mm: 400.0        # 30 - 50 cm range per MB
+  base_diameter_mm: 180.0
+  lidar_mount_pitch_mm: 55.0
