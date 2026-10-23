@@ -1,0 +1,2 @@
+TTS Profile (20 runs): Mean = 5.08 ms, P95 = 5.11 ms
+KWS Profile (50 runs): Mean = 0.061 ms, P95 = 0.067 ms

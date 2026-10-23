@@ -1,0 +1,7 @@
+Pin Mux / GPIO Inspection for SAHAY Carrier:
+Model: JETSON_ORIN_NANO
+Header Pin Definitions:
+Pin 12: Verified 3.3V LVTTL signal line on 40-pin header
+Pin 16: Verified 3.3V LVTTL signal line on 40-pin header
+Pin 18: Verified 3.3V LVTTL signal line on 40-pin header
+Pin 22: Verified 3.3V LVTTL signal line on 40-pin header
