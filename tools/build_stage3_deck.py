@@ -110,6 +110,7 @@ def _collect_repo_facts(root: Path) -> Dict[str, Any]:
     bom_to_buy_lines = 0
     bom_owned_lines = 0
     priced_lines = 0
+    unpriced_lines = 0
     if bom_path.exists():
         with bom_path.open("r", encoding="utf-8", newline="") as fh:
             reader = csv.DictReader(fh)
@@ -132,6 +133,8 @@ def _collect_repo_facts(root: Path) -> Dict[str, Any]:
                 status_str = (row.get("status") or "").strip().lower()
                 val_str = total_str or unit_str
                 num_m = re.search(r"([0-9]+(?:\.[0-9]+)?)", val_str.replace(",", ""))
+                if not num_m:
+                    unpriced_lines += 1
                 if num_m:
                     val = float(num_m.group(1))
                     if not total_str and unit_str:
@@ -153,6 +156,7 @@ def _collect_repo_facts(root: Path) -> Dict[str, Any]:
     facts["bom_to_buy_lines"] = bom_to_buy_lines
     facts["bom_owned_lines"] = bom_owned_lines
     facts["bom_priced_lines"] = priced_lines
+    facts["bom_unpriced_lines"] = unpriced_lines
 
     # ERC report discovery (prefer dated erc_*.txt over legacy erc_report.rpt)
     erc_files = sorted((root / "hardware").glob("erc_*.txt")) or sorted(
@@ -733,7 +737,7 @@ def build_deck(
             [
                 ("IPC", "6-proc Python + TensorRT."),
                 ("Gate", "Rules 0-16 + HMAC AuthToken."),
-                ("ESP32", "<100 ms STOP; 5 s timeout."),
+                ("ESP32", "STOP + 5 s timeout in firmware (untested on HW)."),
             ],
             body_pt=18,
             title_pt=20,
@@ -750,7 +754,7 @@ def build_deck(
         held_cnt = held_eval.get("count", held_eval.get("num_samples"))
         shift_cnt = shift_eval.get("count")
         eval_split_info = (
-            f"{held_cnt} held-out + {shift_cnt or held_cnt} evening-shift real crops (0 leakage)."
+            f"{held_cnt} held-out crops from the same 6 sources + the same {shift_cnt or held_cnt} re-tinted (not real evening captures)."
             if held_cnt is not None
             else "6 real public datasets (1,788 crops, 0 group leakage across splits)."
         )
@@ -817,18 +821,18 @@ def build_deck(
 
         bench_y = facts.get("bench_yolox") or {}
         b1 = bench_y.get("b1_yolox_isolated_metrics", {})
-        yolox_mean = f"{b1['mean_ms']:.3f} ms ({b1['throughput_qps']:.1f} QPS)" if "mean_ms" in b1 else "3.048 ms (357.8 QPS)"
-        yolox_p95 = f"p95 {b1['p95_ms']:.3f} ms" if "p95_ms" in b1 else "p95 3.063 ms"
+        yolox_mean = f"{b1['mean_ms']:.3f} ms ({b1['throughput_qps']:.1f} QPS)" if "mean_ms" in b1 else "NOT MEASURED"
+        yolox_p95 = f"p95 {b1['p95_ms']:.3f} ms" if "p95_ms" in b1 else ""
 
         if "accuracy" in held_eval:
             h_acc = held_eval["accuracy"] * 100.0
             h_f1 = held_eval.get("macro_f1", 0.0)
             if "accuracy" in shift_eval:
                 s_acc = shift_eval["accuracy"] * 100.0
-                spill_acc = f"{h_acc:.1f}% test (F1 {h_f1:.3f}); {s_acc:.1f}% shift"
+                spill_acc = f"{h_acc:.1f}% same-source test; {s_acc:.1f}% re-tinted; unseen source fails"
             else:
                 spill_acc = f"{h_acc:.1f}% test (macro F1 {h_f1:.3f})"
-            spill_status = "MEASURED (RTX 4090)"
+            spill_status = "PUBLIC DATA ONLY"
         else:
             spill_acc = "Pending GPU eval JSON"
             spill_status = "PENDING PHASE B"
@@ -887,7 +891,7 @@ def build_deck(
             5.74,
             12.33,
             1.24,
-            "Honest Disclosure: Only verified measurements reported (Oct 2026 Jetson TRT 3.048 ms, RTX 4090 spill 91.1%, ONNX parity). Live board trials read NOT MEASURED (Jetson 10.11.58.25 offline).",
+            "Honest Disclosure: Only verified measurements reported (Oct 2026 Jetson TRT 3.048 ms, RTX 4090 spill 91.1% on same-source public crops, not our floor; ONNX parity). Live board trials read NOT MEASURED (Jetson 10.11.58.25 offline).",
             fill_rgb=RGBColor(240, 249, 255),
             text_rgb=NAVY_DARK,
             border_rgb=CYAN_ACCENT,
@@ -982,7 +986,7 @@ def build_deck(
             6.10,
             "Electrical & Firmware",
             [
-                ("STOP <100 ms", "30 mm red button cuts lamp/IR in ESP32."),
+                ("STOP (target <100 ms)", "30 mm red button cuts lamp/IR in ESP32; not yet measured."),
                 ("5s Timeout", "Host serial loss drops outputs & ring red."),
                 ("3s Watchdog", "Dead proc triggers SAFE-IDLE & revokes tokens."),
                 ("<= 12 V DC", "12V <=1A lamp & IR only; 0 mains 230V."),
@@ -1145,7 +1149,7 @@ def build_deck(
             "2. Spill vs Glare / Shadows",
             [
                 ("Obstacle", "Single-frame detectors confuse floor glare w/ spills."),
-                ("Fix", "Lab-norm Layer 1 + RTX 4090 MobileNetV3 (91.1% test)."),
+                ("Fix", "Layer 1 floor-change + MobileNetV3; real-floor accuracy NOT MEASURED."),
             ],
             body_pt=18,
             title_pt=20,
@@ -1250,7 +1254,9 @@ def build_deck(
         _add_bg_and_chrome(s11, prs, "Slide 9: Scalability & Post-Competition", "COMMERCIAL & ECO-DESIGN", 11)
 
         if facts["bom_priced_lines"] > 0 and facts["bom_total_inr"] > 0:
-            to_buy_line = f"₹{facts['bom_to_buy_inr']:,.0f} across {facts['bom_to_buy_lines']} lines (hardware/BOM.csv)."
+            to_buy_line = f"₹{facts['bom_to_buy_inr']:,.0f} across {facts['bom_to_buy_lines']} lines" + (
+                f" + {facts['bom_unpriced_lines']} UNPRICED" if facts.get("bom_unpriced_lines") else ""
+            ) + " (hardware/BOM.csv)."
             owned_total_line = (
                 f"₹{facts['bom_owned_inr']:,.0f} owned ({facts['bom_owned_lines']} assets) -> "
                 f"₹{facts['bom_total_inr']:,.0f} total replacement (BOM_NOTES.md)."
