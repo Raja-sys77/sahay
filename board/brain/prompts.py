@@ -65,6 +65,13 @@ class PromptBuilder:
         **kwargs: Any,
     ) -> str:
         params: Dict[str, Any] = dict(kwargs)
+        # config/prompts.yaml (§14.3) uses {t} for the current temperature and {n} for the
+        # AC set-point; callers pass temp= / target=. Alias them so the robot never speaks a
+        # literal "{t}" (review R-08).
+        if "t" not in params and params.get("temp") is not None:
+            params["t"] = params["temp"]
+        if "n" not in params and params.get("target") is not None:
+            params["n"] = params["target"]
         if "zone" not in params:
             params["zone"] = self.zone_spoken_as(zone)
         tpl = self._templates.get(prompt_id or "") or fallback or ""

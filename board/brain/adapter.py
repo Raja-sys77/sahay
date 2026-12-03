@@ -619,7 +619,7 @@ class BrainAdapter:
                 )
                 target = code.replace("ac_", "")
                 self._send_say(
-                    self.prompts.render("ac_set_done", temp=target),
+                    self.prompts.render("ac_set_done", target=target),
                     prompt_id="ac_set_done",
                     plan_id=plan.plan_id,
                     tier=1,
