@@ -1,0 +1,609 @@
+"""board/vision/face.py - YuNet + SFace Face Recognition Pipeline (W2)
+
+Implements Stage 3 Section 6 F1, Section 10.2, Section 12.3, Section 18.3:
+- Searches upper 60% of each person box padded by 20%
+- YuNet (face_detection_yunet_2023mar.onnx, DET_SCORE=0.8, FACE_MIN_PX=60)
+- SFace (face_recognition_sface_2021dec.onnx, 112x112 alignCrop, 1x128 L2-normalized embedding)
+- Cosine similarity vs enrolled.yaml + config/emb/<id>.npy vectors (FACE_THRESH=0.363)
+- Runs on new person (count increases) or every FACE_RECHECK_S (1 s) while unknown up to
+  FACE_MAX_CHECKS (10); emits face_result (resident, helper, or unknown when checks == UNKNOWN_CONFIRM_N)
+"""
+
+from __future__ import annotations
+
+import argparse
+from collections import deque
+import json
+import logging
+import os
+import threading
+import time
+from typing import Any, Deque, Dict, List, Optional, Sequence, Tuple
+
+import numpy as np
+
+logger = logging.getLogger(__name__)
+
+
+def _cfg_get(obj: Any, key: str, default: Any = None) -> Any:
+    if obj is None:
+        return default
+    if isinstance(obj, dict):
+        return obj.get(key, default)
+    return getattr(obj, key, default)
+
+
+def l2_normalize(vec: np.ndarray) -> np.ndarray:
+    """Return 1D float32 L2-normalized vector."""
+    arr = np.asarray(vec, dtype=np.float32).reshape(-1)
+    norm = float(np.linalg.norm(arr))
+    if norm > 1e-12:
+        return (arr / norm).astype(np.float32)
+    return arr.astype(np.float32)
+
+
+def cosine_similarity(a: np.ndarray, b: np.ndarray) -> float:
+    """Cosine similarity between two embedding vectors."""
+    na = l2_normalize(a)
+    nb = l2_normalize(b)
+    if na.shape != nb.shape:
+        raise ValueError(f"Embedding shape mismatch: {na.shape} vs {nb.shape}")
+    return float(np.dot(na, nb))
+
+
+def match_embedding(
+    emb: np.ndarray,
+    gallery: Sequence[Dict[str, Any]],
+    thresh: float,
+) -> Tuple[Optional[Dict[str, Any]], float]:
+    """Match L2-normalized query embedding against gallery entries.
+
+    Each gallery item must include 'embedding' (1D array), plus 'id', 'name', 'role'.
+    Returns (best_entry_if_above_thresh_else_None, best_cosine_similarity).
+    """
+    if not gallery:
+        return None, 0.0
+
+    query = l2_normalize(emb)
+    best_entry: Optional[Dict[str, Any]] = None
+    best_score = -1.0
+    for entry in gallery:
+        vec = entry["embedding"]
+        score = float(np.dot(query, l2_normalize(vec)))
+        if score > best_score:
+            best_score = score
+            best_entry = entry
+
+    if best_entry is not None and best_score >= float(thresh):
+        return best_entry, float(best_score)
+    return None, float(best_score)
+
+
+def average_enroll_embeddings(
+    embs: Sequence[np.ndarray],
+    drop_farthest: int = 2,
+) -> np.ndarray:
+    """Drop the `drop_farthest` embeddings farthest from the mean, average the rest, L2-normalize."""
+    if len(embs) == 0:
+        raise ValueError("Cannot average an empty list of embeddings")
+    if drop_farthest < 0 or len(embs) <= drop_farthest:
+        raise ValueError(
+            f"Need more than drop_farthest={drop_farthest} embeddings, got {len(embs)}"
+        )
+
+    normed = np.stack([l2_normalize(e) for e in embs], axis=0)
+    if drop_farthest > 0:
+        mean_vec = l2_normalize(np.mean(normed, axis=0))
+        dists = np.linalg.norm(normed - mean_vec[None, :], axis=1)
+        keep_count = len(embs) - drop_farthest
+        keep_indices = np.argsort(dists)[:keep_count]
+        selected = normed[keep_indices]
+    else:
+        selected = normed
+
+    return l2_normalize(np.mean(selected, axis=0))
+
+
+def compute_face_crop_box(
+    person_box: Tuple[int, int, int, int],
+    frame_w: int,
+    frame_h: int,
+) -> Tuple[int, int, int, int]:
+    """Return clipped [x, y, w, h] for upper 60% of person_box padded by 20%."""
+    px, py, pw, ph = [float(v) for v in person_box]
+    if pw <= 0 or ph <= 0 or frame_w <= 0 or frame_h <= 0:
+        return (0, 0, 0, 0)
+
+    upper_w = pw
+    upper_h = ph * 0.60
+    pad_x = upper_w * 0.20
+    pad_y = upper_h * 0.20
+
+    x1 = max(0, int(round(px - pad_x)))
+    y1 = max(0, int(round(py - pad_y)))
+    x2 = min(int(frame_w), int(round(px + upper_w + pad_x)))
+    y2 = min(int(frame_h), int(round(py + upper_h + pad_y)))
+    return (x1, y1, max(0, x2 - x1), max(0, y2 - y1))
+
+
+def load_enrolled_gallery(
+    enrolled_cfg_or_path: Any = "config/enrolled.yaml",
+) -> List[Dict[str, Any]]:
+    """Load enrolled.yaml (or EnrolledConfig) and its .npy embeddings into memory."""
+    if enrolled_cfg_or_path is None:
+        return []
+
+    base_dir = "config"
+    entries_raw: List[Any] = []
+
+    if isinstance(enrolled_cfg_or_path, str):
+        if not os.path.exists(enrolled_cfg_or_path):
+            return []
+        base_dir = os.path.dirname(os.path.abspath(enrolled_cfg_or_path))
+        import yaml
+
+        with open(enrolled_cfg_or_path, "r", encoding="utf-8") as f:
+            data = yaml.safe_load(f) or {}
+        entries_raw = list(data.get("enrolled", []))
+    elif isinstance(enrolled_cfg_or_path, list):
+        entries_raw = enrolled_cfg_or_path
+    else:
+        entries_raw = list(_cfg_get(enrolled_cfg_or_path, "enrolled", []))
+
+    gallery: List[Dict[str, Any]] = []
+    for item in entries_raw:
+        if isinstance(item, dict) and "embedding" in item:
+            gallery.append(
+                {
+                    "id": str(item["id"]),
+                    "name": str(item.get("name") or item.get("label") or item["id"]),
+                    "role": str(item.get("role") or _infer_role(item)),
+                    "embedding": l2_normalize(np.asarray(item["embedding"], dtype=np.float32)),
+                }
+            )
+            continue
+
+        pid = str(_cfg_get(item, "id", ""))
+        pname = str(_cfg_get(item, "name", "") or _cfg_get(item, "label", "") or pid)
+        prole = str(_cfg_get(item, "role", "") or _infer_role(item))
+        emb_rel = str(_cfg_get(item, "embedding_file", ""))
+        if not pid or not emb_rel:
+            continue
+
+        candidates = [
+            emb_rel,
+            os.path.join(base_dir, emb_rel),
+            os.path.join("config", emb_rel),
+        ]
+        emb_path = next((p for p in candidates if os.path.exists(p)), None)
+        if emb_path is None:
+            logger.warning("Enrolled embedding file missing for %s: %s", pid, emb_rel)
+            continue
+        vec = np.load(emb_path)
+        gallery.append(
+            {
+                "id": pid,
+                "name": pname,
+                "role": prole,
+                "embedding": l2_normalize(vec),
+            }
+        )
+    return gallery
+
+
+def _infer_role(item: Any) -> str:
+    label = str(_cfg_get(item, "label", "")).lower()
+    if "helper" in label:
+        return "helper"
+    return "resident"
+
+
+class FaceRecognizer:
+    """YuNet + SFace face recognizer emitting Section 10.2 face_result events."""
+
+    def __init__(self, cfg: Any):
+        raw_cfg = cfg
+        vision_cfg = _cfg_get(raw_cfg, "vision", raw_cfg)
+        face_cfg = _cfg_get(vision_cfg, "face", vision_cfg)
+
+        self.detector_path: str = str(
+            _cfg_get(face_cfg, "detector", "models/face/face_detection_yunet_2023mar.onnx")
+        )
+        self.recognizer_path: str = str(
+            _cfg_get(face_cfg, "recognizer", "models/face/face_recognition_sface_2021dec.onnx")
+        )
+        self.backend: str = str(_cfg_get(face_cfg, "backend", "cpu")).lower()
+        self.det_score: float = float(_cfg_get(face_cfg, "DET_SCORE", 0.8))
+        self.face_min_px: int = int(_cfg_get(face_cfg, "FACE_MIN_PX", 60))
+        self.face_thresh: float = float(_cfg_get(face_cfg, "FACE_THRESH", 0.363))
+        self.face_recheck_s: float = float(_cfg_get(face_cfg, "FACE_RECHECK_S", 1.0))
+        self.face_max_checks: int = int(_cfg_get(face_cfg, "FACE_MAX_CHECKS", 10))
+        self.unknown_confirm_n: int = int(_cfg_get(face_cfg, "UNKNOWN_CONFIRM_N", 3))
+
+        enrolled_src = _cfg_get(raw_cfg, "enrolled", None)
+        if enrolled_src is None:
+            enrolled_src = _cfg_get(raw_cfg, "enrolled_path", "config/enrolled.yaml")
+        self.gallery: List[Dict[str, Any]] = load_enrolled_gallery(enrolled_src)
+
+        self._source_spec: Any = _cfg_get(raw_cfg, "source", None)
+        self._frame_source: Any = None
+        self._cv_cap: Any = None
+        self._person_detector: Any = _cfg_get(raw_cfg, "person_detector", None)
+
+        self._detector: Any = None
+        self._recognizer: Any = None
+
+        self._active_count: int = 0
+        self._recognized: bool = False
+        self._recognized_entry: Optional[Dict[str, Any]] = None
+        self._total_checks: int = 0
+        self._unknown_checks: int = 0
+        self._unknown_emitted: bool = False
+        self._last_check_ts: Optional[float] = None
+
+        self._seq: int = 0
+        self._pending_events: Deque[Dict[str, Any]] = deque(maxlen=256)
+        self._started: bool = False
+
+    def _next_seq(self) -> int:
+        seq = self._seq
+        self._seq += 1
+        return seq
+
+    def _make_event(self, event_type: str, ts: float, data: Dict[str, Any]) -> Dict[str, Any]:
+        return {
+            "type": event_type,
+            "ts": float(ts),
+            "source": "vision.face",
+            "seq": self._next_seq(),
+            "data": data,
+        }
+
+    def _emit_fault(self, what: str, detail: str, ts: Optional[float] = None) -> None:
+        now = time.time() if ts is None else float(ts)
+        evt = self._make_event(
+            "fault",
+            now,
+            {"proc": "vision.face", "what": what, "detail": detail},
+        )
+        self._pending_events.append(evt)
+        logger.error("FaceRecognizer fault [%s]: %s", what, detail)
+
+    def _init_models(self) -> None:
+        if self._detector is not None and self._recognizer is not None:
+            return
+
+        if not os.path.exists(self.detector_path):
+            detail = f"YuNet detector ONNX not found: {self.detector_path}"
+            self._emit_fault("model_missing", detail)
+            raise FileNotFoundError(detail)
+        if not os.path.exists(self.recognizer_path):
+            detail = f"SFace recognizer ONNX not found: {self.recognizer_path}"
+            self._emit_fault("model_missing", detail)
+            raise FileNotFoundError(detail)
+
+        try:
+            import cv2  # type: ignore
+        except ImportError as exc:
+            self._emit_fault("opencv_missing", str(exc))
+            raise RuntimeError("OpenCV (cv2) is required for YuNet/SFace inference") from exc
+
+        backend_id = cv2.dnn.DNN_BACKEND_DEFAULT
+        target_id = cv2.dnn.DNN_TARGET_CPU
+        if self.backend == "cuda" and hasattr(cv2.dnn, "DNN_BACKEND_CUDA"):
+            try:
+                if cv2.cuda.getCudaEnabledDeviceCount() > 0:
+                    backend_id = cv2.dnn.DNN_BACKEND_CUDA
+                    target_id = cv2.dnn.DNN_TARGET_CUDA
+            except Exception:
+                backend_id = cv2.dnn.DNN_BACKEND_DEFAULT
+                target_id = cv2.dnn.DNN_TARGET_CPU
+
+        self._detector = cv2.FaceDetectorYN.create(
+            self.detector_path,
+            "",
+            (320, 320),
+            score_threshold=self.det_score,
+            nms_threshold=0.3,
+            top_k=50,
+            backend_id=backend_id,
+            target_id=target_id,
+        )
+        self._recognizer = cv2.FaceRecognizerSF.create(
+            self.recognizer_path,
+            "",
+            backend_id=backend_id,
+            target_id=target_id,
+        )
+        logger.info("Loaded YuNet + SFace models (backend=%s)", self.backend)
+
+    def _extract_face_embedding(self, crop: np.ndarray) -> Optional[np.ndarray]:
+        """Detect largest qualifying face in BGR crop and return L2-normalized 128-d embedding."""
+        if crop is None or crop.size == 0 or crop.shape[0] < 16 or crop.shape[1] < 16:
+            return None
+
+        self._init_models()
+        ch, cw = crop.shape[:2]
+        self._detector.setInputSize((cw, ch))
+        _, faces = self._detector.detect(crop)
+        if faces is None or len(faces) == 0:
+            return None
+
+        best_face = None
+        best_area = -1.0
+        for row in faces:
+            fw = float(row[2])
+            fh = float(row[3])
+            score = float(row[14])
+            if score < self.det_score or fw < float(self.face_min_px):
+                continue
+            area = fw * fh
+            if area > best_area:
+                best_area = area
+                best_face = row
+
+        if best_face is None:
+            return None
+
+        aligned = self._recognizer.alignCrop(crop, best_face)
+        feat = self._recognizer.feature(aligned)
+        return l2_normalize(feat)
+
+    def reset_state(self) -> None:
+        """Reset per-visit face identity state (called when room becomes absent)."""
+        self._active_count = 0
+        self._recognized = False
+        self._recognized_entry = None
+        self._total_checks = 0
+        self._unknown_checks = 0
+        self._unknown_emitted = False
+        self._last_check_ts = None
+
+    def start(self) -> None:
+        self._init_models()
+        if self._source_spec is not None and self._frame_source is None and self._cv_cap is None:
+            if hasattr(self._source_spec, "read"):
+                self._frame_source = self._source_spec
+            else:
+                try:
+                    from board.capture.frame_source import FrameSource  # type: ignore
+
+                    if isinstance(self._source_spec, dict):
+                        self._frame_source = FrameSource(**self._source_spec)
+                    else:
+                        self._frame_source = FrameSource(source=str(self._source_spec))
+                    if hasattr(self._frame_source, "start"):
+                        self._frame_source.start()
+                except Exception:
+                    import cv2  # type: ignore
+
+                    src_val = (
+                        self._source_spec.get("path", self._source_spec.get("device", 0))
+                        if isinstance(self._source_spec, dict)
+                        else self._source_spec
+                    )
+                    if src_val == "camera":
+                        src_val = 0
+                    self._cv_cap = cv2.VideoCapture(src_val)
+        self._started = True
+
+    def stop(self) -> None:
+        if self._frame_source is not None and hasattr(self._frame_source, "stop"):
+            try:
+                self._frame_source.stop()
+            except Exception as exc:
+                logger.warning("Error stopping FrameSource: %s", exc)
+        if self._cv_cap is not None:
+            try:
+                self._cv_cap.release()
+            except Exception as exc:
+                logger.warning("Error releasing VideoCapture: %s", exc)
+        self._frame_source = None
+        self._cv_cap = None
+        self._started = False
+
+    def step(self) -> None:
+        if not self._started:
+            self.start()
+        frame = None
+        ts = time.time()
+        if self._frame_source is not None:
+            res = self._frame_source.read()
+            if isinstance(res, tuple) and len(res) == 2:
+                first, second = res
+                if isinstance(first, bool):
+                    frame = second if first else None
+                else:
+                    frame, ts = first, float(second)
+            else:
+                frame = res
+        elif self._cv_cap is not None:
+            ok, frame_cap = self._cv_cap.read()
+            frame = frame_cap if ok else None
+
+        if frame is None:
+            return
+
+        if self._person_detector is not None:
+            _, boxes = self._person_detector.process(frame, ts)
+            zones = [self._person_detector.lookup_zone(b) for b in boxes]
+        else:
+            fh, fw = frame.shape[:2]
+            boxes = [(0, 0, fw, fh)]
+            zones = [None]
+        self.process(frame, boxes, ts, person_zones=zones)
+
+    def events(self) -> List[Dict[str, Any]]:
+        evts = list(self._pending_events)
+        self._pending_events.clear()
+        return evts
+
+    def process(
+        self,
+        frame: np.ndarray,
+        person_boxes: List[Tuple[int, int, int, int]],
+        ts: float,
+        person_zones: Optional[List[Optional[str]]] = None,
+    ) -> List[Dict[str, Any]]:
+        """Run face recognition on upper-60% padded crops of person_boxes."""
+        if not person_boxes:
+            self.reset_state()
+            return []
+
+        count = len(person_boxes)
+        new_person = count > self._active_count
+        self._active_count = count
+
+        if new_person and self._recognized:
+            # A new person arrived in the room; re-evaluate identity.
+            self._recognized = False
+            self._recognized_entry = None
+            self._total_checks = 0
+            self._unknown_checks = 0
+            self._unknown_emitted = False
+            self._last_check_ts = None
+
+        if self._recognized:
+            return []
+
+        if self._total_checks >= self.face_max_checks:
+            return []
+
+        if not new_person and self._last_check_ts is not None:
+            if (float(ts) - self._last_check_ts) < self.face_recheck_s:
+                return []
+
+        self._last_check_ts = float(ts)
+        self._total_checks += 1
+
+        frame_h, frame_w = frame.shape[:2]
+        emitted: List[Dict[str, Any]] = []
+        best_unknown_score = 0.0
+        best_unknown_zone: Optional[str] = None
+        saw_any_face = False
+
+        for idx, box in enumerate(person_boxes):
+            cx, cy, cw, ch = compute_face_crop_box(box, frame_w, frame_h)
+            if cw <= 0 or ch <= 0:
+                continue
+            crop = frame[cy : cy + ch, cx : cx + cw]
+            emb = self._extract_face_embedding(crop)
+            if emb is None:
+                continue
+
+            saw_any_face = True
+            zone = person_zones[idx] if (person_zones is not None and idx < len(person_zones)) else None
+            matched, score = match_embedding(emb, self.gallery, self.face_thresh)
+            if matched is not None:
+                self._recognized = True
+                self._recognized_entry = matched
+                self._unknown_checks = 0
+                evt = self._make_event(
+                    "face_result",
+                    ts,
+                    {
+                        "label": str(matched["role"]),
+                        "person_id": str(matched["id"]),
+                        "name": str(matched["name"]),
+                        "score": round(float(score), 4),
+                        "zone": zone,
+                        "checks": self._total_checks,
+                    },
+                )
+                emitted.append(evt)
+                self._pending_events.append(evt)
+                return emitted
+
+            if score > best_unknown_score or best_unknown_zone is None:
+                best_unknown_score = max(0.0, float(score))
+                best_unknown_zone = zone
+
+        if saw_any_face:
+            self._unknown_checks += 1
+            if self._unknown_checks >= self.unknown_confirm_n and not self._unknown_emitted:
+                self._unknown_emitted = True
+                evt = self._make_event(
+                    "face_result",
+                    ts,
+                    {
+                        "label": "unknown",
+                        "person_id": None,
+                        "name": None,
+                        "score": round(float(best_unknown_score), 4),
+                        "zone": best_unknown_zone,
+                        "checks": self._unknown_checks,
+                    },
+                )
+                emitted.append(evt)
+                self._pending_events.append(evt)
+
+        return emitted
+
+
+def _load_vision_yaml(path: str) -> Dict[str, Any]:
+    import yaml
+
+    with open(path, "r", encoding="utf-8") as f:
+        return yaml.safe_load(f) or {}
+
+
+def main(argv: Optional[List[str]] = None) -> int:
+    parser = argparse.ArgumentParser(description="Standalone YuNet + SFace FaceRecognizer runner")
+    parser.add_argument("--config", default="config/vision.yaml", help="Path to vision.yaml")
+    parser.add_argument("--enrolled", default="config/enrolled.yaml", help="Path to enrolled.yaml")
+    parser.add_argument("--source", choices=["camera", "file", "shared"], default="file")
+    parser.add_argument("--path", default="evidence/captures/sample_camera_frame.jpg", help="Image/video path")
+    parser.add_argument("--max-frames", type=int, default=10)
+    args = parser.parse_args(argv)
+
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(levelname)s %(message)s")
+    cfg = _load_vision_yaml(args.config)
+    cfg["enrolled_path"] = args.enrolled
+
+    if args.source == "file":
+        import cv2  # type: ignore
+
+        rec = FaceRecognizer(cfg)
+        rec.start()
+        if args.path.lower().endswith((".jpg", ".jpeg", ".png", ".bmp")):
+            frame = cv2.imread(args.path)
+            if frame is None:
+                raise FileNotFoundError(f"Could not read image: {args.path}")
+            fh, fw = frame.shape[:2]
+            evts = rec.process(frame, [(0, 0, fw, fh)], time.time())
+            print(json.dumps({"events": evts}, indent=2))
+        else:
+            cap = cv2.VideoCapture(args.path)
+            try:
+                for _ in range(args.max_frames):
+                    ok, frame = cap.read()
+                    if not ok:
+                        break
+                    fh, fw = frame.shape[:2]
+                    evts = rec.process(frame, [(0, 0, fw, fh)], time.time())
+                    for evt in evts:
+                        print(json.dumps(evt))
+            finally:
+                cap.release()
+        rec.stop()
+        return 0
+
+    cfg["source"] = {"source": args.source, "path": args.path}
+    rec = FaceRecognizer(cfg)
+    rec.start()
+    try:
+        for _ in range(args.max_frames):
+            t_start = time.monotonic()
+            rec.step()
+            for evt in rec.events():
+                print(json.dumps(evt))
+            rem = 0.2 - (time.monotonic() - t_start)
+            if rem > 0:
+                threading.Event().wait(rem)
+    finally:
+        rec.stop()
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

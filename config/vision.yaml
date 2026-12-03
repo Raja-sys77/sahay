@@ -1,0 +1,19 @@
+person:
+  engine: models/yolox/yolox_nano_416_fp16.engine
+  onnx: models/yolox/yolox_nano.onnx
+  PERSON_FPS: 10
+  PERSON_CONF: 0.45
+  PERSON_NMS: 0.45
+  T_ABSENT: 3
+  COUNT_MEDIAN_N: 5
+
+face:
+  detector: models/face/face_detection_yunet_2023mar.onnx
+  recognizer: models/face/face_recognition_sface_2021dec.onnx
+  backend: cpu
+  DET_SCORE: 0.8
+  FACE_MIN_PX: 60
+  FACE_THRESH: 0.363
+  FACE_RECHECK_S: 1
+  FACE_MAX_CHECKS: 10
+  UNKNOWN_CONFIRM_N: 3
