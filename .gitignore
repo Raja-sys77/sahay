@@ -1,13 +1,45 @@
+# Datasets & raw captures
 data/raw/
+data/spill/*/
+!data/spill/PROVENANCE.md
+data/spill_crops/
+*.zip
+
+# Consent, enrollment & private PII
+config/enrolled.yaml
+config/emb/
+*.npy
+
+# Logs, caches & build artifacts
+logs/
+assets/prompts/
 *.log
-*.pt
-*.onnx
-*.engine
-*.weights
-*.bin
 __pycache__/
 *.pyc
 .pytest_cache/
+.venv/
+venv/
+output.json
+pytest_html_report.html
+
+# Presentation binaries & lock files
+*.pptx
+.~lock.*
+hardware/*.lck
+hardware/*.kicad_prl
+
+# Model weights (track only lightweight spill_cls.onnx < 50MB + metadata/scripts)
+*.pt
+*.onnx
+!models/spill/spill_cls.onnx
+*.engine
+*.weights
+*.bin
+*.task
+
+# Secrets & keys
+.env
+.env.*
 *.key
 *.pem
 id_rsa*
