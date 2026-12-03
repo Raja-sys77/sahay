@@ -278,7 +278,7 @@ class SpillDetector:
         """Read one frame from FrameSource and buffer emitted events."""
         self._ensure_classifier_started()
         src = self._open_frame_source()
-        frame, ts = src.read()
+        frame, ts, _seq = src.read()  # FrameSource.read() -> (frame, ts, seq)
         if frame is None:
             return
         evts = self.process(frame, person_boxes=[], ts=float(ts))

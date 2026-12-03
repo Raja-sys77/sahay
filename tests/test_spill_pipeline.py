@@ -311,3 +311,17 @@ def test_w3_tools_calibration_capture_and_labeling(tmp_path):
         str(tmp_path / "labeled/manifest.csv"),
     )
     assert written == 1
+
+
+def test_spill_detector_standalone_file_source_runs(tmp_path):
+    """Review R-07: `python -m board.vision.spill.detector --source file` crashed with
+    'too many values to unpack' because FrameSource.read() returns (frame, ts, seq).
+    Runs the real CLI entry point on a real image file."""
+    import cv2
+    import numpy as np
+    from board.vision.spill.detector import main as spill_main
+
+    img = np.full((480, 640, 3), 128, dtype=np.uint8)
+    path = tmp_path / "floor.jpg"
+    assert cv2.imwrite(str(path), img)
+    assert spill_main(["--source", "file", "--path", str(path), "--max-frames", "3"]) == 0
