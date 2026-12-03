@@ -213,3 +213,50 @@ def test_audit_log_append_and_rotation(tmp_path):
 
     removed = logger.rotate_old_logs(retention_days=30, now=now)
     assert removed == 1
+
+
+@pytest.mark.parametrize("conflict_window_s,defer_timer", [(0.5, True), (0.5, False), (0.0, True)])
+def test_test_t1_safety_01_production_config(t1_plan, conflict_window_s, defer_timer):
+    """TEST-T1-SAFETY-01 (review R-03): same invariant under the configuration BrainAdapter
+    actually uses (500 ms conflict window, timer deferred until say_done), with say_done,
+    cancel and sub-window ticks in the input alphabet. Also checks the token: one is issued
+    only after CONFIRMED, and never for a plan that did not confirm."""
+    inputs = ["tick_window", "tick_over_timeout", "say_done", "voice_yes", "voice_no",
+              "gesture_up", "gesture_palm", "cancel"]
+    for length in range(1, 5):
+        for seq in itertools.product(inputs, repeat=length):
+            clock = {"t": 100.0}
+            fsm = ConfirmFSM(token_authority=TokenAuthority(), clock_fn=lambda: clock["t"],
+                             conflict_window_s=conflict_window_s, defer_timer_until_say_done=defer_timer)
+            fsm.start_plan(t1_plan)
+            for step in seq:
+                if step == "tick_window":
+                    clock["t"] += 0.6
+                    fsm.tick()
+                elif step == "tick_over_timeout":
+                    clock["t"] += 15.0
+                    fsm.tick()
+                elif step == "say_done":
+                    fsm.on_say_done()
+                elif step == "voice_yes":
+                    fsm.on_voice_input("yes")
+                elif step == "voice_no":
+                    fsm.on_voice_input("no")
+                elif step == "gesture_up":
+                    fsm.on_gesture_input("thumbs_up")
+                elif step == "gesture_palm":
+                    fsm.on_gesture_input("open_palm")
+                elif step == "cancel":
+                    fsm.cancel("test")
+
+                h = fsm.history
+                if FSMState.ACTUATING in h:
+                    assert FSMState.CONFIRMED in h
+                    assert h.index(FSMState.CONFIRMED) < h.index(FSMState.ACTUATING)
+                if fsm.issued_token is not None:
+                    assert FSMState.CONFIRMED in h, seq
+                    assert fsm.result is not None
+                if FSMState.CONFIRMED not in h:
+                    assert fsm.issued_token is None, seq
+                if any(s in h for s in (FSMState.DECLINED, FSMState.ABANDONED)):
+                    assert FSMState.ACTUATING not in h, seq
