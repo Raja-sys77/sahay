@@ -234,10 +234,10 @@ def test_build_deck_12_slides_fonts_claim_boundary_and_clean_copy(tmp_path: Path
     pptx_path, _ = build_deck(root=REPO_ROOT, out_dir=tmp_path, convert_pdf=False)
     assert pptx_path.exists()
 
-    # Committed artifacts exist and are non-empty
-    committed_pptx = REPO_ROOT / "deck" / "SAHAY_Stage3_Submission.pptx"
+    # The .pptx is a build product and *.pptx is gitignored, so a fresh clone never has
+    # deck/SAHAY_Stage3_Submission.pptx. Check the one we just built instead (review R-01).
+    assert pptx_path.stat().st_size > 10_000
     committed_pdf = REPO_ROOT / "deck" / "SAHAY_Stage3_Submission.pdf"
-    assert committed_pptx.exists() and committed_pptx.stat().st_size > 10_000
     assert committed_pdf.exists() and committed_pdf.stat().st_size > 10_000
 
     prs = Presentation(str(pptx_path))
