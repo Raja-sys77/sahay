@@ -115,3 +115,18 @@ def test_confirm_input_older_than_prompt_is_ignored(rig):
     assert adapter.fsm.state == FSMState.PROMPTING
     assert FSMState.CONFIRMED not in adapter.fsm.history
     assert _drain_tier1_lamp_cmds(io_q) == []
+
+
+def test_prompts_yaml_placeholders_are_filled_by_adapter_arguments():
+    """Review R-08: prompts.yaml uses {t} and {n}; the adapter passes temp=/target=.
+    Every prompt rendered the way the adapter renders it must contain no '{...}'."""
+    from board.brain.prompts import PromptBuilder
+
+    cfg = load_all_configs("demo", "config")
+    pb = PromptBuilder(cfg.prompts, zones_cfg=cfg.zones)
+    zone = next(iter(cfg.zones.zones))
+    for pid in ("climate_ask", "temp_now", "ac_set_done", "spill_ask", "greet_evening"):
+        text = pb.render(pid, zone=zone, temp="31", target="24", name="Kamala")
+        assert "{" not in text and "}" not in text, (pid, text)
+    assert pb.render("climate_ask", temp="31", target=25) == "It's 31 degrees. Shall I set the AC to 25?"
+    assert pb.render("ac_set_done", target="24") == "Setting the AC to 24."
