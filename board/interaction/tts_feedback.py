@@ -14,7 +14,7 @@ class InteractionFeedbackCoordinator:
 
     def on_prompt_start(self, prompt_text: str):
         self._led.set_color("amber")
-        # Synthesize / stream to speaker (mocked / fake for host tests)
+        # Synthesize / stream to speaker (host unit-test adapter)
         self._speaker.play_wav(prompt_text.encode("utf-8"))
 
     def on_confirm_success(self):

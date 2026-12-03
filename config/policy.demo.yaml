@@ -1,0 +1,28 @@
+version: 1.1.0
+profile: demo
+timings:
+  T_CONFIRM: 10
+  MAX_REPROMPT: 1
+  T_SUPPRESS: 60
+  T_VACANCY: 60
+  T_MANUAL_HOLD: 120
+  T_GREET: 120
+  T_BOOT_STABLE: 5
+  TOKEN_TTL_S: 2
+  HEARTBEAT_S: 1
+  DEAD_AFTER_S: 3
+thresholds:
+  AREA_MIN: 100
+  AREA_HUMAN_ONLY: 2000
+  TEMP_HIGH: 30.0
+  TEMP_DWELL: 30
+  AC_TARGET: 25
+limits:
+  PROMPT_CAP_PER_HOUR: 30
+quiet_hours: off
+features:
+  lamp_available: true
+  greet_resident: true
+  announce_unknown: true
+  boot_announce: true
+tier_overrides: {}

@@ -2,7 +2,7 @@
 """
 
 import numpy as np
-from board.hardware.fakes import (
+from tests.fakes import (
     FakeCameraSensor,
     FakeMicrophoneSensor,
     FakeAudioSpeaker,

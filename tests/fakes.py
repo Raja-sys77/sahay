@@ -1,8 +1,8 @@
-"""board/hardware/fakes.py - In-memory fake hardware drivers for host tests
-"""
+"""tests/fakes.py - In-memory fake hardware drivers and stand-in actuator for host tests"""
 
 from __future__ import annotations
-from typing import List, Tuple, Optional
+import logging
+from typing import Any, List, Optional, Tuple
 import numpy as np
 from board.hardware.interfaces import (
     CameraSensor,
@@ -12,6 +12,10 @@ from board.hardware.interfaces import (
     ScanningLiDAR,
     GPIOPin,
 )
+from board.actuation.authz import TokenAuthority, AuthToken
+from common.schemas import ActionPlan
+
+logger = logging.getLogger("sahay.tests.actuation")
 
 
 class FakeCameraSensor(CameraSensor):
@@ -29,7 +33,6 @@ class FakeCameraSensor(CameraSensor):
         if not self.is_open:
             return False, None
         self.frame_count += 1
-        # Synthetic BGR frame
         frame = np.zeros((self.height, self.width, 3), dtype=np.uint8)
         return True, frame
 
@@ -56,7 +59,6 @@ class FakeMicrophoneSensor(MicrophoneSensor):
             return None
         if self.injected_chunks:
             return self.injected_chunks.pop(0)
-        # Default silence
         return np.zeros(1024, dtype=np.float32)
 
     def stop_stream(self) -> None:
@@ -102,7 +104,6 @@ class FakeScanningLiDAR(ScanningLiDAR):
             return []
         if self.simulated_points:
             return list(self.simulated_points)
-        # Standard synthetic room scan: 360 points around 2000 mm
         return [(float(deg), 2000.0, 15.0) for deg in range(360)]
 
     def stop_scanning(self) -> None:
@@ -123,3 +124,33 @@ class FakeGPIOPin(GPIOPin):
 
     def read(self) -> int:
         return self.value
+
+
+class StandinActuator:
+    def __init__(self, token_authority: TokenAuthority):
+        self._auth = token_authority
+        self.execution_log: list[dict[str, Any]] = []
+
+    def execute(self, plan: ActionPlan, token: Optional[AuthToken], current_time: Optional[float] = None) -> bool:
+        """Attempt actuation. Refuses without valid token."""
+        is_valid = self._auth.verify_and_consume(token, expected_action=plan.action, current_time=current_time)
+        if not is_valid:
+            logger.warning(f"ACTUATION REFUSED: Invalid or missing token for plan={plan.plan_id}")
+            self.execution_log.append({
+                "plan_id": plan.plan_id,
+                "action": plan.action,
+                "status": "REFUSED_UNAUTHORIZED",
+                "actuator": "STANDIN",
+            })
+            return False
+
+        log_entry = {
+            "plan_id": plan.plan_id,
+            "action": plan.action,
+            "tier": plan.tier,
+            "actuator": "STANDIN",
+            "status": "EXECUTED_STANDIN",
+            "note": "Stand-in test load toggled",
+        }
+        self.execution_log.append(log_entry)
+        return True

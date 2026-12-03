@@ -30,7 +30,7 @@ if gest_res.gestures and len(gest_res.gestures[0]) > 0:
     detected_gesture = gest_res.gestures[0][0].category_name
     score = gest_res.gestures[0][0].score
 
-# Overlay authentic diagnostic HUD (NO FAKE HAZARDS)
+# Overlay authentic diagnostic HUD (zero injected hazards)
 overlay = frame.copy()
 
 # Top HUD Bar
