@@ -1,0 +1,837 @@
+{
+  "model": "mobilenet_v3_small",
+  "classes": [
+    "liquid",
+    "object",
+    "shadow_light"
+  ],
+  "cls_min_conf": 0.6,
+  "device": "NVIDIA GeForce RTX 4090",
+  "best_epoch": 25,
+  "held_out_test": {
+    "count": 370,
+    "loss": 0.3558,
+    "accuracy": 0.9108,
+    "macro_f1": 0.8833,
+    "per_class": {
+      "liquid": {
+        "precision": 0.9898,
+        "recall": 0.7698,
+        "f1": 0.8661,
+        "support": 126
+      },
+      "object": {
+        "precision": 0.6739,
+        "recall": 0.9688,
+        "f1": 0.7949,
+        "support": 64
+      },
+      "shadow_light": {
+        "precision": 0.9889,
+        "recall": 0.9889,
+        "f1": 0.9889,
+        "support": 180
+      }
+    },
+    "confusion_matrix": [
+      [
+        97,
+        28,
+        1
+      ],
+      [
+        1,
+        62,
+        1
+      ],
+      [
+        0,
+        2,
+        178
+      ]
+    ],
+    "low_confidence_count": 3,
+    "failure_cases": [
+      {
+        "sample": "test/liquid/flood_hikuwai_f0000.png",
+        "source": "duchieu260503/Flood-detection",
+        "true_label": "liquid",
+        "pred_label": "object",
+        "max_prob": 0.9268,
+        "probs": {
+          "liquid": 0.0025,
+          "object": 0.9268,
+          "shadow_light": 0.0707
+        }
+      },
+      {
+        "sample": "test/liquid/flood_hikuwai_f0004.png",
+        "source": "duchieu260503/Flood-detection",
+        "true_label": "liquid",
+        "pred_label": "shadow_light",
+        "max_prob": 0.8454,
+        "probs": {
+          "liquid": 0.0002,
+          "object": 0.1544,
+          "shadow_light": 0.8454
+        }
+      },
+      {
+        "sample": "test/liquid/flood_hikuwai_f0008.png",
+        "source": "duchieu260503/Flood-detection",
+        "true_label": "liquid",
+        "pred_label": "object",
+        "max_prob": 0.6252,
+        "probs": {
+          "liquid": 0.0014,
+          "object": 0.6252,
+          "shadow_light": 0.3734
+        }
+      },
+      {
+        "sample": "test/liquid/flood_hikuwai_f0012.png",
+        "source": "duchieu260503/Flood-detection",
+        "true_label": "liquid",
+        "pred_label": "object",
+        "max_prob": 0.7868,
+        "probs": {
+          "liquid": 0.0004,
+          "object": 0.7868,
+          "shadow_light": 0.2128
+        }
+      },
+      {
+        "sample": "test/liquid/flood_hikuwai_f0016.png",
+        "source": "duchieu260503/Flood-detection",
+        "true_label": "liquid",
+        "pred_label": "object",
+        "max_prob": 0.8859,
+        "probs": {
+          "liquid": 0.0067,
+          "object": 0.8859,
+          "shadow_light": 0.1075
+        }
+      },
+      {
+        "sample": "test/liquid/flood_hikuwai_f0021.png",
+        "source": "duchieu260503/Flood-detection",
+        "true_label": "liquid",
+        "pred_label": "object",
+        "max_prob": 0.8324,
+        "probs": {
+          "liquid": 0.0304,
+          "object": 0.8324,
+          "shadow_light": 0.1372
+        }
+      },
+      {
+        "sample": "test/liquid/flood_hikuwai_f0025.png",
+        "source": "duchieu260503/Flood-detection",
+        "true_label": "liquid",
+        "pred_label": "object",
+        "max_prob": 0.7652,
+        "probs": {
+          "liquid": 0.0186,
+          "object": 0.7652,
+          "shadow_light": 0.2162
+        }
+      },
+      {
+        "sample": "test/liquid/flood_hikuwai_f0029.png",
+        "source": "duchieu260503/Flood-detection",
+        "true_label": "liquid",
+        "pred_label": "object",
+        "max_prob": 0.9676,
+        "probs": {
+          "liquid": 0.0209,
+          "object": 0.9676,
+          "shadow_light": 0.0115
+        }
+      },
+      {
+        "sample": "test/liquid/flood_hikuwai_f0033.png",
+        "source": "duchieu260503/Flood-detection",
+        "true_label": "liquid",
+        "pred_label": "object",
+        "max_prob": 0.7223,
+        "probs": {
+          "liquid": 0.2323,
+          "object": 0.7223,
+          "shadow_light": 0.0454
+        }
+      },
+      {
+        "sample": "test/liquid/flood_hikuwai_f0042.png",
+        "source": "duchieu260503/Flood-detection",
+        "true_label": "liquid",
+        "pred_label": "object",
+        "max_prob": 0.7786,
+        "probs": {
+          "liquid": 0.2209,
+          "object": 0.7786,
+          "shadow_light": 0.0005
+        }
+      },
+      {
+        "sample": "test/liquid/flood_hikuwai_f0046.png",
+        "source": "duchieu260503/Flood-detection",
+        "true_label": "liquid",
+        "pred_label": "object",
+        "max_prob": 0.8905,
+        "probs": {
+          "liquid": 0.1075,
+          "object": 0.8905,
+          "shadow_light": 0.002
+        }
+      },
+      {
+        "sample": "test/liquid/flood_hikuwai_f0050.png",
+        "source": "duchieu260503/Flood-detection",
+        "true_label": "liquid",
+        "pred_label": "object",
+        "max_prob": 0.9306,
+        "probs": {
+          "liquid": 0.069,
+          "object": 0.9306,
+          "shadow_light": 0.0004
+        }
+      },
+      {
+        "sample": "test/liquid/flood_hikuwai_f0054.png",
+        "source": "duchieu260503/Flood-detection",
+        "true_label": "liquid",
+        "pred_label": "object",
+        "max_prob": 0.8417,
+        "probs": {
+          "liquid": 0.156,
+          "object": 0.8417,
+          "shadow_light": 0.0024
+        }
+      },
+      {
+        "sample": "test/liquid/flood_hikuwai_f0058.png",
+        "source": "duchieu260503/Flood-detection",
+        "true_label": "liquid",
+        "pred_label": "object",
+        "max_prob": 0.9518,
+        "probs": {
+          "liquid": 0.0479,
+          "object": 0.9518,
+          "shadow_light": 0.0003
+        }
+      },
+      {
+        "sample": "test/liquid/flood_hikuwai_f0063.png",
+        "source": "duchieu260503/Flood-detection",
+        "true_label": "liquid",
+        "pred_label": "object",
+        "max_prob": 0.9931,
+        "probs": {
+          "liquid": 0.0061,
+          "object": 0.9931,
+          "shadow_light": 0.0007
+        }
+      },
+      {
+        "sample": "test/liquid/flood_hikuwai_f0067.png",
+        "source": "duchieu260503/Flood-detection",
+        "true_label": "liquid",
+        "pred_label": "object",
+        "max_prob": 0.8681,
+        "probs": {
+          "liquid": 0.1318,
+          "object": 0.8681,
+          "shadow_light": 0.0001
+        }
+      },
+      {
+        "sample": "test/liquid/flood_hikuwai_f0071.png",
+        "source": "duchieu260503/Flood-detection",
+        "true_label": "liquid",
+        "pred_label": "object",
+        "max_prob": 0.9943,
+        "probs": {
+          "liquid": 0.0042,
+          "object": 0.9943,
+          "shadow_light": 0.0015
+        }
+      },
+      {
+        "sample": "test/liquid/flood_hikuwai_f0075.png",
+        "source": "duchieu260503/Flood-detection",
+        "true_label": "liquid",
+        "pred_label": "object",
+        "max_prob": 0.9664,
+        "probs": {
+          "liquid": 0.0335,
+          "object": 0.9664,
+          "shadow_light": 0.0
+        }
+      },
+      {
+        "sample": "test/liquid/flood_hikuwai_f0079.png",
+        "source": "duchieu260503/Flood-detection",
+        "true_label": "liquid",
+        "pred_label": "object",
+        "max_prob": 0.8814,
+        "probs": {
+          "liquid": 0.1155,
+          "object": 0.8814,
+          "shadow_light": 0.0031
+        }
+      },
+      {
+        "sample": "test/liquid/flood_hikuwai_f0084.png",
+        "source": "duchieu260503/Flood-detection",
+        "true_label": "liquid",
+        "pred_label": "object",
+        "max_prob": 0.9578,
+        "probs": {
+          "liquid": 0.0383,
+          "object": 0.9578,
+          "shadow_light": 0.0038
+        }
+      },
+      {
+        "sample": "test/liquid/flood_hikuwai_f0088.png",
+        "source": "duchieu260503/Flood-detection",
+        "true_label": "liquid",
+        "pred_label": "object",
+        "max_prob": 0.9759,
+        "probs": {
+          "liquid": 0.0232,
+          "object": 0.9759,
+          "shadow_light": 0.0009
+        }
+      },
+      {
+        "sample": "test/liquid/flood_hikuwai_f0092.png",
+        "source": "duchieu260503/Flood-detection",
+        "true_label": "liquid",
+        "pred_label": "object",
+        "max_prob": 0.9931,
+        "probs": {
+          "liquid": 0.0024,
+          "object": 0.9931,
+          "shadow_light": 0.0045
+        }
+      },
+      {
+        "sample": "test/liquid/flood_hikuwai_f0096.png",
+        "source": "duchieu260503/Flood-detection",
+        "true_label": "liquid",
+        "pred_label": "object",
+        "max_prob": 0.9922,
+        "probs": {
+          "liquid": 0.0071,
+          "object": 0.9922,
+          "shadow_light": 0.0007
+        }
+      },
+      {
+        "sample": "test/liquid/flood_hikuwai_f0100.png",
+        "source": "duchieu260503/Flood-detection",
+        "true_label": "liquid",
+        "pred_label": "object",
+        "max_prob": 0.9864,
+        "probs": {
+          "liquid": 0.0135,
+          "object": 0.9864,
+          "shadow_light": 0.0001
+        }
+      },
+      {
+        "sample": "test/liquid/flood_hikuwai_f0105.png",
+        "source": "duchieu260503/Flood-detection",
+        "true_label": "liquid",
+        "pred_label": "object",
+        "max_prob": 0.9979,
+        "probs": {
+          "liquid": 0.0015,
+          "object": 0.9979,
+          "shadow_light": 0.0006
+        }
+      }
+    ],
+    "low_confidence_cases": [
+      {
+        "sample": "test/liquid/flood_hikuwai_f0037.png",
+        "source": "duchieu260503/Flood-detection",
+        "true_label": "liquid",
+        "pred_label": "liquid",
+        "max_prob": 0.5042,
+        "probs": {
+          "liquid": 0.5042,
+          "object": 0.3618,
+          "shadow_light": 0.134
+        }
+      },
+      {
+        "sample": "test/object/floor_clean_unclean79.png",
+        "source": "danypetkar/Floor",
+        "true_label": "object",
+        "pred_label": "shadow_light",
+        "max_prob": 0.595,
+        "probs": {
+          "liquid": 0.1007,
+          "object": 0.3043,
+          "shadow_light": 0.595
+        }
+      },
+      {
+        "sample": "test/shadow_light/istd_te_115-4.png",
+        "source": "Donghyun99/ISTD",
+        "true_label": "shadow_light",
+        "pred_label": "shadow_light",
+        "max_prob": 0.4089,
+        "probs": {
+          "liquid": 0.1941,
+          "object": 0.397,
+          "shadow_light": 0.4089
+        }
+      }
+    ]
+  },
+  "evening_light_domain_shift_test": {
+    "count": 370,
+    "loss": 0.6198,
+    "accuracy": 0.8811,
+    "macro_f1": 0.858,
+    "per_class": {
+      "liquid": {
+        "precision": 1.0,
+        "recall": 0.7222,
+        "f1": 0.8387,
+        "support": 126
+      },
+      "object": {
+        "precision": 0.6562,
+        "recall": 0.9844,
+        "f1": 0.7875,
+        "support": 64
+      },
+      "shadow_light": {
+        "precision": 0.9399,
+        "recall": 0.9556,
+        "f1": 0.9477,
+        "support": 180
+      }
+    },
+    "confusion_matrix": [
+      [
+        91,
+        25,
+        10
+      ],
+      [
+        0,
+        63,
+        1
+      ],
+      [
+        0,
+        8,
+        172
+      ]
+    ],
+    "low_confidence_count": 4,
+    "failure_cases": [
+      {
+        "sample": "test/liquid/wipe_water_ep092_f0.png",
+        "source": "yrpark/dataset_wipe_spilled_water",
+        "true_label": "liquid",
+        "pred_label": "object",
+        "max_prob": 0.4954,
+        "probs": {
+          "liquid": 0.1238,
+          "object": 0.4954,
+          "shadow_light": 0.3808
+        }
+      },
+      {
+        "sample": "test/liquid/wipe_water_ep096_f0.png",
+        "source": "yrpark/dataset_wipe_spilled_water",
+        "true_label": "liquid",
+        "pred_label": "object",
+        "max_prob": 0.9524,
+        "probs": {
+          "liquid": 0.0471,
+          "object": 0.9524,
+          "shadow_light": 0.0006
+        }
+      },
+      {
+        "sample": "test/liquid/wipe_water_ep096_f1.png",
+        "source": "yrpark/dataset_wipe_spilled_water",
+        "true_label": "liquid",
+        "pred_label": "object",
+        "max_prob": 0.9541,
+        "probs": {
+          "liquid": 0.0402,
+          "object": 0.9541,
+          "shadow_light": 0.0057
+        }
+      },
+      {
+        "sample": "test/liquid/wipe_water_ep096_f2.png",
+        "source": "yrpark/dataset_wipe_spilled_water",
+        "true_label": "liquid",
+        "pred_label": "object",
+        "max_prob": 0.9621,
+        "probs": {
+          "liquid": 0.0368,
+          "object": 0.9621,
+          "shadow_light": 0.0011
+        }
+      },
+      {
+        "sample": "test/liquid/wipe_water_ep096_f3.png",
+        "source": "yrpark/dataset_wipe_spilled_water",
+        "true_label": "liquid",
+        "pred_label": "object",
+        "max_prob": 0.6664,
+        "probs": {
+          "liquid": 0.3317,
+          "object": 0.6664,
+          "shadow_light": 0.0019
+        }
+      },
+      {
+        "sample": "test/liquid/flood_hikuwai_f0000.png",
+        "source": "duchieu260503/Flood-detection",
+        "true_label": "liquid",
+        "pred_label": "shadow_light",
+        "max_prob": 0.5763,
+        "probs": {
+          "liquid": 0.0,
+          "object": 0.4237,
+          "shadow_light": 0.5763
+        }
+      },
+      {
+        "sample": "test/liquid/flood_hikuwai_f0004.png",
+        "source": "duchieu260503/Flood-detection",
+        "true_label": "liquid",
+        "pred_label": "shadow_light",
+        "max_prob": 0.9964,
+        "probs": {
+          "liquid": 0.0,
+          "object": 0.0036,
+          "shadow_light": 0.9964
+        }
+      },
+      {
+        "sample": "test/liquid/flood_hikuwai_f0008.png",
+        "source": "duchieu260503/Flood-detection",
+        "true_label": "liquid",
+        "pred_label": "shadow_light",
+        "max_prob": 0.9855,
+        "probs": {
+          "liquid": 0.0,
+          "object": 0.0145,
+          "shadow_light": 0.9855
+        }
+      },
+      {
+        "sample": "test/liquid/flood_hikuwai_f0012.png",
+        "source": "duchieu260503/Flood-detection",
+        "true_label": "liquid",
+        "pred_label": "shadow_light",
+        "max_prob": 0.9043,
+        "probs": {
+          "liquid": 0.0001,
+          "object": 0.0957,
+          "shadow_light": 0.9043
+        }
+      },
+      {
+        "sample": "test/liquid/flood_hikuwai_f0016.png",
+        "source": "duchieu260503/Flood-detection",
+        "true_label": "liquid",
+        "pred_label": "shadow_light",
+        "max_prob": 0.8664,
+        "probs": {
+          "liquid": 0.0003,
+          "object": 0.1334,
+          "shadow_light": 0.8664
+        }
+      },
+      {
+        "sample": "test/liquid/flood_hikuwai_f0021.png",
+        "source": "duchieu260503/Flood-detection",
+        "true_label": "liquid",
+        "pred_label": "shadow_light",
+        "max_prob": 0.924,
+        "probs": {
+          "liquid": 0.0007,
+          "object": 0.0753,
+          "shadow_light": 0.924
+        }
+      },
+      {
+        "sample": "test/liquid/flood_hikuwai_f0025.png",
+        "source": "duchieu260503/Flood-detection",
+        "true_label": "liquid",
+        "pred_label": "shadow_light",
+        "max_prob": 0.9764,
+        "probs": {
+          "liquid": 0.0005,
+          "object": 0.0231,
+          "shadow_light": 0.9764
+        }
+      },
+      {
+        "sample": "test/liquid/flood_hikuwai_f0029.png",
+        "source": "duchieu260503/Flood-detection",
+        "true_label": "liquid",
+        "pred_label": "shadow_light",
+        "max_prob": 0.9477,
+        "probs": {
+          "liquid": 0.0002,
+          "object": 0.0521,
+          "shadow_light": 0.9477
+        }
+      },
+      {
+        "sample": "test/liquid/flood_hikuwai_f0033.png",
+        "source": "duchieu260503/Flood-detection",
+        "true_label": "liquid",
+        "pred_label": "shadow_light",
+        "max_prob": 0.7239,
+        "probs": {
+          "liquid": 0.0056,
+          "object": 0.2705,
+          "shadow_light": 0.7239
+        }
+      },
+      {
+        "sample": "test/liquid/flood_hikuwai_f0037.png",
+        "source": "duchieu260503/Flood-detection",
+        "true_label": "liquid",
+        "pred_label": "shadow_light",
+        "max_prob": 0.99,
+        "probs": {
+          "liquid": 0.0001,
+          "object": 0.0099,
+          "shadow_light": 0.99
+        }
+      },
+      {
+        "sample": "test/liquid/flood_hikuwai_f0042.png",
+        "source": "duchieu260503/Flood-detection",
+        "true_label": "liquid",
+        "pred_label": "object",
+        "max_prob": 0.6972,
+        "probs": {
+          "liquid": 0.0202,
+          "object": 0.6972,
+          "shadow_light": 0.2826
+        }
+      },
+      {
+        "sample": "test/liquid/flood_hikuwai_f0046.png",
+        "source": "duchieu260503/Flood-detection",
+        "true_label": "liquid",
+        "pred_label": "object",
+        "max_prob": 0.7794,
+        "probs": {
+          "liquid": 0.0103,
+          "object": 0.7794,
+          "shadow_light": 0.2103
+        }
+      },
+      {
+        "sample": "test/liquid/flood_hikuwai_f0050.png",
+        "source": "duchieu260503/Flood-detection",
+        "true_label": "liquid",
+        "pred_label": "object",
+        "max_prob": 0.9104,
+        "probs": {
+          "liquid": 0.0221,
+          "object": 0.9104,
+          "shadow_light": 0.0674
+        }
+      },
+      {
+        "sample": "test/liquid/flood_hikuwai_f0054.png",
+        "source": "duchieu260503/Flood-detection",
+        "true_label": "liquid",
+        "pred_label": "object",
+        "max_prob": 0.9394,
+        "probs": {
+          "liquid": 0.0196,
+          "object": 0.9394,
+          "shadow_light": 0.041
+        }
+      },
+      {
+        "sample": "test/liquid/flood_hikuwai_f0058.png",
+        "source": "duchieu260503/Flood-detection",
+        "true_label": "liquid",
+        "pred_label": "object",
+        "max_prob": 0.9351,
+        "probs": {
+          "liquid": 0.0186,
+          "object": 0.9351,
+          "shadow_light": 0.0463
+        }
+      },
+      {
+        "sample": "test/liquid/flood_hikuwai_f0063.png",
+        "source": "duchieu260503/Flood-detection",
+        "true_label": "liquid",
+        "pred_label": "object",
+        "max_prob": 0.981,
+        "probs": {
+          "liquid": 0.0145,
+          "object": 0.981,
+          "shadow_light": 0.0045
+        }
+      },
+      {
+        "sample": "test/liquid/flood_hikuwai_f0067.png",
+        "source": "duchieu260503/Flood-detection",
+        "true_label": "liquid",
+        "pred_label": "object",
+        "max_prob": 0.9174,
+        "probs": {
+          "liquid": 0.0757,
+          "object": 0.9174,
+          "shadow_light": 0.0068
+        }
+      },
+      {
+        "sample": "test/liquid/flood_hikuwai_f0071.png",
+        "source": "duchieu260503/Flood-detection",
+        "true_label": "liquid",
+        "pred_label": "object",
+        "max_prob": 0.994,
+        "probs": {
+          "liquid": 0.0038,
+          "object": 0.994,
+          "shadow_light": 0.0022
+        }
+      },
+      {
+        "sample": "test/liquid/flood_hikuwai_f0075.png",
+        "source": "duchieu260503/Flood-detection",
+        "true_label": "liquid",
+        "pred_label": "object",
+        "max_prob": 0.9873,
+        "probs": {
+          "liquid": 0.0124,
+          "object": 0.9873,
+          "shadow_light": 0.0002
+        }
+      },
+      {
+        "sample": "test/liquid/flood_hikuwai_f0079.png",
+        "source": "duchieu260503/Flood-detection",
+        "true_label": "liquid",
+        "pred_label": "object",
+        "max_prob": 0.9323,
+        "probs": {
+          "liquid": 0.0648,
+          "object": 0.9323,
+          "shadow_light": 0.0029
+        }
+      }
+    ],
+    "low_confidence_cases": [
+      {
+        "sample": "test/liquid/wipe_water_ep092_f0.png",
+        "source": "yrpark/dataset_wipe_spilled_water",
+        "true_label": "liquid",
+        "pred_label": "object",
+        "max_prob": 0.4954,
+        "probs": {
+          "liquid": 0.1238,
+          "object": 0.4954,
+          "shadow_light": 0.3808
+        }
+      },
+      {
+        "sample": "test/liquid/flood_hikuwai_f0000.png",
+        "source": "duchieu260503/Flood-detection",
+        "true_label": "liquid",
+        "pred_label": "shadow_light",
+        "max_prob": 0.5763,
+        "probs": {
+          "liquid": 0.0,
+          "object": 0.4237,
+          "shadow_light": 0.5763
+        }
+      },
+      {
+        "sample": "test/object/floor_clean_unclean79.png",
+        "source": "danypetkar/Floor",
+        "true_label": "object",
+        "pred_label": "shadow_light",
+        "max_prob": 0.5515,
+        "probs": {
+          "liquid": 0.3864,
+          "object": 0.0621,
+          "shadow_light": 0.5515
+        }
+      },
+      {
+        "sample": "test/shadow_light/istd_te_115-3.png",
+        "source": "Donghyun99/ISTD",
+        "true_label": "shadow_light",
+        "pred_label": "shadow_light",
+        "max_prob": 0.5948,
+        "probs": {
+          "liquid": 0.0031,
+          "object": 0.4021,
+          "shadow_light": 0.5948
+        }
+      }
+    ]
+  },
+  "edge_cases": [
+    {
+      "case": "blank_black",
+      "raw_pred": "liquid",
+      "effective_kind": "liquid",
+      "max_prob": 0.6126,
+      "probs": {
+        "liquid": 0.6126,
+        "object": 0.3295,
+        "shadow_light": 0.0579
+      }
+    },
+    {
+      "case": "blank_white",
+      "raw_pred": "liquid",
+      "effective_kind": "unknown",
+      "max_prob": 0.5904,
+      "probs": {
+        "liquid": 0.5904,
+        "object": 0.2114,
+        "shadow_light": 0.1982
+      }
+    },
+    {
+      "case": "saturated_red",
+      "raw_pred": "liquid",
+      "effective_kind": "liquid",
+      "max_prob": 0.6474,
+      "probs": {
+        "liquid": 0.6474,
+        "object": 0.3367,
+        "shadow_light": 0.0159
+      }
+    },
+    {
+      "case": "saturated_blue",
+      "raw_pred": "object",
+      "effective_kind": "unknown",
+      "max_prob": 0.5674,
+      "probs": {
+        "liquid": 0.4043,
+        "object": 0.5674,
+        "shadow_light": 0.0283
+      }
+    }
+  ]
+}

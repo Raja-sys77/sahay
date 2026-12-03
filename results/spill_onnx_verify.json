@@ -1,0 +1,29 @@
+{
+  "onnx_path": "/home/researchadmin/Raja/sahay/models/spill/spill_cls.onnx",
+  "opset_version": 17,
+  "input_shape": [
+    1,
+    3,
+    128,
+    128
+  ],
+  "output_shape": [
+    1,
+    3
+  ],
+  "test_samples_checked": 370,
+  "max_abs_diff": 0.00015878677368164062,
+  "max_prob_abs_diff": 6.5267086029052734e-06,
+  "mean_abs_diff": 1.3589506631672988e-05,
+  "argmax_agreement": 1.0,
+  "parity_passed": true,
+  "ort_cpu_latency_ms": {
+    "mean": 2.721,
+    "p50": 1.515,
+    "p95": 5.455
+  },
+  "sha256": {
+    "spill_cls.pt": "062ad7a03a688862096655cfe62dbcd3741914f7c7a60067b8456d2bb6eb0875",
+    "spill_cls.onnx": "62ee4cf97efa8ff0158a36e4cf1258f9a549588d17c316ffaa69a08da8c0600a"
+  }
+}

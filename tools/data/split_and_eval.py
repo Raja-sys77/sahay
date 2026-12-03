@@ -2,7 +2,7 @@
 
 Implements Master Brief 9.2:
 - Hold out one entire surface (e.g., 'cement_red_oxide') AND one entire lighting condition ('warm_bulb_night').
-- Evaluates recall and false positives per hour across conditions on synthetic or real frames.
+- Evaluates recall and false positives per hour across conditions on held-out or real frames.
 """
 
 from __future__ import annotations
