@@ -1,19 +1,25 @@
-Component,Exact Part/Model,Quantity,Source (Local/Imported),Lead Time,Unit Cost (INR),Status
-Compute Carrier & Module,NVIDIA Jetson Orin Nano Developer Kit (8GB),1,Imported,Available in Lab,,LAB ASSET / VERIFIED
-2D Scanning LiDAR,"Candidate 1: SLAMTEC RPLiDAR A1M8 (UART/USB); Candidate 2: YDLIDAR X2",1,Imported,TBC,,SHORTLIST / NOT CONNECTED
-Perception Camera,"Candidate 1: e-con See3CAM_CU20 Full HD UVC; Candidate 2: Logitech C920e 1080p UVC",1,Local/Imported,TBC,,SHORTLIST / NOT CONNECTED
-Audio Microphone,"Candidate 1: Seeed ReSpeaker Mic Array v2.0 (USB); Candidate 2: MiniDSP USB-MIC",1,Local/Imported,TBC,,SHORTLIST / NOT CONNECTED
-Audio Speaker,"Candidate 1: Mini USB Soundbar / 3.5mm Powered Speaker; Candidate 2: Adafruit STEMMA Speaker",1,Local,TBC,,SHORTLIST / NOT CONNECTED
-Step-Down Buck Regulator,MP1584 / LM2596 5V 3A DC-DC Buck Module,1,Local,TBC,,PROVISIONAL / UNPRICED
-Linear Voltage Regulator,AMS1117-3.3 SOT-223,1,Local,TBC,,PROVISIONAL / UNPRICED
-Transistor (IR Driver),2N2222 NPN BJT TO-92,1,Local,TBC,,PROVISIONAL / UNPRICED
-Infrared LED,TSAL6200 940nm 5mm IR Emitter (Vishay 81010 +/-17 deg),1,Local,TBC,,PROVISIONAL / UNPRICED
-Small Signal MOSFET,2N7002 N-Channel SOT-23,1,Local,TBC,,PROVISIONAL / UNPRICED
-Stand-in Actuator Relay,5V SPDT Subminiature Relay (SRD-05VDC-SL-C),1,Local,TBC,,PROVISIONAL / UNPRICED
-Status Indicator LED (Amber),3mm Diffused Amber LED,1,Local,TBC,,PROVISIONAL / UNPRICED
-Status Indicator LED (Green),3mm Diffused Green LED,1,Local,TBC,,PROVISIONAL / UNPRICED
-Resistor Assortment,Through-hole Resistors (1k 100k 220 33 Ohm),10,Local,TBC,,PROVISIONAL / UNPRICED
-Flyback / Clamping Diodes,1N4148 / 1N4007 Diodes,2,Local,TBC,,PROVISIONAL / UNPRICED
-Enclosure Filament,PETG 3D Printing Filament (1kg Spool),0.2,Local,TBC,,PROVISIONAL / UNPRICED
-Mounting Hardware,M3 Heat-Set Brass Inserts & Screws,8,Local,TBC,,PROVISIONAL / UNPRICED
-Power Supply Adapter,19V / 12V 3A DC Barrel Jack AC-DC Adapter (IEC 62368-1 approved),1,Local,TBC,,PROVISIONAL / UNPRICED
+item,part number,qty,unit price ₹,total ₹,supplier,link or bill reference,date,status
+NVIDIA Jetson Orin Nano 8GB Developer Kit,945-13766-0000-000 (Orin Nano Super 8GB Dev Kit),1,68999.00,68999.00,Robocraze,https://robocraze.com/products/nvidia-jetson-orin-nano-super-8gb-67tops-development-kit,2026-12-03,owned
+SLAMTEC RPLIDAR A1M8 360-deg 2D Laser Range Scanner,RPLIDAR-A1M8,1,9299.00,9299.00,Robocraze,https://robocraze.com/products/dfrobot-slamtec-rplidar-a1m8-360-degree-laser-range-finder-12m-radius-range,2026-12-03,owned
+1080p USB UVC Camera Module,Arducam 1080P 2MP UVC USB Camera,1,4828.00,4828.00,Robu.in,https://robu.in/product/arducam-1080p-day-night-vision-usb-camera-2mp-infrared-webcam-with-automatic-ir-cut-switching-and-ir-leds/,2026-12-03,owned
+ESP32 Development Board (1 active + 1 spare),ESP32-WROOM-32 DevKit,2,400.02,800.04,ElectronicsComp,https://www.electronicscomp.com/esp32-development-board-with-wifi-bluetooth-india,2026-12-03,to_buy
+38 kHz IR Receiver Module (3-pin),TSOP1838,1,27.00,27.00,Robocraze,https://robocraze.com/products/tsop1838,2026-12-03,to_buy
+940 nm 5 mm Infrared Emitter LED,L51RLPT1C-S61 (940nm 5mm IR LED),2,4.50,9.00,Quartz Components,https://quartzcomponents.com/products/l51rlpt1c-s61-940nm-5mm-infrared-ir-transmitter-led,2026-12-03,to_buy
+NPN BJT Transistor (IR LED Driver),2N2222 (TO-18),2,21.24,42.48,ElectronicsComp,https://www.electronicscomp.com/2n2222-bipolar-transistor-to-18-metal-package,2026-12-03,to_buy
+Resistor Assortment Kit (47/100/330/1k/10k Ohm),Mix Resistor Pack,1,116.82,116.82,ElectronicsComp,https://www.electronicscomp.com/resistance-box-mix-resistor-pack-1-watt,2026-12-03,to_buy
+BME280 I2C Temp/Humidity/Pressure Breakout,GY-BME280-5V (I2C 0x76/0x77),1,295.00,295.00,ElectronicsComp,https://www.electronicscomp.com/gy-bme280-5v-temperature-and-humidity-sensor,2026-12-03,to_buy
+WS2812B 12-LED Addressable RGB Ring (5V),WS2812-12Bit-Round,1,74.00,74.00,Robocraze,https://robocraze.com/products/ws2812-12-bit-rgb-led-round,2026-12-03,to_buy
+Logic-Level N-Channel Power MOSFET (3.3V gate),IRLZ44N (TO-220),1,42.00,42.00,Robocraze,https://robocraze.com/products/irlz44n-mosfet-ic-dip-3-package,2026-12-03,to_buy
+12V LED Strip / Lamp Load (<= 1 A),12V 5050 Warm White LED Strip (1m),1,133.00,133.00,Robu.in,https://robu.in/product/12v-warm-white-5050-smd-led-strip-1meter/,2026-12-03,to_buy
+12V 2A DC Power Adapter (2.1x5.5mm),12V-2A-SMPS-Adaptor,1,134.52,134.52,ElectronicsComp,https://www.electronicscomp.com/12v-2amp-dc-adaptor,2026-12-03,to_buy
+DC Barrel Jack Female Connector (2.1x5.5mm),DC-Jack-2.1x5.5mm-ScrewTerm,1,20.06,20.06,ElectronicsComp,https://www.electronicscomp.com/dc-power-jack-female-with-screw-terminal,2026-12-03,to_buy
+Large Momentary STOP Push Button (>= 25 mm Red),ONPOW LAS0-K30-10/R/220V/P (30mm Red),1,389.00,389.00,Robu.in,https://robu.in/product/onpow-las0-k30-10-r-220v-p-30mm-1no-momentary-ac-dc-220v-red-led-flat-head-push-button-ip65-4/,2026-12-03,to_buy
+1000 uF 25V Electrolytic Capacitor (WS2812B 5V cap),1000uF-25V-DIP,1,24.78,24.78,ElectronicsComp,https://www.electronicscomp.com/1000uf-25v-electrolytic-capacitor,2026-12-03,to_buy
+100 nF (0.1 uF) Ceramic Capacitor 5-pk (IR RX decoupling),104-0.1uF-Ceramic-5pk,1,3.54,3.54,ElectronicsComp,https://www.electronicscomp.com/0.1uf-104-ceramic-capacitor,2026-12-03,to_buy
+USB Digital Speaker (for spoken prompts),Logitech S150 Digital USB Speaker,1,1729.00,1729.00,Computech Store,https://computechstore.in/product/logitech-s150-digital-usb-speaker/,2026-12-03,to_buy
+USB Plug-and-Play Room Microphone (video demo),USB-Desktop-Mic-16kHz,1,206.50,206.50,ElectronicsComp,https://www.electronicscomp.com/raspberry-pi-usb-plug-and-play-desktop-microphone,2026-12-03,to_buy
+830-Point Solderless Breadboard,MB102-830-Breadboard,1,69.00,69.00,Robocraze,https://robocraze.com/products/mb102-830-points-solderless-breadboard,2026-12-03,to_buy
+Breadboard Jumper Wire Pack (M-M / M-F),DuPont-Jumper-40pcs-10cm,1,81.42,81.42,ElectronicsComp,https://www.electronicscomp.com/male-to-male-jumper-wires-10cm-40-pieces-pack,2026-12-03,to_buy
+Micro-USB Data Cable (Jetson to ESP32),USB-A-to-MicroB-Data,1,64.90,64.90,ElectronicsComp,https://www.electronicscomp.com/micro-usb-cable,2026-12-03,to_buy
+PETG 3D Printer Filament (1.75 mm 1 kg spool),Anycubic PETG 1kg Translucent Blue,1,902.00,902.00,Robocraze,https://robocraze.com/products/anycubic-petg-translucent-blue-1kg-1-75mm-3d-printer-filament,2026-12-03,to_buy
+M3 Brass Heat-Set Threaded Inserts (25 pcs pack),M3x4mm-Brass-Insert-25pcs,1,91.00,91.00,Robu.in,https://robu.in/product/m3x-4-mm-brass-heat-set-threaded-round-insert-nut-25pcs/,2026-12-03,to_buy
