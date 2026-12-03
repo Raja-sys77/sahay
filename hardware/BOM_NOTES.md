@@ -7,6 +7,24 @@
 
 ---
 
+## 0. Independent review re-check (2026-12-03) — supersedes the totals below
+
+Every URL in `hardware/BOM.csv` was re-opened by the reviewer (see `docs/review/REVIEW_20261203.md`, BOM section).
+
+| # | Item | agy price | Live price found | Verdict | CSV change |
+|---|---|---:|---:|---|---|
+| 1 | Jetson Orin Nano Super 8GB Dev Kit (owned) | 68,999.00 | 69,999.00 (Robocraze product JSON) | PRICE CHANGED | updated |
+| 9 | GY-BME280-5V | 295.00 | 295.00 **excluding 18% GST** = 348.10 incl. | PRICE CHANGED (was ex-GST; every other ElectronicsComp line is GST-inclusive MRP) | updated to 348.10 |
+| 10 | WS2812B 12-LED ring | 74.00 | 76.00 (Robocraze product JSON) | PRICE CHANGED | updated |
+| 23 | Anycubic PETG 1 kg | 902.00 | — (HTTP 404, page and product JSON) | DEAD LINK | price blanked (UNPRICED) |
+| 18 | Logitech S150 speaker | 1,729.00 | 1,729.00 but listing shows **Out of Stock** | VERIFIED price, not buyable | unchanged; needs a new source |
+| 3, 12, 15, 24 | Robu.in lines | — | Robu.in served a Cloudflare challenge to the reviewer | UNVERIFIED (not dead) | unchanged; re-check by hand |
+| others | 15 lines | — | matched to the paisa | VERIFIED | unchanged |
+
+**Recomputed totals (from the CSV):** owned ₹84,126.00; to-buy ₹4,408.16 over 23 priced lines **plus 1 UNPRICED line (PETG)**; priced total ₹88,534.16. The ₹5,255.06 / ₹83,126.00 / ₹88,381.06 figures below are agy's pre-review numbers and must not be quoted.
+
+---
+
 ## 1. Provenance of the Stage 2 Deck ₹55,700 Total
 
 In the Stage 2 submission deck (`Vishwakarma Final PPT.pdf`, page 7 — embedded Canva slide image BOM table), the hardware cost was presented as **₹55,700** broken down as follows:
