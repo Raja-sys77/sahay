@@ -1,6 +1,6 @@
 # Issue drafts from the 2026-12-03 review (to file with label `agy-todo`)
 
-(I-12 was merged into I-3.) GitHub refused issue creation from the review session (`403 Resource not accessible by integration`). Each block below is one issue. Spec section numbers refer to the Stage 3 spec, which was not available to the reviewer. Check them against the spec when filing.
+(I-12 was merged into I-3.) Filed as GitHub issues #1–#13 (I-1…I-11 → #1…#11, I-13 → #12, I-14 → #13). Each block below is one issue. Spec section numbers refer to the Stage 3 spec, which was not available to the reviewer. Check them against the spec when filing.
 
 ---
 ### I-1 [P0] p_audio misses heartbeats while speaking → watchdog SAFE-IDLE in the spill scene
