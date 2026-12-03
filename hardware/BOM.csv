@@ -1,5 +1,5 @@
 item,part number,qty,unit price ₹,total ₹,supplier,link or bill reference,date,status
-NVIDIA Jetson Orin Nano 8GB Developer Kit,945-13766-0000-000 (Orin Nano Super 8GB Dev Kit),1,68999.00,68999.00,Robocraze,https://robocraze.com/products/nvidia-jetson-orin-nano-super-8gb-67tops-development-kit,2026-12-03,owned
+NVIDIA Jetson Orin Nano 8GB Developer Kit,945-13766-0000-000 (Orin Nano Super 8GB Dev Kit),1,69999.00,69999.00,Robocraze,https://robocraze.com/products/nvidia-jetson-orin-nano-super-8gb-67tops-development-kit,2026-12-03,owned
 SLAMTEC RPLIDAR A1M8 360-deg 2D Laser Range Scanner,RPLIDAR-A1M8,1,9299.00,9299.00,Robocraze,https://robocraze.com/products/dfrobot-slamtec-rplidar-a1m8-360-degree-laser-range-finder-12m-radius-range,2026-12-03,owned
 1080p USB UVC Camera Module,Arducam 1080P 2MP UVC USB Camera,1,4828.00,4828.00,Robu.in,https://robu.in/product/arducam-1080p-day-night-vision-usb-camera-2mp-infrared-webcam-with-automatic-ir-cut-switching-and-ir-leds/,2026-12-03,owned
 ESP32 Development Board (1 active + 1 spare),ESP32-WROOM-32 DevKit,2,400.02,800.04,ElectronicsComp,https://www.electronicscomp.com/esp32-development-board-with-wifi-bluetooth-india,2026-12-03,to_buy
@@ -7,8 +7,8 @@ ESP32 Development Board (1 active + 1 spare),ESP32-WROOM-32 DevKit,2,400.02,800.
 940 nm 5 mm Infrared Emitter LED,L51RLPT1C-S61 (940nm 5mm IR LED),2,4.50,9.00,Quartz Components,https://quartzcomponents.com/products/l51rlpt1c-s61-940nm-5mm-infrared-ir-transmitter-led,2026-12-03,to_buy
 NPN BJT Transistor (IR LED Driver),2N2222 (TO-18),2,21.24,42.48,ElectronicsComp,https://www.electronicscomp.com/2n2222-bipolar-transistor-to-18-metal-package,2026-12-03,to_buy
 Resistor Assortment Kit (47/100/330/1k/10k Ohm),Mix Resistor Pack,1,116.82,116.82,ElectronicsComp,https://www.electronicscomp.com/resistance-box-mix-resistor-pack-1-watt,2026-12-03,to_buy
-BME280 I2C Temp/Humidity/Pressure Breakout,GY-BME280-5V (I2C 0x76/0x77),1,295.00,295.00,ElectronicsComp,https://www.electronicscomp.com/gy-bme280-5v-temperature-and-humidity-sensor,2026-12-03,to_buy
-WS2812B 12-LED Addressable RGB Ring (5V),WS2812-12Bit-Round,1,74.00,74.00,Robocraze,https://robocraze.com/products/ws2812-12-bit-rgb-led-round,2026-12-03,to_buy
+BME280 I2C Temp/Humidity/Pressure Breakout,GY-BME280-5V (I2C 0x76/0x77),1,348.10,348.10,ElectronicsComp,https://www.electronicscomp.com/gy-bme280-5v-temperature-and-humidity-sensor,2026-12-03,to_buy
+WS2812B 12-LED Addressable RGB Ring (5V),WS2812-12Bit-Round,1,76.00,76.00,Robocraze,https://robocraze.com/products/ws2812-12-bit-rgb-led-round,2026-12-03,to_buy
 Logic-Level N-Channel Power MOSFET (3.3V gate),IRLZ44N (TO-220),1,42.00,42.00,Robocraze,https://robocraze.com/products/irlz44n-mosfet-ic-dip-3-package,2026-12-03,to_buy
 12V LED Strip / Lamp Load (<= 1 A),12V 5050 Warm White LED Strip (1m),1,133.00,133.00,Robu.in,https://robu.in/product/12v-warm-white-5050-smd-led-strip-1meter/,2026-12-03,to_buy
 12V 2A DC Power Adapter (2.1x5.5mm),12V-2A-SMPS-Adaptor,1,134.52,134.52,ElectronicsComp,https://www.electronicscomp.com/12v-2amp-dc-adaptor,2026-12-03,to_buy
@@ -21,5 +21,5 @@ USB Plug-and-Play Room Microphone (video demo),USB-Desktop-Mic-16kHz,1,206.50,20
 830-Point Solderless Breadboard,MB102-830-Breadboard,1,69.00,69.00,Robocraze,https://robocraze.com/products/mb102-830-points-solderless-breadboard,2026-12-03,to_buy
 Breadboard Jumper Wire Pack (M-M / M-F),DuPont-Jumper-40pcs-10cm,1,81.42,81.42,ElectronicsComp,https://www.electronicscomp.com/male-to-male-jumper-wires-10cm-40-pieces-pack,2026-12-03,to_buy
 Micro-USB Data Cable (Jetson to ESP32),USB-A-to-MicroB-Data,1,64.90,64.90,ElectronicsComp,https://www.electronicscomp.com/micro-usb-cable,2026-12-03,to_buy
-PETG 3D Printer Filament (1.75 mm 1 kg spool),Anycubic PETG 1kg Translucent Blue,1,902.00,902.00,Robocraze,https://robocraze.com/products/anycubic-petg-translucent-blue-1kg-1-75mm-3d-printer-filament,2026-12-03,to_buy
+PETG 3D Printer Filament (1.75 mm 1 kg spool),Anycubic PETG 1kg Translucent Blue,1,,,Robocraze,https://robocraze.com/products/anycubic-petg-translucent-blue-1kg-1-75mm-3d-printer-filament,2026-12-03,to_buy
 M3 Brass Heat-Set Threaded Inserts (25 pcs pack),M3x4mm-Brass-Insert-25pcs,1,91.00,91.00,Robu.in,https://robu.in/product/m3x-4-mm-brass-heat-set-threaded-round-insert-nut-25pcs/,2026-12-03,to_buy
