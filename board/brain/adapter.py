@@ -365,11 +365,17 @@ class BrainAdapter:
         )
         return loc, slots
 
-    def _handle_confirm_input(self, msg: Dict[str, Any]) -> None:
+    def _handle_confirm_input(self, msg: Dict[str, Any], now: Optional[float] = None) -> None:
         data = msg["data"]
         channel = data["channel"]
         value = data["value"]
-        input_ts = float(msg["ts"])
+        # Event envelopes carry wall-clock ts (time.time()), but the FSM runs on the
+        # injected monotonic clock. Map the input's wall ts into the FSM clock domain
+        # so the "input older than the prompt" guard in ConfirmFSM actually compares
+        # like with like (review finding R-02).
+        t_fsm = self._clock() if now is None else float(now)
+        age_s = max(0.0, float(self._wall_clock()) - float(msg["ts"]))
+        input_ts = t_fsm - age_s
         if channel == "voice":
             self.fsm.on_voice_input(value, input_ts=input_ts)
         elif channel == "gesture":
@@ -750,7 +756,7 @@ class BrainAdapter:
             return None
 
         if etype == "confirm_input":
-            self._handle_confirm_input(msg)
+            self._handle_confirm_input(msg, now=t)
             self._finish_fsm_if_terminal(t)
             return None
 
