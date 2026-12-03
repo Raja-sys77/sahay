@@ -1,65 +1,150 @@
-# SAHAY — Physical Caliper Measurements & Engineering Parameters
-# Note: Measured values should be verified with calipers on physical hardware.
-# Missing / estimated values are marked with PROVISIONAL defaults.
+# SAHAY Stage 3 — Mechanical Component Dimensions & PETG Enclosure Parameters
+# Source status is explicitly tagged per component:
+#   - datasheet_nominal_pending_caliper: standard manufacturer datasheet/mechanical drawing dimensions
+#   - stage3_spec_requirement: frozen mechanical constraint from Stage 3 Spec §15 & §16.2
+# Physical caliper verification on the actual lab units must be completed prior to final PETG print.
 
 metadata:
-  date: "2026-10-23"
-  status: "PROVISIONAL / HUMAN VERIFICATION PENDING"
   project: "SAHAY"
+  application_id: "VK26-AU-HCI-0095"
+  stage: "Stage 3"
+  date: "2026-12-03"
+  verification_status: "DATASHEET_NOMINAL_CALIPER_VERIFICATION_PENDING"
+
+fabrication:
+  material: "PETG"
+  reason: "Higher heat-deflection temperature (~70-80 C) than PLA near Jetson heatsink/exhaust"
+  wall_thickness_mm: 2.4
+  layer_height_mm: 0.2
+  infill_pct: 20
+  component_clearance_mm: 0.4
+  screw_hole_clearance_mm: 0.2
+
+wall_head:
+  description: "Compact wall-mounted perception & feedback pod (1.8-2.2 m elevation)"
+  camera:
+    description: "USB UVC 1080p 30FPS camera module (38x38 mm standard board)"
+    source: "datasheet_nominal_pending_caliper"
+    board_width_mm: 38.0
+    board_height_mm: 38.0
+    module_depth_mm: 24.0
+    lens_barrel_od_mm: 20.0
+    unobstructed_aperture_mm: 28.0
+    mounting_hole_pitch_mm: 28.0
+    mounting_screw_nominal_mm: 2.5
+  led_ring:
+    description: "12-LED WS2812B 5050 RGB status ring (5V, room-visible halo)"
+    source: "datasheet_nominal_pending_caliper"
+    led_count: 12
+    outer_diameter_mm: 37.0
+    inner_diameter_mm: 23.0
+    thickness_mm: 3.2
+    recess_depth_mm: 2.2
+  microphone:
+    description: "USB far-field room microphone module"
+    source: "datasheet_nominal_pending_caliper"
+    module_width_mm: 40.0
+    module_depth_mm: 24.0
+    module_height_mm: 10.0
+    acoustic_port_diameter_mm: 4.0
+  enclosure:
+    source: "stage3_spec_requirement"
+    outer_width_mm: 72.0
+    outer_height_mm: 92.0
+    outer_depth_mm: 52.0
+    rear_cable_exit_width_mm: 16.0
+    rear_cable_exit_height_mm: 12.0
+    tilt_range_min_deg: 0.0
+    tilt_range_max_deg: 30.0
+    default_tilt_deg: 25.0
+  mounting_bracket:
+    description: "0-30 deg downward tilt slotted wall bracket (2 screws or VHB tape)"
+    source: "stage3_spec_requirement"
+    wall_screw_pitch_mm: 50.0
+    wall_screw_nominal_mm: 4.0
+    pivot_screw_nominal_mm: 3.0
+    pivot_arc_radius_mm: 20.0
 
 base_unit:
+  description: "Low-shelf compute, audio, IR, environmental & physical override console"
   jetson_board:
     description: "NVIDIA Jetson Orin Nano Developer Kit (P3766 carrier + heatsink/fan)"
-    carrier_length_mm: 100.0   # TBC by caliper
-    carrier_width_mm: 79.0     # TBC by caliper
-    total_height_with_fan_mm: 29.0 # TBC by caliper
-    mounting_hole_pitch_x_mm: 87.0
+    source: "datasheet_nominal_pending_caliper"
+    carrier_length_mm: 100.0
+    carrier_width_mm: 79.0
+    total_height_with_fan_mm: 29.0
+    fan_airflow_clearance_mm: 12.0
+    fan_center_offset_x_mm: -20.0
+    fan_center_offset_y_mm: 0.0
+    fan_vent_diameter_mm: 56.0
+    mounting_hole_pitch_x_mm: 86.0
     mounting_hole_pitch_y_mm: 58.0
+    mounting_screw_nominal_mm: 2.5
+  esp32_devkit:
+    description: "ESP32-WROOM-32 DevKit (38-pin / DevKitC V4 nominal)"
+    source: "datasheet_nominal_pending_caliper"
+    board_length_mm: 54.4
+    board_width_mm: 27.9
+    board_height_mm: 13.0
+  perfboard:
+    description: "Breadboard / perfboard carrier for MOSFET, NPN IR driver, resistors, 1000 uF cap"
+    source: "datasheet_nominal_pending_caliper"
+    length_mm: 82.0
+    width_mm: 55.0
+    height_mm: 16.0
   speaker:
-    description: "Front-firing upward-angled audio speaker (sized for low-vision/elderly)"
-    driver_diameter_mm: 40.0   # TBC by caliper
-    driver_depth_mm: 20.0      # TBC by caliper
-    tilt_angle_deg: 15.0
-  override_switch:
-    description: "Tactile emergency / physical override push button (MB F13)"
-    cutout_diameter_mm: 16.0   # Standard tactile button
-  cable_gland:
-    slot_width_mm: 8.0
-    strain_relief: true
-  enclosure_shell:
-    wall_thickness_mm: 2.5
-    foot_height_mm: 8.0        # Bottom airflow clearance
-
-sensor_head:
-  architecture: "Split unit (Option B) - mounted on wall at 1.8 - 2.2 m"
-  fixed_downward_tilt_deg: 28.0 # Within MB 10.2 recommended range (25 - 30 deg)
-  camera:
-    description: "USB UVC 1080p 30FPS camera module"
-    board_width_mm: 38.0       # TBC by caliper
-    board_height_mm: 38.0      # TBC by caliper
-    lens_diameter_mm: 16.0     # TBC by caliper
-    lens_center_offset_z_mm: 0.0
-    mounting_hole_pitch_mm: 28.0
-  microphone:
-    description: "USB far-field microphone module (arecord plug-and-play)"
-    module_width_mm: 24.0      # TBC by caliper
-    module_length_mm: 40.0     # TBC by caliper
-    acoustic_port_diameter_mm: 3.0
-  status_light:
-    description: "Front-facing diffused light bar / lens halo (>=20mm visible across room)"
-    bar_length_mm: 30.0
-    bar_width_mm: 4.0
-    camera_active_led_diameter_mm: 2.5
+    description: "Front-facing audio speaker driver for low-vision spoken prompts"
+    source: "datasheet_nominal_pending_caliper"
+    driver_diameter_mm: 40.0
+    driver_depth_mm: 20.0
+    grille_diameter_mm: 42.0
+  override_button:
+    description: "Large red momentary STOP override pushbutton on top face"
+    source: "stage3_spec_requirement"
+    cutout_diameter_mm: 28.0
+    bezel_outer_diameter_mm: 36.0
+    body_depth_mm: 22.0
+    label_text: "STOP"
+  bme280:
+    description: "BME280 I2C temp/humidity breakout isolated from Jetson exhaust"
+    source: "datasheet_nominal_pending_caliper"
+    board_length_mm: 15.0
+    board_width_mm: 12.0
+    board_height_mm: 3.0
+    chamber_baffle_wall_mm: 2.4
+    vent_slot_count: 5
+    vent_slot_width_mm: 2.0
+    vent_slot_height_mm: 14.0
   ir_emitter:
-    description: "Front-facing 940nm IR LED aperture (TSAL6200)"
-    diameter_mm: 5.2
-  mounting:
-    wall_plate_screw_pitch_mm: 45.0
-    threaded_insert: "1/4-20 UNC standard camera ball mount"
-    snap_tolerance_mm: 0.25
+    description: "940 nm IR LED (Vishay TSAL6200) window facing room/AC"
+    source: "datasheet_nominal_pending_caliper"
+    led_diameter_mm: 5.0
+    window_diameter_mm: 6.0
+  enclosure:
+    source: "stage3_spec_requirement"
+    outer_width_mm: 196.0
+    outer_depth_mm: 124.0
+    outer_height_mm: 62.0
+    foot_height_mm: 8.0
+    dc_jack_diameter_mm: 12.0
+    rear_usb_slot_width_mm: 22.0
+    rear_usb_slot_height_mm: 12.0
+    rear_lamp_slot_width_mm: 12.0
+    rear_lamp_slot_height_mm: 10.0
 
-commissioning_stand:
-  description: "Temporary LiDAR scanning rig for 1-time room polygon setup"
-  mast_height_mm: 400.0        # 30 - 50 cm range per MB
-  base_diameter_mm: 180.0
+lidar_stand:
+  description: "Low-profile 2D LiDAR mount on parked AMR deck (~200 mm scan plane)"
+  source: "stage3_spec_requirement"
+  target_scan_height_mm: 200.0
+  base_flange_diameter_mm: 140.0
+  base_thickness_mm: 6.0
+  base_bolt_pcd_mm: 110.0
+  base_bolt_nominal_mm: 4.0
+  mast_height_mm: 168.0
+  mast_outer_diameter_mm: 24.0
+  mast_inner_bore_mm: 14.0
+  top_plate_size_mm: 80.0
+  top_plate_thickness_mm: 6.0
   lidar_mount_pitch_mm: 55.0
+  lidar_mount_screw_nominal_mm: 3.0
+  clear_360_scan_band_mm: 50.0
