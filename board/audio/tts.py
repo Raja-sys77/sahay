@@ -243,6 +243,15 @@ class TTSEngine:
             return static_path
         return None
 
+    def missing_static_prompts(self) -> List[str]:
+        """Prompt ids with fixed text (no {fields}) that have no pre-rendered WAV in prompts_dir."""
+        return sorted(
+            pid
+            for pid, tmpl in self.templates.items()
+            if not _TEMPLATE_FIELD_RE.findall(tmpl)
+            and not (self.prompts_dir / prompt_cache_filename(pid)).exists()
+        )
+
     def prerender_all(
         self,
         output_dir: Optional[Union[str, Path]] = None,

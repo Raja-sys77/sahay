@@ -41,6 +41,7 @@ from board.interaction.gesture_live import GestureLive
 from board.io.esp32_link import ESP32Link
 from board.io.lidar import LidarProcessor
 from board.runtime import procs
+from board.runtime.selftest import BOOT_CHECKS
 from board.vision.face import FaceRecognizer
 from board.vision.person import PersonDetector
 from board.vision.spill.classifier import SpillClassifier
@@ -597,7 +598,10 @@ def test_run_brain_broadcasts_ring_safe_idle_and_idle_to_all_output_queues(tmp_p
         assert any(c["type"] == "ring" and c["data"]["state"] == "safe_idle" for c in boot_audio)
         assert any(c["type"] == "ring" and c["data"]["state"] == "safe_idle" for c in boot_gest)
 
-        # 2. Keep heartbeats alive until T_BOOT_STABLE (0.1s) + watchdog check (0.5s) clears safe_idle
+        # 2. All boot self-test checks pass (§9.5 step 4), then keep heartbeats alive until
+        #    T_BOOT_STABLE (0.1s) + watchdog check (0.5s) clears safe_idle
+        for check, proc in BOOT_CHECKS.items():
+            events_q.put(make_event("self_test", {"proc": proc, "check": check, "ok": True, "detail": ""}, source=proc, seq=0))
         cleared = {"done": False}
         deadline = time.monotonic() + 3.0
         while time.monotonic() < deadline and not cleared["done"]:

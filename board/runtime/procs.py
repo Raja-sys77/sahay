@@ -20,12 +20,19 @@ import time
 from typing import Any, Dict, List, Optional, Tuple
 
 from common.config import AllConfigs, load_all_configs
-from common.schemas import TOKEN_REQUIRED_COMMANDS, make_command, make_event, validate_command
+from common.schemas import (
+    TOKEN_REQUIRED_COMMANDS,
+    make_command,
+    make_event,
+    validate_command,
+    validate_event,
+)
 from board.actuation.authz import TokenAuthority
 from board.audit.log import AuditLogger, daily_log_path
 from board.brain.adapter import BrainAdapter
 from board.capture.frame_source import DEFAULT_SHM_NAME, FrameSource
 from board.capture.service import CaptureService
+from board.runtime.selftest import BootSelfTest
 from board.runtime.watchdog import Watchdog
 
 logger = logging.getLogger("sahay.runtime.procs")
@@ -65,6 +72,29 @@ def emit_fault(events_q: Any, proc_name: str, seq: int, what: str, detail: str) 
     )
     _put_event(events_q, msg)
     return seq + 1
+
+
+def emit_self_test(events_q: Any, proc_name: str, seq: int, check: str, ok: bool, detail: str) -> int:
+    """Report one boot self-test result (§9.5 step 4) to the brain."""
+    msg = make_event(
+        "self_test",
+        {"proc": proc_name, "check": check, "ok": bool(ok), "detail": detail},
+        source=proc_name,
+        seq=seq,
+    )
+    _put_event(events_q, msg)
+    return seq + 1
+
+
+def report_init_failure(events_q: Any, proc_name: str, seq: int, exc: BaseException, checks: List[str]) -> int:
+    """A module failed to import or start: report it loudly. The caller then returns, so the
+    process stops heartbeating and the watchdog declares it dead (never a heartbeat-only zombie)."""
+    detail = f"{type(exc).__name__}: {exc}"
+    logger.error("%s failed to initialise: %s", proc_name, detail)
+    seq = emit_fault(events_q, proc_name, seq, "init_failed", detail)
+    for check in checks:
+        seq = emit_self_test(events_q, proc_name, seq, check, False, detail)
+    return seq
 
 
 def verify_output_command(
@@ -152,12 +182,12 @@ def run_capture(
     try:
         svc.start()
     except Exception as exc:
-        logger.error("%s failed to start: %s", proc_name, exc)
-        emit_fault(events_q, proc_name, seq, "capture_start", str(exc))
+        report_init_failure(events_q, proc_name, seq, exc, ["frame"])
         return
 
     last_hb = time.monotonic()
     ticks = 0
+    frame_reported = False
     fps = float(cfg.io.camera.get("fps", 30))
     step_dt = 1.0 / max(1.0, fps)
 
@@ -166,6 +196,9 @@ def run_capture(
             svc.step()
             for ev in svc.events():
                 _put_event(events_q, ev)
+            if not frame_reported and svc.frames_written > 0:
+                frame_reported = True
+                seq = emit_self_test(events_q, proc_name, seq, "frame", True, "first frame in shared memory")
             ticks += 1
             now = time.monotonic()
             if (now - last_hb) >= hb_s:
@@ -189,27 +222,37 @@ def run_vision(
     hb_s = cfg.policy.timings.HEARTBEAT_S
     seq = 0
 
+    started: List[Any] = []
     try:
         from board.vision.person import PersonDetector
         from board.vision.face import FaceRecognizer
         from board.vision.spill.detector import SpillDetector
-    except ImportError as exc:
-        logger.warning("%s vision modules unavailable (%s); running heartbeat-only", proc_name, exc)
-        last_hb = time.monotonic()
-        while not stop_event.is_set():
-            now = time.monotonic()
-            if (now - last_hb) >= hb_s:
-                seq = emit_heartbeat(events_q, proc_name, seq, 1.0 / max(0.1, hb_s))
-                last_hb = now
-            stop_event.wait(0.1)
-        return
 
-    person_det = PersonDetector(cfg)
-    face_rec = FaceRecognizer(cfg)
-    spill_det = SpillDetector(cfg, zones_cfg=cfg.zones)
-    person_det.start()
-    face_rec.start()
-    spill_det.start()
+        person_det = PersonDetector(cfg)
+        face_rec = FaceRecognizer(cfg)
+        spill_det = SpillDetector(cfg, zones_cfg=cfg.zones)
+        for mod in (person_det, face_rec, spill_det):
+            mod.start()
+            started.append(mod)
+    except Exception as exc:
+        # No heartbeat-only fallback: report, stop, let the watchdog see a dead process.
+        report_init_failure(events_q, proc_name, seq, exc, ["engines_loaded"])
+        for mod in started:
+            mod.stop()
+        return
+    for sev in spill_det.events():  # e.g. spill_classifier_load_failed
+        _put_event(events_q, sev)
+    seq = emit_self_test(
+        events_q,
+        proc_name,
+        seq,
+        "engines_loaded",
+        True,
+        "person={} face=loaded spill_classifier={}".format(
+            getattr(person_det, "_backend", None),
+            getattr(spill_det.classifier, "_backend", None) or "disabled",
+        ),
+    )
 
     frame_src: Optional[FrameSource] = None
     last_seq = 0
@@ -292,15 +335,15 @@ def run_gesture(
     enabled = False
     seq = 0
 
-    gesture_mod = None
     try:
         from board.interaction.gesture_live import GestureLive
         gesture_mod = GestureLive(cfg)
         gesture_mod.start()
         if hasattr(gesture_mod, "set_safe_idle"):
             gesture_mod.set_safe_idle(in_safe_idle)
-    except ImportError:
-        gesture_mod = None
+    except Exception as exc:
+        report_init_failure(events_q, proc_name, seq, exc, [])
+        return
 
     frame_src: Optional[FrameSource] = None
     last_hb = time.monotonic()
@@ -381,8 +424,6 @@ def run_audio(
     in_safe_idle = True
     seq = 0
 
-    asr_mod = None
-    tts_mod = None
     try:
         from board.audio.asr import ASREngine
         from board.audio.tts import TTSEngine
@@ -392,9 +433,19 @@ def run_audio(
         tts_mod.start()
         if hasattr(tts_mod, "set_safe_idle"):
             tts_mod.set_safe_idle(in_safe_idle)
-    except ImportError:
-        asr_mod = None
-        tts_mod = None
+    except Exception as exc:
+        report_init_failure(events_q, proc_name, seq, exc, ["vosk_loaded", "prompts_rendered"])
+        return
+    seq = emit_self_test(events_q, proc_name, seq, "vosk_loaded", True, str(cfg.audio.asr.model))
+    missing_prompts = tts_mod.missing_static_prompts()
+    seq = emit_self_test(
+        events_q,
+        proc_name,
+        seq,
+        "prompts_rendered",
+        not missing_prompts,
+        f"missing WAV for: {', '.join(missing_prompts)}" if missing_prompts else "all fixed-text prompts pre-rendered",
+    )
 
     last_hb = time.monotonic()
     ticks = 0
@@ -476,7 +527,6 @@ def run_io(
     in_safe_idle = True
     seq = 0
 
-    esp_mod = None
     lidar_mod = None
     try:
         from board.io.esp32_link import ESP32Link
@@ -486,15 +536,27 @@ def run_io(
             esp_mod.set_safe_idle(in_safe_idle)
         else:
             esp_mod.safe_idle = in_safe_idle
-    except ImportError:
-        esp_mod = None
+    except Exception as exc:
+        report_init_failure(events_q, proc_name, seq, exc, ["esp32_pong"])
+        return
+    pong_reported = False
+    if getattr(esp_mod, "_serial", None) is None:
+        # ESP32Link already emitted an esp32_open_failed fault; the boot check cannot pass.
+        for ev in esp_mod.events():
+            _put_event(events_q, ev)
+        seq = emit_self_test(
+            events_q, proc_name, seq, "esp32_pong", False, f"serial port not open: {cfg.io.esp32.get('port')}"
+        )
+        pong_reported = True
     if enable_lidar and cfg.io.lidar.get("enabled", True):
         try:
             from board.io.lidar import LidarProcessor
             lidar_mod = LidarProcessor(cfg)
             lidar_mod.start()
-        except ImportError:
-            lidar_mod = None
+        except Exception as exc:
+            report_init_failure(events_q, proc_name, seq, exc, [])
+            esp_mod.stop()
+            return
 
     last_hb = time.monotonic()
     ticks = 0
@@ -523,6 +585,9 @@ def run_io(
                 esp_mod.step()
                 for ev in esp_mod.events():
                     _put_event(events_q, ev)
+                if not pong_reported and getattr(esp_mod, "_last_pong_ts", 0.0) > 0.0:
+                    pong_reported = True
+                    seq = emit_self_test(events_q, proc_name, seq, "esp32_pong", True, "ESP32 answered ping")
             if lidar_mod is not None:
                 lidar_mod.step()
                 for ev in lidar_mod.events():
@@ -596,7 +661,10 @@ def run_brain(
     watched = expected_procs or ["p_capture", "p_vision", "p_audio", "p_io", "p_gesture"]
     wd = Watchdog(watched, dead_after_s=cfg.policy.timings.DEAD_AFTER_S, start_time=time.monotonic())
 
-    # Boot in SAFE-IDLE until T_BOOT_STABLE passes with all processes alive (§9.4-9.5)
+    # Boot in SAFE-IDLE until every self-test check passed and T_BOOT_STABLE passes with
+    # all processes alive (§9.4-9.5).
+    boot = BootSelfTest()
+    boot_waiting_logged = False
     adapter.context.enter_safe_idle("booting")
     adapter._send_ring("safe_idle")
     last_wd_check = time.monotonic()
@@ -615,6 +683,22 @@ def run_brain(
                     proc = msg["data"].get("proc", "")
                     hz = float(msg["data"].get("loop_hz", 0.0))
                     wd.record_heartbeat(proc, timestamp=now_mono, loop_hz=hz)
+                elif msg.get("type") == "self_test" and validate_event(msg)[0]:
+                    data = msg["data"]
+                    if boot.record(data):
+                        audit.log_dict({
+                            "ts": time.time(),
+                            "event": "boot_check",
+                            "check": data["check"],
+                            "ok": data["ok"],
+                            "proc": data["proc"],
+                            "detail": data["detail"],
+                        })
+                    if not data["ok"]:
+                        cause = f"self_test_failed:{data['check']}"
+                        if adapter.context.safe_idle_cause != cause:
+                            logger.error("Boot self-test failed: %s (%s)", data["check"], data["detail"])
+                            adapter.enter_safe_idle(cause, now=now_mono)
                 adapter.handle_event(msg, now=now_mono)
 
             if (now_mono - last_wd_check) >= 0.5:
@@ -626,7 +710,13 @@ def run_brain(
                         logger.error("Watchdog declared dead processes: %s", dead)
                         adapter.enter_safe_idle(cause, now=now_mono)
                 elif adapter.context.safe_idle and adapter.context.safe_idle_cause == "booting":
-                    if adapter.context.try_clear_safe_idle(now_mono, all_procs_alive=True):
+                    if not boot.passed:
+                        stable_s = cfg.policy.timings.T_BOOT_STABLE
+                        if not boot_waiting_logged and (now_mono - adapter.context.boot_start_s) >= stable_s:
+                            boot_waiting_logged = True
+                            logger.warning("Still in boot SAFE-IDLE; self-test pending: %s", boot.pending)
+                            audit.log_dict({"ts": time.time(), "event": "boot_waiting", "pending": boot.pending})
+                    elif adapter.context.try_clear_safe_idle(now_mono, all_procs_alive=True):
                         adapter._send_ring("idle")
                         if not announced_ready and cfg.policy.features.boot_announce:
                             announced_ready = True
