@@ -305,7 +305,7 @@ def fill_deck():
             append_bullet(tf, "Month 1 (Nov 2026) - Hardware Carrier & 3D Print: Assemble PETG sensor head and base unit; solder daughterboard with 2N2222 IR driver & level shifters; caliper audit.", 10, False)
             append_bullet(tf, "Month 2 (Dec 2026) - Perception & Grounding Calibration: Mount head at 2.0 m; perform 8-point DLT floor homography calibration; integrate UVC 1080p camera stream.", 10, False)
             append_bullet(tf, "Month 3 (Jan 2027) - Voice/Gesture & Ambient Validation: Bench test Seeed mic array with PocketSphinx KWS; tune Piper TTS acoustic volume for 3m fan background noise.", 10, False)
-            append_bullet(tf, "Month 4 (Feb 2027) - Live Pilot & Field Trial: Deploy in mock elder living space; 72-hour continuous soak test with staged water spills; Stage 3 jury live demonstration.", 10, False)
+            append_bullet(tf, "Month 4 (Feb 2027) - Live Pilot & Field Trial: Deploy in pilot elder living space; 72-hour continuous soak test with staged water spills; Stage 3 jury live demonstration.", 10, False)
         elif shape.shape_id == 407: # Stage 3 Target
             tf = shape.text_frame
             tf.clear()

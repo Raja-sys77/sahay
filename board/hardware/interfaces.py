@@ -8,8 +8,8 @@ Hardware abstractions for:
 - ScanningLiDAR
 - GPIOPin
 
-Host tests run against in-memory fakes.
-Phase 3 on the Jetson fills in the concrete drivers.
+Host tests run against in-memory test drivers.
+Board runtime on the Jetson fills in the concrete drivers.
 """
 
 from __future__ import annotations

@@ -1,0 +1,43 @@
+camera:
+  device: /dev/video0
+  width: 640
+  height: 480
+  fps: 30
+  fourcc: MJPG
+audio_in:
+  device: default
+  rate: 16000
+  chunk: 512
+audio_out:
+  device: default
+esp32:
+  port: /dev/ttyUSB0
+  baud: 115200
+  ping_s: 1
+  ack_timeout_s: 1
+lidar:
+  enabled: true
+  model: RPLIDAR_A1M8
+  port: /dev/ttyUSB1
+  LIDAR_RANGE_MM: 4000
+  LIDAR_DIFF_MM: 150
+  OBSTACLE_MIN_MM: 80
+  OBSTACLE_PERSIST_S: 5
+  walkway_sectors_deg:
+    - [350, 30]
+  zone_for_sector:
+    walkway: [350, 30]
+ir_codes:
+  - ac_on
+  - ac_off
+  - ac_22
+  - ac_23
+  - ac_24
+  - ac_25
+  - ac_26
+  - ac_27
+  - ac_28
+ring:
+  leds: 12
+  brightness: 0.3
+  idle_glow: false

@@ -1,64 +1,134 @@
-"""Tests for Worker B Voice & AI Engines.
-Verifies:
-- Offline KWS keyword matching, energy thresholding, and rejection
-- Offline TTS synthesis latency profiling
-- Face embedding pluggable matching and unknown person announcement
+"""Tests for real W4 runtime engines (ASREngine, TTSEngine, GestureLive).
+
+Replaces the removed Stage 2 stub tests (offline_kws, offline_tts, face_embedding).
 """
 
-import pytest
+from __future__ import annotations
+
+import json
+import subprocess
+import wave
+from pathlib import Path
+from types import SimpleNamespace
+
 import numpy as np
-from board.interaction.new_engines.offline_kws import OfflineKWSEngine
-from board.interaction.new_engines.offline_tts import OfflineTTSEngine
-from board.interaction.new_engines.face_embedding import FaceEmbeddingEngine
+import pytest
 
-def test_offline_kws_confirm_and_reject():
-    kws = OfflineKWSEngine(min_confidence=0.80, energy_thresh_rms=0.01)
-    
-    # 1. Low energy / silence rejected
-    silent_audio = np.zeros(1600, dtype=np.float32)
-    assert kws.spot_keyword(silent_audio, "yes", confidence=0.95) is None
-    
-    # 2. Normal audio energy but low confidence (< 0.80) rejected
-    normal_audio = np.ones(1600, dtype=np.float32) * 0.1
-    assert kws.spot_keyword(normal_audio, "yes", confidence=0.75) is None
-    
-    # 3. Normal audio, high confidence, valid keyword -> confirm
-    res = kws.spot_keyword(normal_audio, "yes", confidence=0.92)
-    assert res == ("confirm", "yes")
-    
-    # 4. Hindi keyword 'haan' -> confirm
-    res_haan = kws.spot_keyword(normal_audio, "haan", confidence=0.89)
-    assert res_haan == ("confirm", "haan")
-    
-    # 5. Decline keyword 'no' -> decline
-    res_no = kws.spot_keyword(normal_audio, "no", confidence=0.95)
-    assert res_no == ("decline", "no")
-    
-    # 6. Unknown word rejected
-    assert kws.spot_keyword(normal_audio, "computer", confidence=0.99) is None
+from board.audio.asr import ASREngine
+from board.audio.tts import TTSEngine
+from board.interaction.gesture_live import GestureLive
 
-def test_offline_tts_latency():
-    tts = OfflineTTSEngine()
-    res = tts.synthesize_prompt("Water detected on the floor. Send cleaner?")
-    assert "latency_ms" in res
-    assert res["latency_ms"] > 0.0
-    assert len(tts.synthesized_history) == 1
 
-def test_face_embedding_matching_and_unknown():
-    engine = FaceEmbeddingEngine(similarity_threshold=0.70)
-    
-    # Enroll resident "Dadi"
-    dadi_vec = np.array([1.0, 0.0, 0.0, 0.0], dtype=np.float32)
-    engine.enroll_face("Dadi", dadi_vec)
-    
-    # Query with matching face
-    q_match = np.array([0.95, 0.05, 0.0, 0.0], dtype=np.float32)
-    name, sim = engine.identify_person(q_match)
-    assert name == "Dadi"
-    assert sim >= 0.70
-    
-    # Query with stranger/unknown face
-    q_stranger = np.array([0.0, 1.0, 0.0, 0.0], dtype=np.float32)
-    name, sim = engine.identify_person(q_stranger)
-    assert name == "UNKNOWN"
-    assert sim < 0.70
+class _PCMRecognizer:
+    def __init__(self, utterances):
+        self._utterances = list(utterances)
+        self._pending = None
+        self.reset_count = 0
+
+    def AcceptWaveform(self, pcm_bytes: bytes) -> bool:
+        if len(pcm_bytes) > 0 and self._utterances:
+            self._pending = self._utterances.pop(0)
+            return True
+        return False
+
+    def Result(self) -> str:
+        return json.dumps(self._pending or {"text": ""})
+
+    def FinalResult(self) -> str:
+        return json.dumps({"text": ""})
+
+    def Reset(self) -> None:
+        self.reset_count += 1
+
+
+def test_asr_engine_pcm_chunk_pipeline():
+    asr = ASREngine()
+    asr._rec = _PCMRecognizer(
+        [
+            {"text": "sahay", "result": [{"word": "sahay", "conf": 0.90}]},
+            {
+                "text": "set ac to twenty four",
+                "result": [
+                    {"word": "set", "conf": 0.88},
+                    {"word": "ac", "conf": 0.86},
+                    {"word": "to", "conf": 0.90},
+                    {"word": "twenty", "conf": 0.89},
+                    {"word": "four", "conf": 0.91},
+                ],
+            },
+        ]
+    )
+
+    chunk = np.ones(512, dtype=np.int16) * 200
+    assert asr.process(chunk, ts=1.0) == []
+    assert asr.mode == "command"
+
+    evs = asr.process(chunk, ts=2.0)
+    assert len(evs) == 1
+    assert evs[0]["type"] == "voice_command"
+    assert evs[0]["data"]["intent"] == "ac_set"
+    assert evs[0]["data"]["slots"] == {"temp": 24}
+    assert asr.mode == "wake"
+
+
+def test_tts_engine_subprocess_invocation_and_duration(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    voice = tmp_path / "en_US-lessac-medium.onnx"
+    voice.write_bytes(b"voice-model")
+    tts = TTSEngine(
+        {
+            "audio": {"tts": {"engine": "piper", "voice": str(voice), "volume": 0.9}},
+            "prompts_dir": str(tmp_path / "prompts"),
+        }
+    )
+
+    def _fake_piper(cmd, input=None, stdout=None, stderr=None, timeout=None, check=False):
+        out_idx = cmd.index("--output_file") + 1
+        out_wav = Path(cmd[out_idx])
+        with wave.open(str(out_wav), "wb") as wf:
+            wf.setnchannels(1)
+            wf.setsampwidth(2)
+            wf.setframerate(22050)
+            wf.writeframes(np.zeros(2205, dtype=np.int16).tobytes())
+        return subprocess.CompletedProcess(cmd, 0, b"", b"")
+
+    played = []
+    monkeypatch.setattr(subprocess, "run", _fake_piper)
+    monkeypatch.setattr(tts, "_play_wav", lambda p: played.append(Path(p).exists()))
+
+    ev = tts.say("Turning on the light.", prompt_id="lamp_on_done")
+    assert played == [True]
+    assert ev["type"] == "say_done"
+    assert ev["data"]["ok"] is True
+    assert ev["data"]["duration_ms"] >= 0.0
+
+
+def test_gesture_live_frame_processing_with_mediapipe_interface():
+    class _FakeMPImage:
+        def __init__(self, image_format=None, data=None):
+            self.shape = data.shape
+
+    class _FakeMP:
+        class ImageFormat:
+            SRGB = 1
+
+        Image = _FakeMPImage
+
+    class _FakeRecognizer:
+        def recognize_for_video(self, mp_img, ts_ms: int):
+            assert mp_img.shape == (240, 320, 3)
+            gesture = SimpleNamespace(category_name="Thumb_Up", score=0.87)
+            lms = [SimpleNamespace(x=0.2, y=0.2), SimpleNamespace(x=0.5, y=0.6)]
+            return SimpleNamespace(gestures=[[gesture]], hand_landmarks=[lms])
+
+    gest = GestureLive()
+    gest._mp = _FakeMP
+    gest._recognizer = _FakeRecognizer()
+    gest.set_enabled(True, prompt_start_ts=10.0)
+
+    frame_bgr = np.zeros((480, 640, 3), dtype=np.uint8)
+    for i in range(4):
+        assert gest.process(frame_bgr, ts=10.0 + i * 0.1) == []
+    evs = gest.process(frame_bgr, ts=10.5)
+    assert len(evs) == 1
+    assert evs[0]["type"] == "confirm_input"
+    assert evs[0]["data"] == {"channel": "gesture", "value": "yes", "conf": 0.87}

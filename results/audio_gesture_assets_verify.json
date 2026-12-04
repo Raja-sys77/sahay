@@ -1,0 +1,180 @@
+{
+  "verified_at_utc": "2026-12-03T04:40:29.733927+00:00",
+  "verified_on": "researchadmin@10.11.58.28:/home/researchadmin/Raja/sahay/w4_assets",
+  "assets": {
+    "vosk-model-small-en-us-0.15.zip": {
+      "bytes": 41205931,
+      "sha256": "30f26242c4eb449f948e42cb302dd7a686cb29a3423a8367f99ff41780942498",
+      "archive_ok": true,
+      "archive_first_bad": null,
+      "archive_entries": 20,
+      "doc_README": "US English model for mobile Vosk applications\n\nCopyright 2020 Alpha Cephei Inc\n\nAccuracy: 10.38 (tedlium test) 9.85 (librispeech test-clean)\nSpeed: 0.11xRT (desktop)\nLatency: 0.15s (right context)"
+    },
+    "vosk-model-small-en-in-0.4.zip": {
+      "bytes": 37573330,
+      "sha256": "20663dcac4d5cb783a579c54d98339344a688e4ec6e1b4a4b059fd1235454cc7",
+      "archive_ok": true,
+      "archive_first_bad": null,
+      "archive_entries": 20,
+      "doc_README": "Indian English model for mobile Vosk applications"
+    },
+    "en_US-lessac-medium.onnx": {
+      "bytes": 63201294,
+      "sha256": "5efe09e69902187827af646e1a6e9d269dee769f9877d17b16b1b46eeaaf019f",
+      "onnxruntime_ok": true,
+      "inputs": [
+        {
+          "name": "input",
+          "shape": [
+            "batch_size",
+            "phonemes"
+          ],
+          "type": "tensor(int64)"
+        },
+        {
+          "name": "input_lengths",
+          "shape": [
+            "batch_size"
+          ],
+          "type": "tensor(int64)"
+        },
+        {
+          "name": "scales",
+          "shape": [
+            3
+          ],
+          "type": "tensor(float)"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "output",
+          "shape": [
+            "batch_size",
+            1,
+            1,
+            "Unsqueezeoutput_dim_3"
+          ],
+          "type": "tensor(float)"
+        }
+      ]
+    },
+    "en_US-lessac-medium.onnx.json": {
+      "bytes": 4885,
+      "sha256": "efe19c417bed055f2d69908248c6ba650fa135bc868b0e6abb3da181dab690a0",
+      "audio": {
+        "sample_rate": 22050,
+        "quality": "medium"
+      },
+      "espeak": {
+        "voice": "en-us"
+      },
+      "num_symbols": 256,
+      "num_speakers": 1
+    },
+    "gesture_recognizer.task": {
+      "bytes": 8373440,
+      "sha256": "97952348cf6a6a4915c2ea1496b4b37ebabc50cbbf80571435643c455f2b0482",
+      "archive_ok": true,
+      "archive_first_bad": null,
+      "archive_entries": 2,
+      "archive_sample_entries": [
+        "hand_landmarker.task",
+        "hand_gesture_recognizer.task"
+      ]
+    }
+  },
+  "vosk_vocab_check": {
+    "vosk-model-small-en-us-0.15.zip": {
+      "source": "vosk-model-small-en-us-0.15/graph/Gr.fst (embedded OpenFST SymbolTable)",
+      "vocab_size": 152217,
+      "checked_words": 36,
+      "present": [
+        "a",
+        "ac",
+        "c",
+        "cancel",
+        "eight",
+        "eighteen",
+        "five",
+        "four",
+        "haan",
+        "hi",
+        "is",
+        "light",
+        "lights",
+        "nineteen",
+        "no",
+        "off",
+        "okay",
+        "on",
+        "one",
+        "sa",
+        "set",
+        "seven",
+        "six",
+        "stop",
+        "temperature",
+        "the",
+        "three",
+        "to",
+        "twenty",
+        "two",
+        "what",
+        "yeah",
+        "yes"
+      ],
+      "missing": [
+        "nahi",
+        "sahai",
+        "sahay"
+      ]
+    },
+    "vosk-model-small-en-in-0.4.zip": {
+      "source": "vosk-model-small-en-in-0.4/graph/Gr.fst (embedded OpenFST SymbolTable)",
+      "vocab_size": 72551,
+      "checked_words": 36,
+      "present": [
+        "a",
+        "ac",
+        "c",
+        "cancel",
+        "eight",
+        "eighteen",
+        "five",
+        "four",
+        "haan",
+        "hi",
+        "is",
+        "light",
+        "lights",
+        "nineteen",
+        "no",
+        "off",
+        "okay",
+        "on",
+        "one",
+        "sa",
+        "set",
+        "seven",
+        "six",
+        "stop",
+        "temperature",
+        "the",
+        "three",
+        "to",
+        "twenty",
+        "two",
+        "what",
+        "yeah",
+        "yes"
+      ],
+      "missing": [
+        "nahi",
+        "sahai",
+        "sahay"
+      ]
+    }
+  },
+  "piper_model_card": "# Model card for lessac (medium)\n\n* Language: en_US (English, United States)\n* Speakers: 1\n* Quality: medium\n* Samplerate: 22,050Hz\n\n## Dataset\n\n* URL: https://www.cstr.ed.ac.uk/projects/blizzard/2013/lessac_blizzard2013/\n* License: https://www.cstr.ed.ac.uk/projects/blizzard/2013/lessac_blizzard2013/license.html\n\n## Training\n\nTrained from scratch."
+}

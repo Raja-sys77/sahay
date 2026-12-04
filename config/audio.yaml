@@ -1,0 +1,17 @@
+# SAHAY Stage 3 Audio & Gesture Parameters (Spec §17.8)
+asr:
+  model: models/vosk/vosk-model-small-en-us-0.15
+  WAKE_MIN_CONF: 0.7
+  ASR_MIN_CONF: 0.6
+  CMD_WINDOW_S: 5
+  MUTE_TAIL_MS: 300
+tts:
+  engine: piper
+  voice: models/piper/en_US-lessac-medium.onnx
+  volume: 0.9
+gesture:
+  model: models/gesture/gesture_recognizer.task
+  input_width: 320
+  GESTURE_STABLE_N: 5
+  GESTURE_MIN_SCORE: 0.6
+  HAND_MIN_PX: 40
