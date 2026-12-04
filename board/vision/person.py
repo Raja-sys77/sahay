@@ -25,6 +25,9 @@ import numpy as np
 
 logger = logging.getLogger(__name__)
 
+# vision.person.backend: "tensorrt" on the board. "onnxruntime" only as an explicit config choice.
+PERSON_BACKENDS = ("tensorrt", "onnxruntime")
+
 
 def _cfg_get(obj: Any, key: str, default: Any = None) -> Any:
     if obj is None:
@@ -331,6 +334,11 @@ class PersonDetector:
         self.onnx_path: str = str(
             _cfg_get(person_cfg, "onnx", "models/yolox/yolox_nano.onnx")
         )
+        self.backend_choice: str = str(_cfg_get(person_cfg, "backend", "")).lower()
+        if self.backend_choice not in PERSON_BACKENDS:
+            raise ValueError(
+                f"vision.person.backend must be one of {PERSON_BACKENDS}, got {self.backend_choice!r}"
+            )
         self.person_fps: float = float(_cfg_get(person_cfg, "PERSON_FPS", 10))
         self.person_conf: float = float(_cfg_get(person_cfg, "PERSON_CONF", 0.45))
         self.person_nms: float = float(_cfg_get(person_cfg, "PERSON_NMS", 0.45))
@@ -353,9 +361,7 @@ class PersonDetector:
         self._backend: Optional[str] = None
         self._ort_session: Any = None
         self._ort_input_name: Optional[str] = None
-        self._trt_context: Any = None
-        self._trt_engine: Any = None
-        self._trt_bindings: Dict[str, Any] = {}
+        self._trt_runner: Any = None
 
         self._count_window: Deque[int] = deque(maxlen=self.count_median_n)
         self._last_present_count: int = 0
@@ -395,57 +401,55 @@ class PersonDetector:
         logger.error("PersonDetector fault [%s]: %s", what, detail)
 
     def _init_backend(self) -> None:
+        """Load the configured backend. No silent fallback (a fallback is a config choice)."""
         if self._backend is not None:
             return
 
-        if self.engine_path and os.path.exists(self.engine_path):
+        if self.backend_choice == "tensorrt":
+            from board.vision.trt_runner import TrtRunner
+
             try:
-                import tensorrt as trt  # type: ignore
-                import pycuda.driver as cuda  # type: ignore
-                import pycuda.autoinit  # type: ignore # noqa: F401
+                self._trt_runner = TrtRunner(self.engine_path)
+            except Exception as exc:  # any TensorRT/CUDA load error is fatal here, never a fallback
+                self._emit_fault("backend_init_failed", f"tensorrt: {exc}")
+                raise RuntimeError(f"Person detector TensorRT backend failed: {exc}") from exc
+            self._backend = "tensorrt"
+            logger.info("Person detector backend: tensorrt (%s)", self.engine_path)
+            return
 
-                trt_logger = trt.Logger(trt.Logger.WARNING)
-                runtime = trt.Runtime(trt_logger)
-                with open(self.engine_path, "rb") as f:
-                    engine = runtime.deserialize_cuda_engine(f.read())
-                if engine is None:
-                    raise RuntimeError(f"Failed to deserialize TensorRT engine: {self.engine_path}")
-                context = engine.create_execution_context()
-                self._trt_engine = engine
-                self._trt_context = context
-                self._trt_cuda = cuda
-                self._backend = "tensorrt"
-                logger.info("Loaded TensorRT person engine: %s", self.engine_path)
-                return
-            except Exception as exc:
-                logger.warning("TensorRT backend unavailable (%s), trying ONNXRuntime fallback", exc)
+        # backend_choice == "onnxruntime": an explicit config choice, logged loudly.
+        if not self.onnx_path or not os.path.exists(self.onnx_path):
+            detail = f"ONNX model not found: {self.onnx_path!r}"
+            self._emit_fault("model_missing", detail)
+            raise FileNotFoundError(detail)
+        try:
+            import onnxruntime as ort  # type: ignore
 
-        if self.onnx_path and os.path.exists(self.onnx_path):
-            try:
-                import onnxruntime as ort  # type: ignore
+            so = ort.SessionOptions()
+            so.log_severity_level = 3
+            available = ort.get_available_providers()
+            providers = (
+                ["CUDAExecutionProvider", "CPUExecutionProvider"]
+                if "CUDAExecutionProvider" in available
+                else ["CPUExecutionProvider"]
+            )
+            self._ort_session = ort.InferenceSession(self.onnx_path, sess_options=so, providers=providers)
+            self._ort_input_name = self._ort_session.get_inputs()[0].name
+            providers = self._ort_session.get_providers()  # what ORT actually runs on
+        except Exception as exc:
+            self._emit_fault("backend_init_failed", f"onnxruntime: {exc}")
+            raise RuntimeError(f"Failed to initialize ONNXRuntime backend: {exc}") from exc
+        self._backend = "onnxruntime"
+        logger.warning(
+            "Person detector backend: onnxruntime %s (%s), chosen in config (vision.person.backend), not TensorRT",
+            providers,
+            self.onnx_path,
+        )
 
-                so = ort.SessionOptions()
-                so.log_severity_level = 3
-                available = ort.get_available_providers()
-                providers = (
-                    ["CUDAExecutionProvider", "CPUExecutionProvider"]
-                    if "CUDAExecutionProvider" in available
-                    else ["CPUExecutionProvider"]
-                )
-                self._ort_session = ort.InferenceSession(
-                    self.onnx_path, sess_options=so, providers=providers
-                )
-                self._ort_input_name = self._ort_session.get_inputs()[0].name
-                self._backend = "onnxruntime"
-                logger.info("Loaded ONNXRuntime person model: %s (%s)", self.onnx_path, providers)
-                return
-            except Exception as exc:
-                self._emit_fault("backend_init_failed", str(exc))
-                raise RuntimeError(f"Failed to initialize ONNXRuntime backend: {exc}") from exc
-
-        detail = f"Neither TensorRT engine ({self.engine_path}) nor ONNX model ({self.onnx_path}) found"
-        self._emit_fault("model_missing", detail)
-        raise FileNotFoundError(detail)
+    @property
+    def backend(self) -> Optional[str]:
+        """Backend actually loaded (None until start/first inference)."""
+        return self._backend
 
     def _infer(self, blob: np.ndarray) -> np.ndarray:
         """Run inference on (1, 3, H, W) float32 BGR tensor and return raw YOLOX output."""
@@ -457,45 +461,8 @@ class PersonDetector:
             return np.asarray(outputs[0], dtype=np.float32)
 
         if self._backend == "tensorrt":
-            cuda = self._trt_cuda
-            engine = self._trt_engine
-            context = self._trt_context
-            stream = cuda.Stream()
-
-            if hasattr(engine, "num_io_tensors"):
-                in_name = engine.get_tensor_name(0)
-                out_name = engine.get_tensor_name(1)
-                out_shape = tuple(context.get_tensor_shape(out_name))
-                host_in = np.ascontiguousarray(blob, dtype=np.float32)
-                host_out = np.empty(out_shape, dtype=np.float32)
-                d_in = cuda.mem_alloc(host_in.nbytes)
-                d_out = cuda.mem_alloc(host_out.nbytes)
-                try:
-                    cuda.memcpy_htod_async(d_in, host_in, stream)
-                    context.set_tensor_address(in_name, int(d_in))
-                    context.set_tensor_address(out_name, int(d_out))
-                    context.execute_async_v3(stream_handle=stream.handle)
-                    cuda.memcpy_dtoh_async(host_out, d_out, stream)
-                    stream.synchronize()
-                finally:
-                    d_in.free()
-                    d_out.free()
-                return host_out
-
-            host_in = np.ascontiguousarray(blob, dtype=np.float32)
-            out_shape = tuple(engine.get_binding_shape(1))
-            host_out = np.empty(out_shape, dtype=np.float32)
-            d_in = cuda.mem_alloc(host_in.nbytes)
-            d_out = cuda.mem_alloc(host_out.nbytes)
-            try:
-                cuda.memcpy_htod_async(d_in, host_in, stream)
-                context.execute_async_v2([int(d_in), int(d_out)], stream.handle)
-                cuda.memcpy_dtoh_async(host_out, d_out, stream)
-                stream.synchronize()
-            finally:
-                d_in.free()
-                d_out.free()
-            return host_out
+            assert self._trt_runner is not None
+            return np.asarray(self._trt_runner.infer(blob), dtype=np.float32)
 
         raise RuntimeError(f"Unknown backend: {self._backend}")
 
@@ -547,6 +514,10 @@ class PersonDetector:
                 logger.warning("Error releasing VideoCapture: %s", exc)
         self._frame_source = None
         self._cv_cap = None
+        if self._trt_runner is not None:
+            self._trt_runner.close()
+            self._trt_runner = None
+        self._backend = None
         self._started = False
 
     def _read_source_frame(self) -> Tuple[Optional[np.ndarray], float]:
@@ -696,10 +667,19 @@ def main(argv: Optional[List[str]] = None) -> int:
     parser.add_argument("--source", choices=["camera", "file", "shared"], default="file")
     parser.add_argument("--path", default="evidence/captures/sample_camera_frame.jpg", help="Image/video path for --source file")
     parser.add_argument("--max-frames", type=int, default=10, help="Frames to process before exit")
+    parser.add_argument(
+        "--backend",
+        choices=PERSON_BACKENDS,
+        default=None,
+        help="Override vision.person.backend for this run (logged)",
+    )
     args = parser.parse_args(argv)
 
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(levelname)s %(message)s")
     cfg = _load_vision_yaml(args.config)
+    if args.backend is not None:
+        logger.warning("vision.person.backend overridden on the command line: %s", args.backend)
+        cfg.setdefault("person", {})["backend"] = args.backend
     if os.path.exists(args.zones):
         cfg["zones"] = args.zones
 

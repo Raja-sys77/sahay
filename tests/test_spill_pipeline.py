@@ -169,6 +169,7 @@ def test_layer2_real_onnx_inference():
         {
             "classifier": {
                 "enabled": True,
+                "backend": "onnxruntime",
                 "onnx": onnx_path,
                 "engine": "models/spill/spill_cls_fp16.engine",
                 "input": 128,
