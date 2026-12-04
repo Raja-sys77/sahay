@@ -226,6 +226,11 @@ def run_capture(
                 ticks = 0
                 last_hb = now
             stop_event.wait(step_dt)
+    except Exception as exc:
+        logger.exception("%s crashed: %s", proc_name, exc)
+        seq = emit_fault(events_q, proc_name, seq, "capture_exception", str(exc))
+        if not frame_reported:
+            emit_self_test(events_q, proc_name, seq, "frame", False, f"{type(exc).__name__}: {exc}")
     finally:
         svc.stop()
 

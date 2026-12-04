@@ -25,8 +25,7 @@ logger = logging.getLogger("sahay.runtime.main")
 
 def _child_entry(target, args) -> None:
     """Entry point of every child process. Ctrl+C reaches the whole process group; only the
-    parent may act on it and set stop_event. A child interrupted inside stop_event.wait() leaves
-    the shared event unusable and the shutdown hangs (seen on the Jetson, 2026-12-04)."""
+    parent may act on it and set stop_event."""
     signal.signal(signal.SIGINT, signal.SIG_IGN)
     target(*args)
 
@@ -113,9 +112,12 @@ def launch_runtime(
 
     procs: Dict[str, mp.Process] = {}
 
+    # The handler only records the signal. Calling stop_event.set() from it deadlocks when it
+    # interrupts the main thread inside stop_event.wait() (seen on the Jetson, 2026-12-04).
+    signals_seen: List[int] = []
+
     def _handle_sig(signum, _frame):
-        logger.info("Received signal %s; shutting down runtime", signum)
-        stop_event.set()
+        signals_seen.append(signum)
 
     signal.signal(signal.SIGINT, _handle_sig)
     signal.signal(signal.SIGTERM, _handle_sig)
@@ -128,8 +130,11 @@ def launch_runtime(
             logger.info("Spawned %s (pid=%s)", name, p.pid)
 
         reported_exit: set = set()
-        while not stop_event.is_set():
+        while not stop_event.is_set() and not signals_seen:
             stop_event.wait(0.5)
+            if signals_seen:
+                logger.info("Received signal %s; shutting down runtime", signals_seen[0])
+                break
             for name, p in procs.items():
                 if not p.is_alive() and not stop_event.is_set() and name not in reported_exit:
                     reported_exit.add(name)
