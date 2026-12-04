@@ -4,8 +4,10 @@ Covers every SAFE-IDLE cause across ContextTracker, BrainAdapter, run_brain, and
 consumer-side verify_output_command:
 - booting -> clears after T_BOOT_STABLE with all processes alive
 - override_pressed -> stays SAFE-IDLE while pressed, waits T_BOOT_STABLE after release, then clears
-- fault:p_capture:no_frames -> stays SAFE-IDLE until capture/vision frame event + T_BOOT_STABLE
-- fault:p_io:esp32_disconnect -> stays SAFE-IDLE until temp_reading/io_ack/override(False)/recovered + T_BOOT_STABLE
+- fault:p_capture:no_frames -> stays SAFE-IDLE until a vision event or a p_vision heartbeat with
+  loop_hz > 0 (frames processed; works in an empty room) + T_BOOT_STABLE
+- fault:p_io:esp32_disconnect -> stays SAFE-IDLE until temp_reading/io_ack ok/override(False) + T_BOOT_STABLE;
+  with --no-esp32 (esp32_connected=False) nothing clears it
 - fault:*:fatal -> never auto-clears without restart
 - watchdog_dead:* -> permanent latch (never clears even after heartbeats resume and T_BOOT_STABLE passes)
 - Consumer-side in_safe_idle clears when brain broadcasts ring: idle across all output queues
@@ -191,7 +193,7 @@ def test_override_pressed_recovery_waits_for_release_and_t_boot_stable(tmp_path:
     assert ok_plan is not None and ok_plan.action == "lamp_on"
 
 
-@pytest.mark.parametrize("recovery_type", ["person_present", "person_absent", "floor_hazard"])
+@pytest.mark.parametrize("recovery_type", ["person_present", "person_absent", "floor_hazard", "vision_heartbeat"])
 def test_fault_no_frames_recovers_only_on_frame_event_plus_t_boot_stable(tmp_path: Path, recovery_type: str):
     adapter, clock, io_q, _, _, audit = _make_rig(tmp_path, t_boot_stable=5.0, boot_stable=True)
     clock["mono"] += 50.0
@@ -212,9 +214,18 @@ def test_fault_no_frames_recovers_only_on_frame_event_plus_t_boot_stable(tmp_pat
     adapter.tick()
     assert adapter.context.safe_idle is True
 
-    # Emit frame-resumed event
+    # A p_vision heartbeat with loop_hz 0 means no frames processed: must NOT clear
+    adapter.handle_event(make_event("heartbeat", {"proc": "p_vision", "loop_hz": 0.0}, source="p_vision", ts=_wall(clock)))
+    adapter.tick()
+    assert "fault:p_capture:no_frames" in adapter.context.active_faults
+
+    # Emit frame-resumed evidence
     def _send_recovery():
-        if recovery_type == "person_present":
+        if recovery_type == "vision_heartbeat":
+            adapter.handle_event(
+                make_event("heartbeat", {"proc": "p_vision", "loop_hz": 4.8}, source="p_vision", ts=_wall(clock))
+            )
+        elif recovery_type == "person_present":
             adapter.handle_event(
                 make_event("person_present", {"count": 1, "boxes": [[10, 10, 40, 80]], "zone": "desk", "conf": [0.9]},
                            source="p_vision", ts=_wall(clock))
@@ -256,7 +267,7 @@ def test_fault_no_frames_recovers_only_on_frame_event_plus_t_boot_stable(tmp_pat
     assert any(e.get("action") == "safe_idle_cleared" and e.get("result") == "fault:p_capture:no_frames" for e in entries)
 
 
-@pytest.mark.parametrize("recovery_kind", ["temp_reading", "io_ack_ok", "override_released", "fault_recovered"])
+@pytest.mark.parametrize("recovery_kind", ["temp_reading", "io_ack_ok", "override_released"])
 def test_fault_esp32_disconnect_recovers_on_valid_io_recovery(tmp_path: Path, recovery_kind: str):
     adapter, clock, io_q, _, _, audit = _make_rig(tmp_path, t_boot_stable=5.0, boot_stable=True)
     clock["mono"] += 50.0
@@ -296,11 +307,6 @@ def test_fault_esp32_disconnect_recovers_on_valid_io_recovery(tmp_path: Path, re
         adapter.handle_event(
             make_event("override", {"pressed": False}, source="io.esp32", ts=_wall(clock))
         )
-    else:
-        adapter.handle_event(
-            make_event("fault", {"proc": "p_io", "what": "recovered", "detail": "esp32_disconnect"},
-                       source="io.esp32", ts=_wall(clock))
-        )
 
     assert adapter.context.safe_idle is True  # must wait T_BOOT_STABLE
     clock["mono"] += 4.9
@@ -313,6 +319,26 @@ def test_fault_esp32_disconnect_recovers_on_valid_io_recovery(tmp_path: Path, re
     assert any(c["type"] == "ring" and c["data"]["state"] == "idle" for c in _drain(io_q))
     entries = audit.read_raw_dicts()
     assert any(e.get("action") == "safe_idle_cleared" and e.get("result") == "fault:p_io:esp32_disconnect" for e in entries)
+
+
+def test_no_esp32_disables_esp32_recovery(tmp_path: Path):
+    """With --no-esp32 the brain is built with esp32_connected=False: no event counts as ESP32 recovery."""
+    adapter, clock, io_q, _, _, _ = _make_rig(tmp_path, t_boot_stable=1.0, boot_stable=True)
+    adapter.context.esp32_connected = False
+    clock["mono"] += 50.0
+    adapter.handle_event(
+        make_event("fault", {"proc": "p_io", "what": "esp32_disconnect", "detail": "x"}, source="io.esp32", ts=_wall(clock))
+    )
+    for ev in (
+        make_event("temp_reading", {"celsius": 25.0, "humidity": 45.0}, source="io.esp32", ts=_wall(clock)),
+        make_event("io_ack", {"cmd": "ping", "ok": True, "cmd_id": 2}, source="io.esp32", ts=_wall(clock)),
+        make_event("override", {"pressed": False}, source="io.esp32", ts=_wall(clock)),
+    ):
+        adapter.handle_event(ev)
+    clock["mono"] += 5.0
+    adapter.tick()
+    assert adapter.context.safe_idle is True
+    assert "fault:p_io:esp32_disconnect" in adapter.context.active_faults
 
 
 def test_fatal_fault_never_clears_without_restart(tmp_path: Path):

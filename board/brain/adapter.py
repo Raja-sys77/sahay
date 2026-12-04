@@ -70,6 +70,7 @@ class BrainAdapter:
         gesture_cmd_q: Optional[Any] = None,
         conflict_window_s: Optional[float] = None,
         boot_stable: bool = False,
+        esp32_connected: bool = True,
     ):
         import time as _time
 
@@ -91,6 +92,7 @@ class BrainAdapter:
             policy_cfg=policy_cfg,
             start_time_s=self._clock(),
             boot_stable=boot_stable,
+            esp32_connected=esp32_connected,
         )
 
         self.fsm = ConfirmFSM(
@@ -756,22 +758,17 @@ class BrainAdapter:
         etype = msg["type"]
         data = msg["data"]
 
-        if etype in {"heartbeat", "self_test"}:
+        if etype == "heartbeat":
+            if data.get("proc") == "p_vision":
+                self.context.note_vision_heartbeat(float(data.get("loop_hz", 0.0)), now=t)
+            return None
+        if etype == "self_test":
             return None
 
         if etype == "fault":
             what = str(data.get("what", ""))
             if what in {"no_frames", "esp32_disconnect", "fatal", "init_failed"}:
                 self.enter_safe_idle(f"fault:{data.get('proc')}:{what}", now=t)
-            elif what in {
-                "recovered",
-                "frames_resumed",
-                "no_frames_cleared",
-                "esp32_reconnected",
-                "esp32_recovered",
-                "esp32_connected",
-            }:
-                self.context.update_from_event(msg, now=t)
             return None
 
         if etype == "say_done":

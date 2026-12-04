@@ -12,14 +12,21 @@ from common.config import PolicyConfig, ZonesConfig
 from board.policy.engine import ContextState, is_in_quiet_hours
 
 _FRAME_RECOVERY_EVENTS = {"person_present", "person_absent", "floor_hazard", "face_result"}
-_RECOVERABLE_FAULT_WHATS = {"no_frames", "esp32_disconnect"}
 
 
 class ContextTracker:
     """Tracks live room and safety state to produce immutable ContextState snapshots."""
 
-    def __init__(self, policy_cfg: PolicyConfig, start_time_s: float = 0.0, boot_stable: bool = False):
+    def __init__(
+        self,
+        policy_cfg: PolicyConfig,
+        start_time_s: float = 0.0,
+        boot_stable: bool = False,
+        esp32_connected: bool = True,
+    ):
         self.policy_cfg = policy_cfg
+        # False with --no-esp32: no ESP32 event can be evidence that an ESP32 fault cleared.
+        self.esp32_connected = bool(esp32_connected)
         self.boot_start_s = float(start_time_s)
         self.boot_stable = bool(boot_stable)
         self.safe_idle = False
@@ -84,29 +91,19 @@ class ContextTracker:
         self.active_faults -= removed
         return True
 
-    def _clear_recoverable_faults_for_proc(self, proc: str, detail: str = "") -> bool:
-        targets = set()
-        for w in _RECOVERABLE_FAULT_WHATS:
-            if w in detail:
-                targets.add(w)
-        if targets:
-            return self._clear_faults_by_what(targets)
+    def _esp32_alive(self) -> None:
+        """A real ESP32 event arrived (temp reading, ok ack, override release): clear esp32_disconnect."""
+        if self.esp32_connected:
+            self._clear_faults_by_what({"esp32_disconnect"})
 
-        removed = {
-            f
-            for f in self.active_faults
-            if f.startswith("fault:")
-            and f.rsplit(":", 1)[-1] in _RECOVERABLE_FAULT_WHATS
-            and (
-                f.startswith(f"fault:{proc}:")
-                or (proc in {"p_io", "io.esp32"} and f.endswith(":esp32_disconnect"))
-                or (proc in {"p_capture", "capture.service", "p_vision"} and f.endswith(":no_frames"))
-            )
-        }
-        if not removed:
-            return False
-        self.active_faults -= removed
-        return True
+    def note_vision_heartbeat(self, loop_hz: float, now: float) -> None:
+        """p_vision's heartbeat loop_hz counts frames it processed: > 0 means frames flow again,
+        so a no_frames fault clears even in an empty room where no vision event is sent."""
+        if loop_hz <= 0.0 or not self.safe_idle:
+            return
+        was_blocked = self._has_blocking_cause()
+        if self._clear_faults_by_what({"no_frames"}):
+            self._sync_safe_idle_after_event(was_blocked, now)
 
     def _sync_safe_idle_after_event(self, was_blocked: bool, now: float) -> None:
         if not self.safe_idle:
@@ -155,11 +152,11 @@ class ContextTracker:
                     self.temp_high_since_s = now
             else:
                 self.temp_high_since_s = None
-            self._clear_faults_by_what({"esp32_disconnect"})
+            self._esp32_alive()
         elif etype == "override":
             self.override_pressed = bool(data.get("pressed", False))
             if not self.override_pressed:
-                self._clear_faults_by_what({"esp32_disconnect"})
+                self._esp32_alive()
         elif etype == "face_result":
             label = data.get("label")
             name = data.get("name")
@@ -171,17 +168,7 @@ class ContextTracker:
             self.unoccupied_hazards.pop(hz_id, None)
         elif etype == "io_ack":
             if bool(data.get("ok", False)):
-                self._clear_faults_by_what({"esp32_disconnect"})
-        elif etype == "fault":
-            what = str(data.get("what", ""))
-            proc = str(data.get("proc", ""))
-            detail = str(data.get("detail", ""))
-            if what in {"frames_resumed", "no_frames_cleared"}:
-                self._clear_faults_by_what({"no_frames"})
-            elif what in {"esp32_reconnected", "esp32_recovered", "esp32_connected"}:
-                self._clear_faults_by_what({"esp32_disconnect"})
-            elif what == "recovered":
-                self._clear_recoverable_faults_for_proc(proc, detail)
+                self._esp32_alive()
 
         if etype in _FRAME_RECOVERY_EVENTS:
             self._clear_faults_by_what({"no_frames"})
