@@ -244,6 +244,7 @@ PERSIST_S: 3
 PERSON_MASK_EXPAND: 0.15
 classifier:
   enabled: true
+  backend: tensorrt
   engine: models/spill/spill_cls_fp16.engine
   onnx: models/spill/spill_cls.onnx
   input: 128
@@ -255,6 +256,7 @@ classifier:
     (tmp_path / "vision.yaml").write_text(
         """
 person:
+  backend: tensorrt
   engine: models/yolox/yolox_nano_416_fp16.engine
   PERSON_FPS: 10
   PERSON_CONF: 0.45

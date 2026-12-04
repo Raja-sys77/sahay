@@ -131,9 +131,14 @@ class EnrolledConfig:
     enrolled: List[EnrolledPerson]
 
 
+# Allowed values for vision.person.backend and spill.classifier.backend.
+INFERENCE_BACKENDS = ("tensorrt", "onnxruntime")
+
+
 @dataclass(frozen=True)
 class SpillClassifierConfig:
     enabled: bool
+    backend: str  # "tensorrt" | "onnxruntime" (explicit choice; no silent fallback)
     engine: str
     input: int
     CLS_MIN_CONF: float
@@ -158,6 +163,7 @@ class SpillConfig:
 
 @dataclass(frozen=True)
 class PersonVisionConfig:
+    backend: str  # "tensorrt" | "onnxruntime" (explicit choice; no silent fallback)
     engine: str
     PERSON_FPS: float
     PERSON_CONF: float
@@ -486,9 +492,13 @@ def load_spill_yaml(path_or_str: str, is_content: bool = False) -> SpillConfig:
     cls_raw = data["classifier"]
     if not isinstance(cls_raw, dict):
         raise ConfigValidationError("spill.yaml 'classifier' must be a mapping")
-    for ck in ("enabled", "engine", "input", "CLS_MIN_CONF", "classes"):
+    for ck in ("enabled", "backend", "engine", "input", "CLS_MIN_CONF", "classes"):
         if ck not in cls_raw:
             raise ConfigValidationError(f"spill.yaml classifier missing '{ck}'")
+    if cls_raw["backend"] not in INFERENCE_BACKENDS:
+        raise ConfigValidationError(
+            f"spill.yaml classifier.backend must be one of {INFERENCE_BACKENDS}, got {cls_raw['backend']!r}"
+        )
     if not isinstance(cls_raw["classes"], list) or len(cls_raw["classes"]) == 0:
         raise ConfigValidationError("spill.yaml classifier.classes must be a non-empty list")
 
@@ -505,6 +515,7 @@ def load_spill_yaml(path_or_str: str, is_content: bool = False) -> SpillConfig:
         PERSON_MASK_EXPAND=float(data["PERSON_MASK_EXPAND"]),
         classifier=SpillClassifierConfig(
             enabled=bool(cls_raw["enabled"]),
+            backend=str(cls_raw["backend"]),
             engine=str(cls_raw["engine"]),
             input=int(cls_raw["input"]),
             CLS_MIN_CONF=float(cls_raw["CLS_MIN_CONF"]),
@@ -524,9 +535,13 @@ def load_vision_yaml(path_or_str: str, is_content: bool = False) -> VisionConfig
             raise ConfigValidationError(f"vision.yaml missing section '{req}'")
 
     p_raw = data["person"]
-    for k in ("engine", "PERSON_FPS", "PERSON_CONF", "PERSON_NMS", "T_ABSENT", "COUNT_MEDIAN_N"):
+    for k in ("backend", "engine", "PERSON_FPS", "PERSON_CONF", "PERSON_NMS", "T_ABSENT", "COUNT_MEDIAN_N"):
         if k not in p_raw:
             raise ConfigValidationError(f"vision.yaml person missing '{k}'")
+    if p_raw["backend"] not in INFERENCE_BACKENDS:
+        raise ConfigValidationError(
+            f"vision.yaml person.backend must be one of {INFERENCE_BACKENDS}, got {p_raw['backend']!r}"
+        )
 
     f_raw = data["face"]
     for k in (
@@ -545,6 +560,7 @@ def load_vision_yaml(path_or_str: str, is_content: bool = False) -> VisionConfig
 
     return VisionConfig(
         person=PersonVisionConfig(
+            backend=str(p_raw["backend"]),
             engine=str(p_raw["engine"]),
             PERSON_FPS=float(p_raw["PERSON_FPS"]),
             PERSON_CONF=float(p_raw["PERSON_CONF"]),

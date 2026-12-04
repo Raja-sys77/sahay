@@ -19,18 +19,10 @@ try:
 except ImportError:
     ort = None  # type: ignore
 
-try:
-    import tensorrt as trt  # type: ignore
-except ImportError:
-    trt = None  # type: ignore
-
-try:
-    import pycuda.driver as cuda  # type: ignore
-    import pycuda.autoinit  # type: ignore  # noqa: F401
-except ImportError:
-    cuda = None  # type: ignore
-
 logger = logging.getLogger("vision.spill.classifier")
+
+# spill.classifier.backend: "tensorrt" on the board; "onnxruntime" only as an explicit config choice.
+CLASSIFIER_BACKENDS = ("tensorrt", "onnxruntime")
 
 IMAGENET_MEAN = np.array([0.485, 0.456, 0.406], dtype=np.float32).reshape(1, 3, 1, 1)
 IMAGENET_STD = np.array([0.229, 0.224, 0.225], dtype=np.float32).reshape(1, 3, 1, 1)
@@ -56,7 +48,7 @@ def _coerce_classifier_cfg(cfg: Any) -> Dict[str, Any]:
     if hasattr(cfg, "classifier"):
         return _coerce_classifier_cfg(getattr(cfg, "classifier"))
     out: Dict[str, Any] = {}
-    for key in ("enabled", "engine", "onnx", "input", "CLS_MIN_CONF", "classes"):
+    for key in ("enabled", "backend", "engine", "onnx", "input", "CLS_MIN_CONF", "classes"):
         if hasattr(cfg, key):
             val = getattr(cfg, key)
             if key == "onnx" and not val:
@@ -71,6 +63,11 @@ class SpillClassifier:
     def __init__(self, cfg: Optional[Any] = None):
         cls_cfg = _coerce_classifier_cfg(cfg)
         self.enabled: bool = bool(cls_cfg.get("enabled", True))
+        self.backend_choice: str = str(cls_cfg.get("backend", "")).lower()
+        if self.enabled and self.backend_choice not in CLASSIFIER_BACKENDS:
+            raise ValueError(
+                f"spill.classifier.backend must be one of {CLASSIFIER_BACKENDS}, got {self.backend_choice!r}"
+            )
         self.engine_path: str = str(
             cls_cfg.get("engine", "models/spill/spill_cls_fp16.engine")
         )
@@ -84,8 +81,7 @@ class SpillClassifier:
         self._backend: Optional[str] = None
         self._ort_session: Any = None
         self._ort_input_name: Optional[str] = None
-        self._trt_engine: Any = None
-        self._trt_context: Any = None
+        self._trt_runner: Any = None
 
     def preprocess(self, crop_rgb: np.ndarray) -> np.ndarray:
         """Resize RGB uint8 crop to input_size and apply ImageNet normalization -> NCHW float32."""
@@ -112,26 +108,18 @@ class SpillClassifier:
             self._backend = "disabled"
             return "disabled"
 
-        # Prefer TensorRT engine if file exists and TensorRT + PyCUDA are installed
-        if (
-            self.engine_path
-            and self.engine_path.endswith(".engine")
-            and os.path.exists(self.engine_path)
-            and trt is not None
-            and cuda is not None
-        ):
-            trt_logger = trt.Logger(trt.Logger.WARNING)
-            runtime = trt.Runtime(trt_logger)
-            with open(self.engine_path, "rb") as f:
-                engine = runtime.deserialize_cuda_engine(f.read())
-            if engine is None:
-                raise RuntimeError(f"Failed to deserialize TensorRT engine: {self.engine_path}")
-            self._trt_engine = engine
-            self._trt_context = engine.create_execution_context()
+        if self.backend_choice == "tensorrt":
+            from board.vision.trt_runner import TrtRunner, TrtUnavailableError
+
+            try:
+                self._trt_runner = TrtRunner(self.engine_path)
+            except TrtUnavailableError as exc:
+                raise RuntimeError(f"Spill classifier TensorRT backend failed: {exc}") from exc
             self._backend = "tensorrt"
-            logger.info("Loaded TensorRT spill classifier from %s", self.engine_path)
+            logger.info("Spill classifier backend: tensorrt (%s)", self.engine_path)
             return "tensorrt"
 
+        # backend_choice == "onnxruntime": explicit config choice, logged loudly.
         onnx_file = self._resolve_onnx_path()
         if onnx_file is not None:
             if ort is None:
@@ -145,7 +133,11 @@ class SpillClassifier:
             self._ort_session = ort.InferenceSession(onnx_file, providers=providers)
             self._ort_input_name = self._ort_session.get_inputs()[0].name
             self._backend = "onnxruntime"
-            logger.info("Loaded ONNXRuntime spill classifier from %s", onnx_file)
+            logger.warning(
+                "Spill classifier backend: onnxruntime %s (%s), chosen in config (spill.classifier.backend)",
+                providers,
+                onnx_file,
+            )
             return "onnxruntime"
 
         raise FileNotFoundError(
@@ -162,17 +154,8 @@ class SpillClassifier:
             return np.asarray(outputs[0], dtype=np.float32)
 
         if self._backend == "tensorrt":
-            assert self._trt_context is not None and cuda is not None
-            inp = np.ascontiguousarray(tensor, dtype=np.float32)
-            out = np.empty((1, len(self.classes)), dtype=np.float32)
-            d_in = cuda.mem_alloc(inp.nbytes)
-            d_out = cuda.mem_alloc(out.nbytes)
-            cuda.memcpy_htod(d_in, inp)
-            self._trt_context.execute_v2([int(d_in), int(d_out)])
-            cuda.memcpy_dtoh(out, d_out)
-            d_in.free()
-            d_out.free()
-            return out
+            assert self._trt_runner is not None
+            return np.asarray(self._trt_runner.infer(tensor), dtype=np.float32)
 
         raise RuntimeError("SpillClassifier is disabled")
 
@@ -209,6 +192,7 @@ class SpillClassifier:
 
     def close(self) -> None:
         self._ort_session = None
-        self._trt_context = None
-        self._trt_engine = None
+        if self._trt_runner is not None:
+            self._trt_runner.close()
+            self._trt_runner = None
         self._backend = None

@@ -52,7 +52,7 @@ def _spill_dataclass_to_dict(spill_obj: Any, policy_obj: Any = None) -> Dict[str
             out["classifier"] = dict(cls_obj)
         else:
             cls_d: Dict[str, Any] = {}
-            for ckey in ("enabled", "engine", "onnx", "input", "CLS_MIN_CONF", "classes"):
+            for ckey in ("enabled", "backend", "engine", "onnx", "input", "CLS_MIN_CONF", "classes"):
                 if hasattr(cls_obj, ckey):
                     val = getattr(cls_obj, ckey)
                     if ckey == "onnx" and not val:
