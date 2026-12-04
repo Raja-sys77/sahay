@@ -215,6 +215,8 @@ class FaceRecognizer:
         self.backend: str = str(_cfg_get(face_cfg, "backend", "cpu")).lower()
         self.det_score: float = float(_cfg_get(face_cfg, "DET_SCORE", 0.8))
         self.face_min_px: int = int(_cfg_get(face_cfg, "FACE_MIN_PX", 60))
+        self.det_min_input_px: int = int(_cfg_get(face_cfg, "DET_MIN_INPUT_PX", 64))
+        self._detect_fault_sent: bool = False
         self.face_thresh: float = float(_cfg_get(face_cfg, "FACE_THRESH", 0.363))
         self.face_recheck_s: float = float(_cfg_get(face_cfg, "FACE_RECHECK_S", 1.0))
         self.face_max_checks: int = int(_cfg_get(face_cfg, "FACE_MAX_CHECKS", 10))
@@ -319,13 +321,25 @@ class FaceRecognizer:
 
     def _extract_face_embedding(self, crop: np.ndarray) -> Optional[np.ndarray]:
         """Detect largest qualifying face in BGR crop and return L2-normalized 128-d embedding."""
-        if crop is None or crop.size == 0 or crop.shape[0] < 16 or crop.shape[1] < 16:
+        # Crops below DET_MIN_INPUT_PX make YuNet 2022mar raise on OpenCV 4.5.4; such a crop
+        # cannot hold a face of FACE_MIN_PX anyway.
+        min_side = max(self.det_min_input_px, self.face_min_px)
+        if crop is None or crop.size == 0 or crop.shape[0] < min_side or crop.shape[1] < min_side:
             return None
 
         self._init_models()
+        import cv2  # type: ignore
+
         ch, cw = crop.shape[:2]
-        self._detector.setInputSize((cw, ch))
-        _, faces = self._detector.detect(crop)
+        try:
+            self._detector.setInputSize((cw, ch))
+            _, faces = self._detector.detect(crop)
+        except cv2.error as exc:
+            # Report once per run; this crop gets no face result rather than crashing p_vision.
+            if not self._detect_fault_sent:
+                self._detect_fault_sent = True
+                self._emit_fault("face_detect_failed", f"crop {cw}x{ch}: {str(exc).strip()[:200]}")
+            return None
         if faces is None or len(faces) == 0:
             return None
 

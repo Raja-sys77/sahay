@@ -47,6 +47,7 @@ def _base_vision_cfg() -> dict:
             "backend": "cpu",
             "DET_SCORE": 0.8,
             "FACE_MIN_PX": 60,
+            "DET_MIN_INPUT_PX": 64,
             "FACE_THRESH": 0.363,
             "FACE_RECHECK_S": 1.0,
             "FACE_MAX_CHECKS": 10,
@@ -356,3 +357,44 @@ def test_yolox_onnxruntime_local_smoke():
     assert boxes == []
     assert det._backend == "onnxruntime"
     det.stop()
+
+
+class _RecordingDetector:
+    """Test stand-in for cv2.FaceDetectorYN: records sizes, optionally raises like OpenCV 4.5.4."""
+
+    def __init__(self, raise_error: bool = False):
+        self.sizes = []
+        self.raise_error = raise_error
+
+    def setInputSize(self, size):
+        self.sizes.append(tuple(size))
+
+    def detect(self, crop):
+        import cv2
+
+        if self.raise_error:
+            raise cv2.error("(-215:Assertion failed) total(os[i]) > 0 in function 'getLayerShapesRecursively'")
+        return 1, None
+
+
+def test_face_crops_below_detector_minimum_are_skipped(monkeypatch):
+    rec = FaceRecognizer({"vision": _base_vision_cfg(), "zones": _zones_cfg()})
+    det = _RecordingDetector()
+    monkeypatch.setattr(rec, "_init_models", lambda: None)
+    rec._detector = det
+    assert rec.det_min_input_px == 64
+    assert rec._extract_face_embedding(np.zeros((97, 61, 3), dtype=np.uint8)) is None
+    assert det.sizes == []  # never handed to YuNet
+    assert rec._extract_face_embedding(np.zeros((211, 137, 3), dtype=np.uint8)) is None
+    assert det.sizes == [(137, 211)]
+
+
+def test_face_detect_error_becomes_one_fault_not_a_crash(monkeypatch):
+    rec = FaceRecognizer({"vision": _base_vision_cfg(), "zones": _zones_cfg()})
+    monkeypatch.setattr(rec, "_init_models", lambda: None)
+    rec._detector = _RecordingDetector(raise_error=True)
+    crop = np.zeros((211, 137, 3), dtype=np.uint8)
+    assert rec._extract_face_embedding(crop) is None
+    assert rec._extract_face_embedding(crop) is None
+    faults = [e for e in rec.events() if e["type"] == "fault"]
+    assert [f["data"]["what"] for f in faults] == ["face_detect_failed"]

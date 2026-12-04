@@ -3,7 +3,7 @@ set -euo pipefail
 
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
-# 2022mar was removed from opencv_zoo main in f12e127 (2023-06-06); pinned to the last commit that has it.
+# 2022mar was removed from opencv_zoo main in f12e127 (2023-06-06); pinned to c97242c, its last change.
 # 2023mar does not load on JetPack OpenCV 4.5.4 (see LICENSES.md).
 YUNET_URL="https://media.githubusercontent.com/media/opencv/opencv_zoo/c97242ce7f2a554e288b50eabd9f5df957e78801/models/face_detection_yunet/face_detection_yunet_2022mar.onnx"
 YUNET_OUT="${DIR}/face_detection_yunet_2022mar.onnx"
