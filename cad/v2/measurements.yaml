@@ -70,6 +70,11 @@ jetson:
       usb_c: [87.3, 96.5]
     src: datasheet_scaled
     ref: nv_spec
+  port_heights:
+    v: {dc_jack: 11.0, displayport: 6.5, ethernet: 13.5, usb_c: 3.5}
+    src: datasheet_scaled
+    ref: nv_spec
+    note: "above PCB top, rough (+/-1.5); USB-A pairs use top_parts_max"
   port_overhang: {v: 1.8, src: datasheet_scaled, ref: nv_spec, note: "connector shells past the PCB edge"}
   plug_depth_behind_ports: {v: 45.0, src: assumed, note: "straight plug + cable bend"}
   fan_air_gap: {v: 12.0, src: design, note: "free height above the fan"}
@@ -96,6 +101,10 @@ lidar:
     src: datasheet
     ref: slamtec_ds
   screw_d: {v: 2.5, src: assumed, note: "thread size not printed on the drawing"}
+  under_body_x: {v: [-30.1, 29.9], src: datasheet_scaled, ref: slamtec_ds, note: "core body under the flange"}
+  under_body_y: {v: 29.8, src: datasheet_scaled, ref: slamtec_ds, note: "half width"}
+  under_body_bottom_z: {v: 13.8, src: datasheet_scaled, ref: slamtec_ds}
+  motor_hole_clearance: {v: 1.5, src: design}
   usb_adapter_xyz: {v: [55.0, 30.0, 15.0], src: assumed, note: "USB-UART adapter board"}
 
 camera:
@@ -106,6 +115,10 @@ camera:
   screw_d: {v: 2.0, src: assumed}
   lens_barrel_d: {v: 17.0, src: assumed}
   lens_protrusion: {v: 20.0, src: assumed, note: "board front face to lens front"}
+  pcb_t: {v: 1.6, src: assumed}
+  ir_board_h: {v: 38.0, src: assumed}
+  ir_window_x: {v: 25.0, src: assumed, note: "IR LED cluster centre, left/right of the lens"}
+  ir_window_wh: {v: [8.0, 16.0], src: assumed}
   rear_depth: {v: 8.0, src: assumed, note: "components and plug behind the board"}
   ir_boards_width_total: {v: 62.0, src: assumed, note: "camera width including side IR LED boards"}
 
@@ -140,3 +153,90 @@ layout:
   tilt_max_deg: {v: 30.0, src: spec, ref: project}
   tilt_default_deg: {v: 25.0, src: spec, ref: project}
   lidar_scan_height: {v: 200.0, src: spec, ref: project}
+
+hardware:
+  m3_insert_hole_d: {v: 4.0, src: assumed, note: "M3 x 4 brass insert in BOM; test on a coupon"}
+  m3_insert_depth: {v: 5.0, src: design}
+  m3_clear_d: {v: 3.4, src: design}
+  m3_head_d: {v: 6.2, src: design, note: "counterbore"}
+  m25_clear_d: {v: 2.9, src: design}
+  m25_head_d: {v: 5.4, src: design}
+  m4_clear_d: {v: 4.4, src: design}
+  m4_head_d: {v: 8.4, src: design}
+  m2_pilot_d: {v: 1.7, src: design, note: "self-tapping into PETG"}
+  rubber_foot_h: {v: 4.0, src: assumed, note: "stick-on feet under the pod"}
+  rubber_foot_d: {v: 12.0, src: assumed}
+
+head_design:
+  width: {v: 82.0, src: design}
+  height: {v: 128.0, src: design}
+  depth: {v: 44.0, src: design}
+  corner_r: {v: 20.0, src: design}
+  back_edge_r: {v: 8.0, src: design}
+  camera_z: {v: 19.0, src: design, note: "from head centre"}
+  speaker_z: {v: -30.0, src: design}
+  mic_z: {v: 51.0, src: design}
+  lens_recess: {v: 0.6, src: design}
+  channel_inner_r: {v: 12.4, src: design}
+  channel_outer_r: {v: 17.6, src: design}
+  channel_depth: {v: 1.4, src: design}
+  channel_bridge_w: {v: 3.0, src: design}
+  grille_r: {v: 18.0, src: design}
+  grille_hole_d: {v: 2.6, src: design}
+  grille_pitch: {v: 4.4, src: design}
+  screw_xz: {v: [28.0, 47.0], src: design, note: "four faceplate screws, from the back"}
+  cable_slot_wh: {v: [18.0, 10.0], src: design}
+  cable_slot_z: {v: -52.0, src: design}
+  vent_w: {v: 2.0, src: design}
+  vent_len: {v: 18.0, src: design}
+  vent_count: {v: 5, src: design}
+
+bracket_design:
+  pivot_behind_head: {v: 16.0, src: design}
+  pivot_to_plate: {v: 16.0, src: design}
+  pivot_z: {v: -20.0, src: design}
+  lock_radius: {v: 20.0, src: design}
+  tongue_w: {v: 14.0, src: design}
+  ear_t: {v: 4.0, src: design}
+  ear_gap_clearance: {v: 0.2, src: design, note: "each side of the tongue"}
+  plate_w: {v: 40.0, src: design}
+  plate_t: {v: 4.0, src: design}
+  plate_z: {v: [-34.0, 34.0], src: design, note: "relative to pivot"}
+  wall_screw_pitch: {v: 50.0, src: spec, ref: project}
+  wall_screw_mid_z: {v: -2.0, src: design, note: "relative to pivot"}
+
+pod_design:
+  bottom_half_w: {v: 68.0, src: design}
+  bottom_front_y: {v: -66.0, src: design}
+  top_half_w: {v: 52.0, src: design}
+  top_front_y: {v: -56.0, src: design}
+  rear_y: {v: 52.8, src: design, note: "rear face is vertical so ports sit flush"}
+  corner_r: {v: 20.0, src: design}
+  base_plate_t: {v: 3.0, src: design}
+  standoff_h: {v: 8.0, src: design, note: "must exceed jetson.bottom_parts_max"}
+  deck_z: {v: 174.0, src: design, note: "underside of the LiDAR deck"}
+  deck_t: {v: 3.0, src: design}
+  lidar_standoff_h: {v: 2.0, src: design}
+  lidar_axis_y: {v: -12.0, src: design, note: "motor points to the rear (+y)"}
+  rim_clear_below_band: {v: 4.0, src: design}
+  base_screw_xy: {v: [[-58.0, -48.0], [58.0, -48.0], [-58.0, 38.0], [58.0, 38.0]], src: design}
+  deck_screw_xy: {v: [[-42.0, -46.0], [42.0, -46.0], [-42.0, 40.0], [42.0, 40.0]], src: design}
+  adapter_front_y: {v: -61.0, src: design, note: "LiDAR USB adapter sits on the base plate"}
+  cable_loop_wh: {v: [20.0, 11.0], src: design}
+  cable_loop_xz: {v: [-30.0, 68.0], src: design}
+  vent_w: {v: 3.0, src: design}
+  low_vent_z: {v: [18.0, 50.0], src: design, note: "exhaust, level with the heatsink"}
+  high_vent_z: {v: [112.0, 156.0], src: design, note: "intake, above the fan"}
+
+clip_design:
+  inner_w: {v: 15.0, src: design}
+  inner_depth: {v: 6.5, src: design}
+  lip: {v: 5.0, src: design, note: "opening = inner_w - 2 x lip, just over one cable"}
+  length: {v: 12.0, src: design}
+  count: {v: 6, src: design}
+
+stop_design:
+  size: {v: 70.0, src: design}
+  depth: {v: 48.0, src: design}
+  corner_r: {v: 14.0, src: design}
+  wall_screw_x: {v: 22.0, src: design}
