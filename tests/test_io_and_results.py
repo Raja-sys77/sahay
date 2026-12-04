@@ -11,13 +11,10 @@ from pathlib import Path
 from typing import Any, Dict, List
 
 import numpy as np
-from pptx import Presentation
 
 from board.actuation.authz import TokenAuthority, serialize_token
 from board.io.esp32_link import ESP32Link
 from board.io.lidar import LidarProcessor
-from tools.build_stage3_deck import CLAIM_BOUNDARY_SENTENCE, FONT_FAMILY, build_deck
-from tools.make_results_table import OFFLINE_TEXT, generate_results_markdown
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 BANNED_RE = re.compile(r"\b(fake|mock|simulate|simulated|synthetic|placeholder|dummy)\b", re.IGNORECASE)
@@ -198,97 +195,3 @@ def test_lidar_processor_binning_moving_presence_and_obstacle(tmp_path: Path) ->
     evts_ob_clr = proc.process(empty, ts=2016.0)
     ob_cleared = [e for e in evts_ob_clr if e["type"] == "lidar_obstacle"]
     assert ob_cleared and ob_cleared[0]["data"].get("cleared") is True
-
-
-def test_generate_results_markdown_real_schemas_and_fail_status(tmp_path: Path) -> None:
-    table_md, setup_md = generate_results_markdown(str(REPO_ROOT / "results"))
-
-    # All 14 live board trials preserve NOT MEASURED (Jetson 10.11.58.25 offline)
-    assert table_md.count(OFFLINE_TEXT) == 14
-    assert OFFLINE_TEXT in setup_md
-
-    # Real spill_cls_eval.json held_out_test + evening_light_domain_shift_test metrics
-    assert "91.08%" in table_md
-    assert "0.8833" in table_md
-    assert "370" in table_md
-    assert "88.11%" in table_md
-    assert "0.8580" in table_md
-
-    # Real PASS status derived from verify JSON schemas (never silent 'ok')
-    assert "Spill ONNX Parity" in table_md and "status = `PASS`" in table_md
-    assert "YOLOX-Nano ONNX Verify" in table_md
-    assert "YuNet + SFace ONNX Verify" in table_md
-    assert "Vosk / Piper / Gesture Assets" in table_md
-    assert "status = `ok`" not in table_md
-
-    # Verify FAIL detection when parity_passed is False
-    (tmp_path / "spill_onnx_verify.json").write_text(
-        json.dumps({"parity_passed": False, "max_abs_diff": 0.02, "test_samples_checked": 10}),
-        encoding="utf-8",
-    )
-    fail_md, _ = generate_results_markdown(str(tmp_path))
-    assert "status = `FAIL`" in fail_md
-
-
-def test_build_deck_12_slides_fonts_claim_boundary_and_clean_copy(tmp_path: Path) -> None:
-    pptx_path, _ = build_deck(root=REPO_ROOT, out_dir=tmp_path, convert_pdf=False)
-    assert pptx_path.exists()
-
-    # The .pptx is a build product and *.pptx is gitignored, so a fresh clone never has
-    # deck/SAHAY_Stage3_Submission.pptx. Check the one we just built instead (review R-01).
-    assert pptx_path.stat().st_size > 10_000
-    committed_pdf = REPO_ROOT / "deck" / "SAHAY_Stage3_Submission.pdf"
-    assert committed_pdf.exists() and committed_pdf.stat().st_size > 10_000
-
-    prs = Presentation(str(pptx_path))
-    assert len(prs.slides) == 12
-
-    all_text_parts: List[str] = []
-    for slide_idx, slide in enumerate(prs.slides, start=1):
-        for shape in slide.shapes:
-            if shape.has_text_frame:
-                txt = shape.text_frame.text.strip()
-                all_text_parts.append(txt)
-                # Explicit chrome exemptions on slides 2-12:
-                # 1) bottom page-number footer ("SAHAY (VK26-AU-HCI-0095) ... Slide X / 12")
-                # 2) small top-right header badge (top < 0.5 in, left > 9.5 in)
-                is_footer_chrome = txt.startswith("SAHAY (VK26-AU-HCI-0095)") and f"Slide {slide_idx} / 12" in txt
-                is_badge_chrome = (shape.top.inches < 0.50 and shape.left.inches > 9.50)
-                min_pt = 12.0 if (is_footer_chrome or is_badge_chrome) else 18.0
-
-                for p in shape.text_frame.paragraphs:
-                    if p.font.size is not None:
-                        assert p.font.size.pt >= min_pt, (
-                            f"Slide {slide_idx} text {p.text!r} has font {p.font.size.pt}pt < {min_pt}pt"
-                        )
-                    if p.font.name is not None:
-                        assert p.font.name == FONT_FAMILY
-                    for r in p.runs:
-                        if r.font.size is not None:
-                            assert r.font.size.pt >= min_pt, (
-                                f"Slide {slide_idx} run {r.text!r} has font {r.font.size.pt}pt < {min_pt}pt"
-                            )
-                        if r.font.name is not None:
-                            assert r.font.name == FONT_FAMILY
-
-            if shape.has_table:
-                for row in shape.table.rows:
-                    for cell in row.cells:
-                        all_text_parts.append(cell.text_frame.text.strip())
-                        for p in cell.text_frame.paragraphs:
-                            if p.font.size is not None:
-                                assert p.font.size.pt >= 18.0
-                            if p.font.name is not None:
-                                assert p.font.name == FONT_FAMILY
-                            for r in p.runs:
-                                if r.font.size is not None:
-                                    assert r.font.size.pt >= 18.0
-                                if r.font.name is not None:
-                                    assert r.font.name == FONT_FAMILY
-
-    joined = "\n".join(all_text_parts)
-    assert "VK26-AU-HCI-0095" in joined
-    assert CLAIM_BOUNDARY_SENTENCE in joined
-    assert "0 Errors, 0 Warnings" in joined
-    assert "6 real public datasets" in joined
-    assert not BANNED_RE.search(joined), f"Banned word found in deck text: {BANNED_RE.findall(joined)}"

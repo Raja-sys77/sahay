@@ -1,9 +1,0 @@
-enrolled:
-  - id: person_01
-    label: "resident"
-    embedding_file: emb/person_01.npy
-    consented_on: "2026-10-15"
-  - id: person_02
-    label: "helper (daytime)"
-    embedding_file: emb/person_02.npy
-    consented_on: "2026-10-15"
