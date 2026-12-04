@@ -1,10 +1,14 @@
 # SAHAY Stage 3 Voice Commands Grammar & Intent Mapping (Spec §14.2, §17.7)
+# "sahay", "sahai" and "nahi" are not in the vocabulary of vosk-model-small-en-us-0.15
+# (checked against its word table; ASREngine.start() refuses to run if any grammar word is
+# missing). "sa hay" is two in-vocabulary words that sound like "sa-HAY". "sa hi" was dropped:
+# "hi" is a common word and would cause false wakes.
 wake:
-  - "sahay"
+  - "sa hay"
 
 wake_aliases:
-  - "sa hi"
-  - "sahai"
+  - "saha"
+  - "sa hai"
 
 confirm_yes:
   - "yes"
@@ -14,7 +18,7 @@ confirm_yes:
 
 confirm_no:
   - "no"
-  - "nahi"
+  - "nah"
   - "cancel"
 
 commands:

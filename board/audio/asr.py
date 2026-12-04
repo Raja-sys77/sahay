@@ -451,6 +451,14 @@ class ASREngine:
             raise FileNotFoundError(f"Vosk model directory not found: {model_dir}")
 
         self._model = Model(str(model_dir))
+        # Vosk silently drops grammar words its model does not know (e.g. "sahay" in the small
+        # en-us model), so a wake word could never fire. Refuse to start instead: p_audio then
+        # reports init_failed and the vosk_loaded boot check fails loudly.
+        missing = sorted({
+            w for p in self.phrases if p != "[unk]" for w in p.split() if self._model.find_word(w) < 0
+        })
+        if missing:
+            raise RuntimeError(f"grammar words not in the Vosk model vocabulary ({model_dir.name}): {missing}")
         self._rec = KaldiRecognizer(self._model, self.sample_rate, json.dumps(self.phrases))
         self._rec.SetWords(True)
 

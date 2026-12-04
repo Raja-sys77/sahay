@@ -45,7 +45,7 @@ def test_asr_engine_pcm_chunk_pipeline():
     asr = ASREngine()
     asr._rec = _PCMRecognizer(
         [
-            {"text": "sahay", "result": [{"word": "sahay", "conf": 0.90}]},
+            {"text": "sa hay", "result": [{"word": "sa", "conf": 0.90}, {"word": "hay", "conf": 0.90}]},
             {
                 "text": "set ac to twenty four",
                 "result": [
