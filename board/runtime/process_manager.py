@@ -1,25 +1,13 @@
-"""board/runtime/process_manager.py - Four-Role Multiprocessing Runtime Core
+"""board/runtime/process_manager.py - Runtime state and Watchdog-backed manager
 
-Implements Phase 7 process architecture using Python stdlib multiprocessing:
-1. p_capture: Sensor acquisition (camera, mic, lidar)
-2. p_perception: On-device vision & audio inference
-3. p_brain: Decision logic, confirm FSM, spatial grounding, policy engine
-4. p_actuation: Hardware actuation (relay, IR, audio TTS/feedback)
-
-Features:
-- Periodic heartbeat pulses (every 2.0 s)
-- 6.0 s watchdog timer: missing heartbeats trigger immediate fallback to SAFE-IDLE
-- Token revocation on watchdog trip
-- Unscheduled restart logging
+Preserves SystemState and RuntimeManager API for tests/test_runtime_manager.py
+while delegating heartbeat/dead-process detection to Watchdog.
 """
 
 from __future__ import annotations
-import multiprocessing as mp
 import time
-import os
-import json
-from typing import Dict, Any, Optional
-from common.schemas import ActionPlan
+from typing import Dict, List, Optional
+from board.runtime.watchdog import Watchdog
 
 
 class SystemState:
@@ -34,61 +22,66 @@ class RuntimeManager:
         self.timeout_s = heartbeat_timeout_s
         self.interval_s = heartbeat_interval_s
         self.state = SystemState.BOOTING
-        
-        self.roles = ["capture", "perception", "brain", "actuation"]
-        self.heartbeats: Dict[str, float] = {r: time.time() for r in self.roles}
+
+        self.roles: List[str] = ["capture", "perception", "brain", "actuation"]
+        self._watchdog = Watchdog(self.roles, dead_after_s=heartbeat_timeout_s, start_time=time.time())
+        self.heartbeats: Dict[str, float] = self._watchdog.last_seen
         self.tokens_revoked = False
         self.unscheduled_restart_logged = False
-        self.execution_log = []
+        self.execution_log: List[Dict[str, object]] = []
 
-    def log_restart(self, clean: bool = False):
+    def log_restart(self, clean: bool = False) -> None:
         self.unscheduled_restart_logged = not clean
         self.execution_log.append({
             "ts": time.time(),
             "event": "CLEAN_BOOT" if clean else "UNSCHEDULED_RESTART",
-            "state": self.state
+            "state": self.state,
         })
 
-    def boot_sequence(self, config_valid: bool = True, self_test_passed: bool = True, stable_duration_s: float = 30.0) -> bool:
-        """Master Brief 6.10 boot gate:
-        - Check config integrity
-        - Self-test
-        - Require stable duration before Tier 1 actions enabled
-        """
+    def boot_sequence(
+        self,
+        config_valid: bool = True,
+        self_test_passed: bool = True,
+        stable_duration_s: float = 30.0,
+    ) -> bool:
+        """Boot gate: check config integrity, self-test, and stable duration."""
         self.log_restart(clean=True)
         if not config_valid or not self_test_passed:
             self.enter_safe_idle("Boot self-test failed")
             return False
-            
+
         if stable_duration_s >= 30.0:
             self.state = SystemState.ACTIVE
             return True
-        else:
-            self.state = SystemState.BOOTING
-            return False
+        self.state = SystemState.BOOTING
+        return False
 
-    def pulse_heartbeat(self, role: str, timestamp: Optional[float] = None):
-        if role in self.heartbeats:
-            self.heartbeats[role] = timestamp if timestamp is not None else time.time()
+    def pulse_heartbeat(self, role: str, timestamp: Optional[float] = None) -> None:
+        ts = timestamp if timestamp is not None else time.time()
+        self._watchdog.record_heartbeat(role, timestamp=ts)
 
     def check_watchdog(self, current_time: Optional[float] = None) -> bool:
         now = current_time if current_time is not None else time.time()
-        for role, last_pulse in self.heartbeats.items():
-            if now - last_pulse > self.timeout_s:
-                self.enter_safe_idle(f"Watchdog timeout on role {role} (last pulse {now - last_pulse:.1f}s ago)")
-                return False
+        dead = self._watchdog.dead_procs(current_time=now)
+        if dead:
+            role = dead[0]
+            age = now - self.heartbeats[role]
+            self.enter_safe_idle(
+                f"Watchdog timeout on role {role} (last pulse {age:.1f}s ago)"
+            )
+            return False
         return True
 
-    def enter_safe_idle(self, reason: str = ""):
+    def enter_safe_idle(self, reason: str = "") -> None:
         self.state = SystemState.SAFE_IDLE
         self.revoke_all_tokens()
         self.execution_log.append({
             "ts": time.time(),
             "event": "ENTER_SAFE_IDLE",
-            "reason": reason
+            "reason": reason,
         })
 
-    def revoke_all_tokens(self):
+    def revoke_all_tokens(self) -> None:
         """Revoke all outstanding actuation tokens on safety fault."""
         self.tokens_revoked = True
 

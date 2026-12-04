@@ -1,7 +1,7 @@
 """tools/bringup/trt_infer_probe.py - TensorRT Python Inference Probe
 
 Attempts to load models/yolox_nano_fp16.engine using the TensorRT Python API
-and pycuda or cuda-python to execute on a synthetic (416, 416, 3) tensor.
+and pycuda or cuda-python to execute on a (416, 416, 3) test input tensor.
 Reports status or NOT AVAILABLE if Python bindings are uninstalled.
 """
 

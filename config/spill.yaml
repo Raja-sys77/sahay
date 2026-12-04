@@ -1,0 +1,21 @@
+SPILL_FPS: 4
+REF_FRAMES: 30
+REF_REFRESH_S: 120
+DIFF_T: 18
+W_L: 1.0
+W_AB: 1.5
+W_GRAD: 1.0
+GLOBAL_CHANGE_FRAC: 0.35
+PERSIST_S: 3
+PERSON_MASK_EXPAND: 0.15
+AREA_MIN: 100
+classifier:
+  enabled: true
+  engine: models/spill/spill_cls_fp16.engine
+  onnx: models/spill/spill_cls.onnx
+  input: 128
+  CLS_MIN_CONF: 0.6
+  classes:
+    - liquid
+    - object
+    - shadow_light

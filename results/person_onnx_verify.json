@@ -1,0 +1,248 @@
+{
+  "model": "yolox_nano.onnx",
+  "sha256": "c789161ed43c8269fcd4e67c67eeeb4e80c622da2eb296a20bc6007bd18a0b7d",
+  "size_bytes": 3659407,
+  "runtime": {
+    "host": "RMP-RESEARCH4",
+    "python": "3.10.12",
+    "onnxruntime": "1.23.2",
+    "opencv": "5.0.0",
+    "providers": [
+      "CUDAExecutionProvider",
+      "CPUExecutionProvider"
+    ]
+  },
+  "load_ms": 391.625,
+  "inputs": [
+    {
+      "name": "images",
+      "shape": [
+        1,
+        3,
+        416,
+        416
+      ],
+      "type": "tensor(float)"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "output",
+      "shape": [
+        1,
+        3549,
+        85
+      ],
+      "type": "tensor(float)"
+    }
+  ],
+  "decode_mode": "raw_grid_3549_strides_8_16_32",
+  "conf_thresh": 0.45,
+  "nms_thresh": 0.45,
+  "latency_20runs_ms": {
+    "infer_mean": 1.34,
+    "infer_p50": 1.329,
+    "infer_p95": 1.368,
+    "e2e_mean": 2.462,
+    "e2e_p50": 2.296
+  },
+  "cases": [
+    {
+      "name": "sample_camera_frame",
+      "input_frame_shape": [
+        480,
+        640,
+        3
+      ],
+      "letterbox_shape": [
+        1,
+        3,
+        416,
+        416
+      ],
+      "letterbox_scale": 0.65,
+      "raw_output_shape": [
+        1,
+        3549,
+        85
+      ],
+      "anchor_count": 3549,
+      "raw_candidates_above_conf": 0,
+      "max_person_score": 0.1001,
+      "nms_kept_count": 0,
+      "boxes_xywh": [],
+      "events_emitted": [],
+      "timing_ms": {
+        "pre": 1.125,
+        "infer": 2.041,
+        "post": 0.463
+      }
+    },
+    {
+      "name": "sample_person_messi",
+      "input_frame_shape": [
+        480,
+        640,
+        3
+      ],
+      "letterbox_shape": [
+        1,
+        3,
+        416,
+        416
+      ],
+      "letterbox_scale": 0.65,
+      "raw_output_shape": [
+        1,
+        3549,
+        85
+      ],
+      "anchor_count": 3549,
+      "raw_candidates_above_conf": 35,
+      "max_person_score": 0.8614,
+      "nms_kept_count": 5,
+      "boxes_xywh": [
+        [
+          66,
+          85,
+          476,
+          384
+        ],
+        [
+          0,
+          117,
+          63,
+          110
+        ],
+        [
+          6,
+          293,
+          61,
+          75
+        ],
+        [
+          63,
+          286,
+          62,
+          81
+        ],
+        [
+          436,
+          207,
+          69,
+          146
+        ]
+      ],
+      "events_emitted": [
+        "person_present"
+      ],
+      "timing_ms": {
+        "pre": 0.334,
+        "infer": 1.324,
+        "post": 1.092
+      }
+    },
+    {
+      "name": "sample_face_lena",
+      "input_frame_shape": [
+        480,
+        640,
+        3
+      ],
+      "letterbox_shape": [
+        1,
+        3,
+        416,
+        416
+      ],
+      "letterbox_scale": 0.65,
+      "raw_output_shape": [
+        1,
+        3549,
+        85
+      ],
+      "anchor_count": 3549,
+      "raw_candidates_above_conf": 8,
+      "max_person_score": 0.7515,
+      "nms_kept_count": 1,
+      "boxes_xywh": [
+        [
+          63,
+          35,
+          426,
+          441
+        ]
+      ],
+      "events_emitted": [
+        "person_present"
+      ],
+      "timing_ms": {
+        "pre": 0.273,
+        "infer": 1.318,
+        "post": 0.867
+      }
+    },
+    {
+      "name": "blank_black_frame",
+      "input_frame_shape": [
+        480,
+        640,
+        3
+      ],
+      "letterbox_shape": [
+        1,
+        3,
+        416,
+        416
+      ],
+      "letterbox_scale": 0.65,
+      "raw_output_shape": [
+        1,
+        3549,
+        85
+      ],
+      "anchor_count": 3549,
+      "raw_candidates_above_conf": 0,
+      "max_person_score": 0.0003,
+      "nms_kept_count": 0,
+      "boxes_xywh": [],
+      "events_emitted": [],
+      "timing_ms": {
+        "pre": 0.814,
+        "infer": 1.347,
+        "post": 0.232
+      }
+    },
+    {
+      "name": "dark_low_light_frame",
+      "input_frame_shape": [
+        480,
+        640,
+        3
+      ],
+      "letterbox_shape": [
+        1,
+        3,
+        416,
+        416
+      ],
+      "letterbox_scale": 0.65,
+      "raw_output_shape": [
+        1,
+        3549,
+        85
+      ],
+      "anchor_count": 3549,
+      "raw_candidates_above_conf": 0,
+      "max_person_score": 0.0001,
+      "nms_kept_count": 0,
+      "boxes_xywh": [],
+      "events_emitted": [],
+      "timing_ms": {
+        "pre": 0.269,
+        "infer": 1.335,
+        "post": 0.237
+      }
+    }
+  ]
+}

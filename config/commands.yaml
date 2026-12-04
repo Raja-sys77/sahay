@@ -1,0 +1,41 @@
+# SAHAY Stage 3 Voice Commands Grammar & Intent Mapping (Spec §14.2, §17.7)
+wake:
+  - "sahay"
+
+wake_aliases:
+  - "sa hi"
+  - "sahai"
+
+confirm_yes:
+  - "yes"
+  - "yeah"
+  - "okay"
+  - "haan"
+
+confirm_no:
+  - "no"
+  - "nahi"
+  - "cancel"
+
+commands:
+  - phrases: ["lights on", "light on"]
+    intent: lamp
+    slots: {"on": true}
+  - phrases: ["lights off", "light off"]
+    intent: lamp
+    slots: {"on": false}
+  - phrases: ["ac on", "a c on"]
+    intent: ac_power
+    slots: {"on": true}
+  - phrases: ["ac off", "a c off"]
+    intent: ac_power
+    slots: {"on": false}
+  - pattern: "set (ac|a c) to {temp}"
+    intent: ac_set
+    slots: {temp: number_18_28}
+  - phrases: ["what is the temperature", "temperature"]
+    intent: ask_temp
+    slots: {}
+  - phrases: ["stop", "cancel"]
+    intent: stop
+    slots: {}

@@ -1,0 +1,167 @@
+"""board/runtime/main.py - SAHAY 6-process runtime launcher (§9.5-9.6, §11.3)"""
+
+from __future__ import annotations
+import argparse
+import logging
+import multiprocessing as mp
+import os
+import signal
+import sys
+from typing import Dict, List, Optional
+
+from common.config import AllConfigs, ConfigValidationError, load_all_configs
+from board.capture.frame_source import BoardLock, BoardLockError, DEFAULT_LOCK_PATH, DEFAULT_SHM_NAME
+from board.runtime.procs import (
+    run_audio,
+    run_brain,
+    run_capture,
+    run_gesture,
+    run_io,
+    run_vision,
+)
+
+logger = logging.getLogger("sahay.runtime.main")
+
+
+def launch_runtime(
+    profile: str = "prod",
+    config_dir: str = "config",
+    no_gesture: bool = False,
+    no_lidar: bool = False,
+    source: str = "camera",
+    source_path: Optional[str] = None,
+    lock_path: str = DEFAULT_LOCK_PATH,
+    shm_name: str = DEFAULT_SHM_NAME,
+    self_test_only: bool = False,
+) -> int:
+    """Validate configs, acquire BOARD_LOCK, spawn 6 processes, and supervise until signal."""
+    try:
+        cfg: AllConfigs = load_all_configs(profile=profile, config_dir=config_dir)
+    except ConfigValidationError as exc:
+        print(f"[CONFIG ERROR] {exc}", file=sys.stderr)
+        return 2
+
+    if self_test_only:
+        print(f"Configs validated cleanly for profile={profile}")
+        return 0
+
+    lock = BoardLock(lock_path=lock_path, owner="runtime")
+    try:
+        lock.acquire()
+    except BoardLockError as exc:
+        print(f"[LOCK ERROR] {exc}", file=sys.stderr)
+        return 3
+
+    ctx = mp.get_context("spawn")
+    stop_event = ctx.Event()
+    audio_q = ctx.Queue(maxsize=64)
+    events_q = ctx.Queue(maxsize=256)
+    audio_cmd_q = ctx.Queue(maxsize=64)
+    io_cmd_q = ctx.Queue(maxsize=64)
+    gesture_cmd_q = ctx.Queue(maxsize=64)
+    hmac_secret = os.urandom(32)
+
+    expected_procs: List[str] = ["p_capture", "p_vision", "p_audio", "p_io"]
+    if not no_gesture:
+        expected_procs.append("p_gesture")
+
+    specs = [
+        (
+            "p_brain",
+            run_brain,
+            (cfg, events_q, audio_cmd_q, io_cmd_q, gesture_cmd_q, hmac_secret, stop_event, expected_procs),
+        ),
+        (
+            "p_io",
+            run_io,
+            (cfg, events_q, io_cmd_q, hmac_secret, stop_event, not no_lidar),
+        ),
+        (
+            "p_capture",
+            run_capture,
+            (cfg, events_q, audio_q, stop_event, source, source_path, shm_name),
+        ),
+        (
+            "p_audio",
+            run_audio,
+            (cfg, events_q, audio_q, audio_cmd_q, hmac_secret, stop_event),
+        ),
+        (
+            "p_vision",
+            run_vision,
+            (cfg, events_q, stop_event, shm_name),
+        ),
+    ]
+    if not no_gesture:
+        specs.append(
+            (
+                "p_gesture",
+                run_gesture,
+                (cfg, events_q, gesture_cmd_q, hmac_secret, stop_event, shm_name),
+            )
+        )
+
+    procs: Dict[str, mp.Process] = {}
+
+    def _handle_sig(signum, _frame):
+        logger.info("Received signal %s; shutting down runtime", signum)
+        stop_event.set()
+
+    signal.signal(signal.SIGINT, _handle_sig)
+    signal.signal(signal.SIGTERM, _handle_sig)
+
+    try:
+        for name, target, args in specs:
+            p = ctx.Process(target=target, args=args, name=name)
+            p.start()
+            procs[name] = p
+            logger.info("Spawned %s (pid=%s)", name, p.pid)
+
+        while not stop_event.is_set():
+            stop_event.wait(0.5)
+            for name, p in procs.items():
+                if not p.is_alive() and not stop_event.is_set():
+                    logger.warning("Child process %s exited (code=%s)", name, p.exitcode)
+    finally:
+        stop_event.set()
+        for name, p in procs.items():
+            p.join(timeout=5.0)
+            if p.is_alive():
+                logger.warning("Terminating %s", name)
+                p.terminate()
+                p.join(timeout=1.0)
+            if p.is_alive():
+                p.kill()
+        lock.release()
+
+    return 0
+
+
+def main(argv: Optional[List[str]] = None) -> int:
+    parser = argparse.ArgumentParser(description="SAHAY 6-Process Runtime")
+    parser.add_argument("--profile", choices=["demo", "prod"], default="prod")
+    parser.add_argument("--config-dir", default="config")
+    parser.add_argument("--no-gesture", action="store_true")
+    parser.add_argument("--no-lidar", action="store_true")
+    parser.add_argument("--source", choices=["camera", "file"], default="camera")
+    parser.add_argument("--path", default=None)
+    parser.add_argument("--self-test-only", action="store_true")
+    args = parser.parse_args(argv)
+
+    logging.basicConfig(
+        level=logging.INFO,
+        format="%(asctime)s %(name)s [%(levelname)s] %(message)s",
+    )
+    return launch_runtime(
+        profile=args.profile,
+        config_dir=args.config_dir,
+        no_gesture=args.no_gesture,
+        no_lidar=args.no_lidar,
+        source=args.source,
+        source_path=args.path,
+        self_test_only=args.self_test_only,
+    )
+
+
+if __name__ == "__main__":
+    sys.exit(main())

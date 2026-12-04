@@ -23,7 +23,7 @@ def calibrate_camera_homography(
 
 
 def generate_commissioning_template(output_path: str = "config/zones.yaml"):
-    # Default 4 synthetic floor calibration points
+    # Default 4 reference floor calibration points
     # Camera at ~1.8m height overlooking 4m x 4m area
     img_pts = [(480.0, 720.0), (1440.0, 720.0), (1200.0, 360.0), (720.0, 360.0)]
     flr_pts = [(500.0, 1000.0), (3500.0, 1000.0), (3500.0, 3500.0), (500.0, 3500.0)]

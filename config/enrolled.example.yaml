@@ -1,0 +1,13 @@
+enrolled:
+  - id: person_01
+    name: "Kamala"
+    role: resident
+    embedding_file: emb/person_01.npy
+    consented_on: "2026-12-02"
+    consent_ref: "C-001"
+  - id: person_02
+    name: "Shanthi"
+    role: helper
+    embedding_file: emb/person_02.npy
+    consented_on: "2026-12-02"
+    consent_ref: "C-002"

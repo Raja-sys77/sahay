@@ -1,0 +1,75 @@
+{
+  "detector_model": "face_detection_yunet_2023mar.onnx",
+  "detector_sha256": "8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4",
+  "detector_size_bytes": 232589,
+  "recognizer_model": "face_recognition_sface_2021dec.onnx",
+  "recognizer_sha256": "0ba9fbfa01b5270c96627c4ef784da859931e02f04419c829e83484087c34e79",
+  "recognizer_size_bytes": 38696353,
+  "runtime": {
+    "host": "RMP-RESEARCH4",
+    "python": "3.10.12",
+    "opencv": "5.0.0",
+    "backend": "cpu"
+  },
+  "load_ms": 64.855,
+  "thresholds": {
+    "DET_SCORE": 0.8,
+    "FACE_MIN_PX": 60,
+    "FACE_THRESH": 0.363,
+    "UNKNOWN_CONFIRM_N": 3
+  },
+  "embedding_checks": {
+    "lena_embedding_shape": [
+      128
+    ],
+    "lena_embedding_l2_norm": 1.0,
+    "lena_infer_ms": 16.042,
+    "self_consistency_identical_cosine": 1.0,
+    "self_consistency_dim_85pct_cosine": 0.989466,
+    "cross_person_lena_vs_messi_cosine": 0.126958,
+    "messi_filtered_by_face_min_px_60": true
+  },
+  "negative_frames": {
+    "sample_camera_frame_faces": 0,
+    "blank_black_frame_faces": 0,
+    "dark_low_light_frame_faces": 0
+  },
+  "pipeline_smoke": {
+    "enrolled_match_events": [
+      {
+        "type": "face_result",
+        "ts": 100.1,
+        "source": "vision.face",
+        "seq": 0,
+        "data": {
+          "label": "resident",
+          "person_id": "person_01",
+          "name": "SampleResident",
+          "score": 0.7822,
+          "zone": "near_door",
+          "checks": 1
+        }
+      }
+    ],
+    "unknown_confirm_events_per_step": [
+      [],
+      [],
+      [
+        {
+          "type": "face_result",
+          "ts": 202.2,
+          "source": "vision.face",
+          "seq": 1,
+          "data": {
+            "label": "unknown",
+            "person_id": null,
+            "name": null,
+            "score": 0.0,
+            "zone": "near_door",
+            "checks": 3
+          }
+        }
+      ]
+    ]
+  }
+}

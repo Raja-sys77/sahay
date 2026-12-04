@@ -1,34 +1,51 @@
-scan_id: scan_20261015_1
-origin:
-  x_mm: 0
-  y_mm: 0
-  theta_deg: 0
-camera_homography:
-  - [1.0, 0.0, 0.0]
-  - [0.0, 1.0, 0.0]
-  - [0.0, 0.0, 1.0]
+calibration_id: calib_20261201_1
+image_size: [640, 480]
+floor_markers_mm:
+  - [0, 0]
+  - [1500, 0]
+  - [1500, 1500]
+  - [0, 1500]
+homography:
+  - [13.888888888888914, 4.166666666666676, -3694.4444444444516]
+  - [0.0, -16.666666666666696, 7000.000000000011]
+  - [0.0, 0.005555555555555569, 1.0]
+reprojection_mm:
+  mean: 0.0
+  max: 0.0
 zones:
-  - name: kitchen_door
+  - name: near_door
     spoken_as: "near the door"
     polygon_mm:
-      - [1200, 300]
-      - [2100, 300]
-      - [2100, 1400]
-      - [1200, 1400]
+      - [0, 0]
+      - [750, 0]
+      - [750, 750]
+      - [0, 750]
+    walkway: true
+    exclusion: false
+  - name: walkway
+    spoken_as: "in the walkway"
+    polygon_mm:
+      - [750, 0]
+      - [1500, 0]
+      - [1500, 1500]
+      - [750, 1500]
+    walkway: true
     exclusion: false
   - name: couch
     spoken_as: "by the couch"
     polygon_mm:
-      - [300, 1800]
-      - [1500, 1800]
-      - [1500, 2800]
-      - [300, 2800]
+      - [0, 750]
+      - [750, 750]
+      - [750, 1500]
+      - [0, 1500]
+    walkway: false
     exclusion: false
-  - name: bedroom_doorway
-    spoken_as: "the bedroom door"
+  - name: private
+    spoken_as: ""
     polygon_mm:
-      - [2600, 200]
-      - [3200, 200]
-      - [3200, 900]
-      - [2600, 900]
+      - [1600, 0]
+      - [2200, 0]
+      - [2200, 800]
+      - [1600, 800]
+    walkway: false
     exclusion: true

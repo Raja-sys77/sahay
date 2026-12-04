@@ -1,0 +1,4 @@
+(sym_lib_table
+  (version 7)
+  (lib (name "sahay")(type "KiCad")(uri "${KIPRJMOD}/sahay.kicad_sym")(options "")(descr "SAHAY Stage 3 project symbols"))
+)

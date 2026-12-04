@@ -1,0 +1,652 @@
+"""board/runtime/procs.py - Six spawned process entrypoints for SAHAY (§9.1-9.5)
+
+Processes:
+1. p_capture  (run_capture)
+2. p_vision   (run_vision)  -> calls PersonDetector.process, FaceRecognizer.process, SpillDetector.process
+3. p_gesture  (run_gesture)
+4. p_audio    (run_audio)
+5. p_io       (run_io)
+6. p_brain    (run_brain)
+
+Output processes (`p_io`, `p_audio`, `p_gesture`) receive the boot HMAC secret
+at spawn time, verify single-use tokens in-process, and reject non-safe-idle
+commands while in `safe_idle`.
+"""
+
+from __future__ import annotations
+import logging
+import queue
+import time
+from typing import Any, Dict, List, Optional, Tuple
+
+from common.config import AllConfigs, load_all_configs
+from common.schemas import TOKEN_REQUIRED_COMMANDS, make_command, make_event, validate_command
+from board.actuation.authz import TokenAuthority
+from board.audit.log import AuditLogger, daily_log_path
+from board.brain.adapter import BrainAdapter
+from board.capture.frame_source import DEFAULT_SHM_NAME, FrameSource
+from board.capture.service import CaptureService
+from board.runtime.watchdog import Watchdog
+
+logger = logging.getLogger("sahay.runtime.procs")
+
+
+def _put_event(events_q: Any, msg: Dict[str, Any]) -> None:
+    try:
+        events_q.put_nowait(msg)
+    except queue.Full:
+        try:
+            events_q.get_nowait()
+        except queue.Empty:
+            pass
+        try:
+            events_q.put_nowait(msg)
+        except queue.Full:
+            pass
+
+
+def emit_heartbeat(events_q: Any, proc_name: str, seq: int, loop_hz: float) -> int:
+    msg = make_event(
+        "heartbeat",
+        {"proc": proc_name, "loop_hz": round(max(0.0, loop_hz), 2)},
+        source=proc_name,
+        seq=seq,
+    )
+    _put_event(events_q, msg)
+    return seq + 1
+
+
+def emit_fault(events_q: Any, proc_name: str, seq: int, what: str, detail: str) -> int:
+    msg = make_event(
+        "fault",
+        {"proc": proc_name, "what": what, "detail": detail},
+        source=proc_name,
+        seq=seq,
+    )
+    _put_event(events_q, msg)
+    return seq + 1
+
+
+def verify_output_command(
+    cmd: Any,
+    auth: TokenAuthority,
+    in_safe_idle: bool,
+    now: Optional[float] = None,
+) -> Tuple[bool, str, bool]:
+    """Verify IPC command envelope, safe-idle policy, and single-use HMAC token.
+
+    Returns (allowed, reason, new_safe_idle_state).
+    """
+    ok, reason = validate_command(cmd)
+    if not ok:
+        return False, f"invalid_command:{reason}", in_safe_idle
+
+    ctype = cmd["type"]
+    data = cmd["data"]
+    t_now = time.time() if now is None else float(now)
+
+    new_safe_idle = in_safe_idle
+    if ctype == "ring":
+        state = data.get("state")
+        if state == "safe_idle":
+            new_safe_idle = True
+            return True, "safe_idle_ring", new_safe_idle
+        if state == "idle" and in_safe_idle:
+            new_safe_idle = False
+        return True, "ok", new_safe_idle
+
+    if in_safe_idle:
+        is_safe_off = (
+            (ctype == "lamp" and data.get("on") is False)
+            or (ctype == "gesture_enable" and data.get("on") is False)
+            or (ctype == "asr_mode" and data.get("mode") == "wake")
+        )
+        if not is_safe_off:
+            return False, "rejected_in_safe_idle", new_safe_idle
+
+    if ctype in TOKEN_REQUIRED_COMMANDS:
+        tok = cmd.get("token")
+        if not isinstance(tok, dict):
+            return False, "missing_token", new_safe_idle
+        if ctype == "lamp":
+            expected_specific = "lamp_on" if data.get("on") else "lamp_off"
+            allowed_actions = (expected_specific, "lamp")
+            matched_action = tok.get("action")
+            if matched_action not in allowed_actions:
+                return False, "token_action_mismatch", new_safe_idle
+            if not auth.verify_token_dict(tok, expected_action=str(matched_action), current_time=t_now):
+                return False, "invalid_or_reused_token", new_safe_idle
+        else:
+            if not auth.verify_token_dict(tok, expected_action=ctype, current_time=t_now):
+                return False, "invalid_or_reused_token", new_safe_idle
+
+    return True, "ok", new_safe_idle
+
+
+def run_capture(
+    cfg: AllConfigs,
+    events_q: Any,
+    audio_q: Any,
+    stop_event: Any,
+    frame_mode: str = "camera",
+    frame_path: Optional[str] = None,
+    shm_name: str = DEFAULT_SHM_NAME,
+) -> None:
+    """Process p_capture main loop."""
+    proc_name = "p_capture"
+    hb_s = cfg.policy.timings.HEARTBEAT_S
+    svc = CaptureService(
+        {
+            "frame_mode": frame_mode,
+            "frame_path": frame_path,
+            "audio_mode": "device" if frame_mode == "camera" else "file",
+            "shm_name": shm_name,
+            "acquire_lock": False,
+            "enable_audio": frame_mode == "camera",
+            "camera": cfg.io.camera,
+            "audio_in": cfg.io.audio_in,
+        },
+        audio_q=audio_q,
+    )
+    seq = 0
+    try:
+        svc.start()
+    except Exception as exc:
+        logger.error("%s failed to start: %s", proc_name, exc)
+        emit_fault(events_q, proc_name, seq, "capture_start", str(exc))
+        return
+
+    last_hb = time.monotonic()
+    ticks = 0
+    fps = float(cfg.io.camera.get("fps", 30))
+    step_dt = 1.0 / max(1.0, fps)
+
+    try:
+        while not stop_event.is_set():
+            svc.step()
+            for ev in svc.events():
+                _put_event(events_q, ev)
+            ticks += 1
+            now = time.monotonic()
+            if (now - last_hb) >= hb_s:
+                hz = ticks / max(1e-3, now - last_hb)
+                seq = emit_heartbeat(events_q, proc_name, seq, hz)
+                ticks = 0
+                last_hb = now
+            stop_event.wait(step_dt)
+    finally:
+        svc.stop()
+
+
+def run_vision(
+    cfg: AllConfigs,
+    events_q: Any,
+    stop_event: Any,
+    shm_name: str = DEFAULT_SHM_NAME,
+) -> None:
+    """Process p_vision main loop wrapping PersonDetector, FaceRecognizer, SpillDetector."""
+    proc_name = "p_vision"
+    hb_s = cfg.policy.timings.HEARTBEAT_S
+    seq = 0
+
+    try:
+        from board.vision.person import PersonDetector
+        from board.vision.face import FaceRecognizer
+        from board.vision.spill.detector import SpillDetector
+    except ImportError as exc:
+        logger.warning("%s vision modules unavailable (%s); running heartbeat-only", proc_name, exc)
+        last_hb = time.monotonic()
+        while not stop_event.is_set():
+            now = time.monotonic()
+            if (now - last_hb) >= hb_s:
+                seq = emit_heartbeat(events_q, proc_name, seq, 1.0 / max(0.1, hb_s))
+                last_hb = now
+            stop_event.wait(0.1)
+        return
+
+    person_det = PersonDetector(cfg)
+    face_rec = FaceRecognizer(cfg)
+    spill_det = SpillDetector(cfg, zones_cfg=cfg.zones)
+    person_det.start()
+    face_rec.start()
+    spill_det.start()
+
+    frame_src: Optional[FrameSource] = None
+    last_seq = 0
+    last_hb = time.monotonic()
+    last_face_ts = 0.0
+    last_spill_ts = 0.0
+    ticks = 0
+
+    person_dt = 1.0 / max(1.0, cfg.vision.person.PERSON_FPS)
+    spill_dt = 1.0 / max(0.5, cfg.spill.SPILL_FPS)
+    face_dt = max(0.2, cfg.vision.face.FACE_RECHECK_S)
+
+    try:
+        while not stop_event.is_set():
+            if frame_src is None:
+                try:
+                    frame_src = FrameSource(mode="shared", shm_name=shm_name)
+                except FileNotFoundError:
+                    stop_event.wait(0.1)
+                    now = time.monotonic()
+                    if (now - last_hb) >= hb_s:
+                        seq = emit_heartbeat(events_q, proc_name, seq, 0.0)
+                        last_hb = now
+                    continue
+
+            frame, ts, fseq = frame_src.read()
+            now_mono = time.monotonic()
+            if frame is not None and fseq != last_seq:
+                last_seq = fseq
+                person_events, person_boxes = person_det.process(frame, ts)
+                person_zones: List[Optional[str]] = []
+                for ev in person_events:
+                    _put_event(events_q, ev)
+                    if ev.get("type") == "person_present":
+                        z = ev["data"].get("zone")
+                        person_zones = [z] * len(person_boxes)
+
+                if person_boxes and (now_mono - last_face_ts) >= face_dt:
+                    last_face_ts = now_mono
+                    for fev in face_rec.process(frame, person_boxes, ts, person_zones=person_zones or None):
+                        _put_event(events_q, fev)
+
+                if (now_mono - last_spill_ts) >= spill_dt:
+                    last_spill_ts = now_mono
+                    for sev in spill_det.process(frame, person_boxes, ts):
+                        _put_event(events_q, sev)
+                ticks += 1
+
+            if (now_mono - last_hb) >= hb_s:
+                hz = ticks / max(1e-3, now_mono - last_hb)
+                seq = emit_heartbeat(events_q, proc_name, seq, hz)
+                ticks = 0
+                last_hb = now_mono
+
+            stop_event.wait(person_dt)
+    except Exception as exc:
+        logger.exception("%s crashed: %s", proc_name, exc)
+        emit_fault(events_q, proc_name, seq, "vision_exception", str(exc))
+    finally:
+        if frame_src is not None:
+            frame_src.close()
+        person_det.stop()
+        face_rec.stop()
+        spill_det.stop()
+
+
+def run_gesture(
+    cfg: AllConfigs,
+    events_q: Any,
+    gesture_cmd_q: Any,
+    hmac_secret: bytes,
+    stop_event: Any,
+    shm_name: str = DEFAULT_SHM_NAME,
+) -> None:
+    """Process p_gesture main loop with consumer-side TokenAuthority verification."""
+    proc_name = "p_gesture"
+    hb_s = cfg.policy.timings.HEARTBEAT_S
+    auth = TokenAuthority(secret_key=hmac_secret, default_ttl_s=cfg.policy.timings.TOKEN_TTL_S)
+    in_safe_idle = True
+    enabled = False
+    seq = 0
+
+    gesture_mod = None
+    try:
+        from board.interaction.gesture_live import GestureLive
+        gesture_mod = GestureLive(cfg)
+        gesture_mod.start()
+        if hasattr(gesture_mod, "set_safe_idle"):
+            gesture_mod.set_safe_idle(in_safe_idle)
+    except ImportError:
+        gesture_mod = None
+
+    frame_src: Optional[FrameSource] = None
+    last_hb = time.monotonic()
+    ticks = 0
+
+    try:
+        while not stop_event.is_set():
+            while True:
+                try:
+                    cmd = gesture_cmd_q.get_nowait()
+                except queue.Empty:
+                    break
+                prev_safe_idle = in_safe_idle
+                allowed, reason, in_safe_idle = verify_output_command(cmd, auth, in_safe_idle)
+                if not allowed:
+                    logger.warning("%s rejected command %s: %s", proc_name, cmd.get("type"), reason)
+                    continue
+                if in_safe_idle != prev_safe_idle:
+                    if gesture_mod is not None and hasattr(gesture_mod, "set_safe_idle"):
+                        gesture_mod.set_safe_idle(in_safe_idle)
+                    if in_safe_idle:
+                        enabled = False
+                if cmd["type"] == "gesture_enable":
+                    enabled = bool(cmd["data"].get("on", False))
+                    if gesture_mod is not None:
+                        if hasattr(gesture_mod, "handle_command"):
+                            gesture_mod.handle_command(cmd)
+                            if hasattr(gesture_mod, "events"):
+                                for ev in gesture_mod.events():
+                                    _put_event(events_q, ev)
+                        elif hasattr(gesture_mod, "set_enabled"):
+                            gesture_mod.set_enabled(enabled, prompt_start_ts=cmd.get("ts"))
+
+            if enabled and gesture_mod is not None:
+                if frame_src is None:
+                    try:
+                        frame_src = FrameSource(mode="shared", shm_name=shm_name)
+                    except FileNotFoundError:
+                        frame_src = None
+                if frame_src is not None:
+                    frame, ts, _ = frame_src.read()
+                    if frame is not None:
+                        if hasattr(gesture_mod, "process"):
+                            evs = gesture_mod.process(frame, ts)
+                        else:
+                            gesture_mod.step()
+                            evs = gesture_mod.events()
+                        for ev in evs:
+                            _put_event(events_q, ev)
+                        ticks += 1
+
+            now_mono = time.monotonic()
+            if (now_mono - last_hb) >= hb_s:
+                hz = ticks / max(1e-3, now_mono - last_hb)
+                seq = emit_heartbeat(events_q, proc_name, seq, hz)
+                ticks = 0
+                last_hb = now_mono
+            stop_event.wait(0.05)
+    finally:
+        if frame_src is not None:
+            frame_src.close()
+        if gesture_mod is not None:
+            gesture_mod.stop()
+
+
+def run_audio(
+    cfg: AllConfigs,
+    events_q: Any,
+    audio_q: Any,
+    audio_cmd_q: Any,
+    hmac_secret: bytes,
+    stop_event: Any,
+) -> None:
+    """Process p_audio main loop (ASR + TTS) with consumer-side TokenAuthority."""
+    proc_name = "p_audio"
+    hb_s = cfg.policy.timings.HEARTBEAT_S
+    auth = TokenAuthority(secret_key=hmac_secret, default_ttl_s=cfg.policy.timings.TOKEN_TTL_S)
+    in_safe_idle = True
+    seq = 0
+
+    asr_mod = None
+    tts_mod = None
+    try:
+        from board.audio.asr import ASREngine
+        from board.audio.tts import TTSEngine
+        asr_mod = ASREngine(cfg)
+        tts_mod = TTSEngine(cfg, on_playback=asr_mod.on_tts_playing)
+        asr_mod.start()
+        tts_mod.start()
+        if hasattr(tts_mod, "set_safe_idle"):
+            tts_mod.set_safe_idle(in_safe_idle)
+    except ImportError:
+        asr_mod = None
+        tts_mod = None
+
+    last_hb = time.monotonic()
+    ticks = 0
+
+    try:
+        while not stop_event.is_set():
+            while True:
+                try:
+                    cmd = audio_cmd_q.get_nowait()
+                except queue.Empty:
+                    break
+                prev_safe_idle = in_safe_idle
+                allowed, reason, in_safe_idle = verify_output_command(cmd, auth, in_safe_idle)
+                if not allowed:
+                    logger.warning("%s rejected command %s: %s", proc_name, cmd.get("type"), reason)
+                    continue
+                if tts_mod is not None and in_safe_idle != prev_safe_idle and hasattr(tts_mod, "set_safe_idle"):
+                    tts_mod.set_safe_idle(in_safe_idle)
+                if cmd["type"] == "asr_mode" and asr_mod is not None and hasattr(asr_mod, "set_mode"):
+                    asr_mod.set_mode(cmd["data"]["mode"])
+                elif cmd["type"] == "say" and tts_mod is not None:
+                    if hasattr(tts_mod, "process"):
+                        for ev in tts_mod.process(cmd):
+                            _put_event(events_q, ev)
+                    elif hasattr(tts_mod, "speak"):
+                        res = tts_mod.speak(cmd["data"]["text"], prompt_id=cmd["data"].get("prompt_id"))
+                        if isinstance(res, dict):
+                            _put_event(events_q, res)
+
+            if asr_mod is not None:
+                try:
+                    ts, raw = audio_q.get(timeout=0.05)
+                except queue.Empty:
+                    raw = None
+                    ts = 0.0
+                if raw is not None:
+                    import numpy as np
+                    chunk = np.frombuffer(raw, dtype=np.int16)
+                    if hasattr(asr_mod, "process"):
+                        evs = asr_mod.process(chunk, float(ts))
+                    else:
+                        asr_mod.step()
+                        evs = asr_mod.events()
+                    for ev in evs:
+                        _put_event(events_q, ev)
+                    ticks += 1
+            else:
+                stop_event.wait(0.05)
+
+            if tts_mod is not None:
+                for ev in tts_mod.events():
+                    _put_event(events_q, ev)
+
+            now_mono = time.monotonic()
+            if (now_mono - last_hb) >= hb_s:
+                hz = ticks / max(1e-3, now_mono - last_hb)
+                seq = emit_heartbeat(events_q, proc_name, seq, hz)
+                ticks = 0
+                last_hb = now_mono
+    finally:
+        if asr_mod is not None:
+            asr_mod.stop()
+        if tts_mod is not None:
+            tts_mod.stop()
+
+
+def run_io(
+    cfg: AllConfigs,
+    events_q: Any,
+    io_cmd_q: Any,
+    hmac_secret: bytes,
+    stop_event: Any,
+    enable_lidar: bool = True,
+) -> None:
+    """Process p_io main loop (ESP32 serial link + LiDAR) with TokenAuthority."""
+    proc_name = "p_io"
+    hb_s = cfg.policy.timings.HEARTBEAT_S
+    auth = TokenAuthority(secret_key=hmac_secret, default_ttl_s=cfg.policy.timings.TOKEN_TTL_S)
+    in_safe_idle = True
+    seq = 0
+
+    esp_mod = None
+    lidar_mod = None
+    try:
+        from board.io.esp32_link import ESP32Link
+        esp_mod = ESP32Link(cfg)
+        esp_mod.start()
+        if getattr(esp_mod, "_serial", None) is None and hasattr(esp_mod, "set_safe_idle"):
+            esp_mod.set_safe_idle(in_safe_idle)
+        else:
+            esp_mod.safe_idle = in_safe_idle
+    except ImportError:
+        esp_mod = None
+    if enable_lidar and cfg.io.lidar.get("enabled", True):
+        try:
+            from board.io.lidar import LidarProcessor
+            lidar_mod = LidarProcessor(cfg)
+            lidar_mod.start()
+        except ImportError:
+            lidar_mod = None
+
+    last_hb = time.monotonic()
+    ticks = 0
+
+    try:
+        while not stop_event.is_set():
+            while True:
+                try:
+                    cmd = io_cmd_q.get_nowait()
+                except queue.Empty:
+                    break
+                prev_safe_idle = in_safe_idle
+                allowed, reason, in_safe_idle = verify_output_command(cmd, auth, in_safe_idle)
+                if not allowed:
+                    logger.warning("%s rejected command %s: %s", proc_name, cmd.get("type"), reason)
+                    continue
+                if esp_mod is not None:
+                    if in_safe_idle != prev_safe_idle and hasattr(esp_mod, "set_safe_idle"):
+                        esp_mod.set_safe_idle(in_safe_idle)
+                    if hasattr(esp_mod, "execute_command"):
+                        esp_mod.execute_command(cmd)
+                    elif hasattr(esp_mod, "handle_command"):
+                        esp_mod.handle_command(cmd)
+
+            if esp_mod is not None:
+                esp_mod.step()
+                for ev in esp_mod.events():
+                    _put_event(events_q, ev)
+            if lidar_mod is not None:
+                lidar_mod.step()
+                for ev in lidar_mod.events():
+                    _put_event(events_q, ev)
+            ticks += 1
+
+            now_mono = time.monotonic()
+            if (now_mono - last_hb) >= hb_s:
+                hz = ticks / max(1e-3, now_mono - last_hb)
+                seq = emit_heartbeat(events_q, proc_name, seq, hz)
+                ticks = 0
+                last_hb = now_mono
+            stop_event.wait(0.05)
+    finally:
+        if esp_mod is not None:
+            esp_mod.stop()
+        if lidar_mod is not None:
+            lidar_mod.stop()
+
+
+def run_brain(
+    cfg: AllConfigs,
+    events_q: Any,
+    audio_cmd_q: Any,
+    io_cmd_q: Any,
+    gesture_cmd_q: Any,
+    hmac_secret: bytes,
+    stop_event: Any,
+    expected_procs: Optional[List[str]] = None,
+    log_dir: str = "logs",
+) -> None:
+    """Process p_brain main loop running BrainAdapter + Watchdog."""
+    auth = TokenAuthority(secret_key=hmac_secret, default_ttl_s=cfg.policy.timings.TOKEN_TTL_S)
+    audit = AuditLogger(daily_log_path(log_dir))
+    audit.rotate_old_logs(retention_days=30)
+
+    adapter = BrainAdapter(
+        policy_cfg=cfg.policy,
+        zones_cfg=cfg.zones,
+        prompts_cfg=cfg.prompts,
+        audit_logger=audit,
+        token_authority=auth,
+        audio_cmd_q=audio_cmd_q,
+        io_cmd_q=io_cmd_q,
+        gesture_cmd_q=gesture_cmd_q,
+        conflict_window_s=0.5,
+        boot_stable=False,
+    )
+
+    orig_send_ring = adapter._send_ring
+
+    def _broadcast_ring(state: str) -> None:
+        orig_send_ring(state)
+        if state in {"safe_idle", "idle"}:
+            for q in (audio_cmd_q, gesture_cmd_q):
+                if q is None:
+                    continue
+                sync_cmd = make_command(
+                    "ring",
+                    {"state": state},
+                    cmd_id=adapter._next_cmd_id(),
+                    ts=adapter._wall_clock(),
+                )
+                try:
+                    q.put_nowait(sync_cmd)
+                except queue.Full:
+                    logger.warning("Command queue full; dropping ring sync (%s)", state)
+
+    adapter._send_ring = _broadcast_ring  # type: ignore[method-assign]
+
+    watched = expected_procs or ["p_capture", "p_vision", "p_audio", "p_io", "p_gesture"]
+    wd = Watchdog(watched, dead_after_s=cfg.policy.timings.DEAD_AFTER_S, start_time=time.monotonic())
+
+    # Boot in SAFE-IDLE until T_BOOT_STABLE passes with all processes alive (§9.4-9.5)
+    adapter.context.enter_safe_idle("booting")
+    adapter._send_ring("safe_idle")
+    last_wd_check = time.monotonic()
+    announced_ready = False
+
+    try:
+        while not stop_event.is_set():
+            try:
+                msg = events_q.get(timeout=0.1)
+            except queue.Empty:
+                msg = None
+
+            now_mono = time.monotonic()
+            if msg is not None:
+                if msg.get("type") == "heartbeat" and isinstance(msg.get("data"), dict):
+                    proc = msg["data"].get("proc", "")
+                    hz = float(msg["data"].get("loop_hz", 0.0))
+                    wd.record_heartbeat(proc, timestamp=now_mono, loop_hz=hz)
+                adapter.handle_event(msg, now=now_mono)
+
+            if (now_mono - last_wd_check) >= 0.5:
+                last_wd_check = now_mono
+                dead = wd.dead_procs(current_time=now_mono)
+                if dead:
+                    cause = f"watchdog_dead:{','.join(dead)}"
+                    if not adapter.context.safe_idle or adapter.context.safe_idle_cause != cause:
+                        logger.error("Watchdog declared dead processes: %s", dead)
+                        adapter.enter_safe_idle(cause, now=now_mono)
+                elif adapter.context.safe_idle and adapter.context.safe_idle_cause == "booting":
+                    if adapter.context.try_clear_safe_idle(now_mono, all_procs_alive=True):
+                        adapter._send_ring("idle")
+                        if not announced_ready and cfg.policy.features.boot_announce:
+                            announced_ready = True
+                            adapter._send_say(
+                                adapter.prompts.render("ready"),
+                                prompt_id="ready",
+                                plan_id="pln_boot_ready",
+                                tier=3,
+                                now=now_mono,
+                            )
+
+            adapter.tick(now=now_mono)
+    finally:
+        # Clean shutdown (§9.6): lamp off, ring idle
+        now_mono = time.monotonic()
+        adapter._send_lamp(False, plan_id="pln_shutdown", tier=2, now=now_mono)
+        adapter._send_gesture_enable(False, plan_id="pln_shutdown", tier=2, now=now_mono)
+        adapter._send_ring("idle")
+        audit.log_dict({
+            "ts": time.time(),
+            "event": "shutdown",
+            "profile": cfg.policy.profile,
+        })

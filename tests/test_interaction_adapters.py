@@ -5,7 +5,7 @@ import pytest
 from board.interaction.voice_kws import VoiceKWSAdapter
 from board.interaction.gesture_adapter import GestureAdapter
 from board.interaction.tts_feedback import InteractionFeedbackCoordinator
-from board.hardware.fakes import FakeAudioSpeaker, FakeStatusLED
+from tests.fakes import FakeAudioSpeaker, FakeStatusLED
 from board.interaction.confirm_fsm import ConfirmFSM, FSMState
 from board.actuation.authz import TokenAuthority
 from common.schemas import ActionPlan
