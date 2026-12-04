@@ -43,3 +43,6 @@ hardware/*.kicad_prl
 *.key
 *.pem
 id_rsa*
+
+# Spec and template PDFs: kept local only, never pushed (public repo)
+docs/private/
