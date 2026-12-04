@@ -10,7 +10,8 @@ PERSIST_S: 3
 PERSON_MASK_EXPAND: 0.15
 AREA_MIN: 100
 classifier:
-  enabled: true
+  # Off for the Stage 3 demo: layer 1 only, kind unknown (spec §12.6 fallback).
+  enabled: false
   # tensorrt on the board. onnxruntime only as a deliberate choice; it is logged.
   backend: tensorrt
   engine: models/spill/spill_cls_fp16.engine
