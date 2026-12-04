@@ -387,6 +387,7 @@ def run_gesture(
         return
 
     frame_src: Optional[FrameSource] = None
+    last_frame_seq = None
     last_hb = time.monotonic()
     ticks = 0
 
@@ -425,8 +426,11 @@ def run_gesture(
                     except FileNotFoundError:
                         frame_src = None
                 if frame_src is not None:
-                    frame, ts, _ = frame_src.read()
-                    if frame is not None:
+                    frame, ts, fseq = frame_src.read()
+                    # Only a new camera frame counts: re-reading the same frame would let the
+                    # GESTURE_STABLE_N filter accept a thumbs-up seen in fewer real frames.
+                    if frame is not None and fseq != last_frame_seq:
+                        last_frame_seq = fseq
                         if hasattr(gesture_mod, "process"):
                             evs = gesture_mod.process(frame, ts)
                         else:
