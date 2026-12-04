@@ -32,6 +32,7 @@ from board.audit.log import AuditLogger, daily_log_path
 from board.brain.adapter import BrainAdapter
 from board.capture.frame_source import DEFAULT_SHM_NAME, FrameSource
 from board.capture.service import CaptureService
+from board.runtime.livestate import LiveState, brain_view
 from board.runtime.selftest import BOOT_CHECKS, BootSelfTest
 from board.runtime.watchdog import Watchdog
 
@@ -737,6 +738,16 @@ def run_brain(
 
     adapter._send_ring = _broadcast_ring  # type: ignore[method-assign]
 
+    # Local picture for tools/dashboard.py; it only observes.
+    live = LiveState(log_dir, cfg.policy.profile)
+    orig_enqueue = adapter._enqueue
+
+    def _observed_enqueue(target_q: Any, cmd: Any) -> None:
+        orig_enqueue(target_q, cmd)
+        live.on_command(cmd)
+
+    adapter._enqueue = _observed_enqueue  # type: ignore[method-assign]
+
     t_boot = time.monotonic()
     watched = expected_procs or ["p_capture", "p_vision", "p_audio", "p_io", "p_gesture"]
     wd = Watchdog(watched, dead_after_s=cfg.policy.timings.DEAD_AFTER_S, start_time=t_boot)
@@ -789,6 +800,7 @@ def run_brain(
                             logger.error("Boot self-test failed: %s (%s)", data["check"], data["detail"])
                             adapter.enter_safe_idle(f"self_test_failed:{data['check']}", now=now_mono)
                 adapter.handle_event(msg, now=now_mono)
+                live.on_event(msg)
 
             if (now_mono - last_wd_check) >= 0.5:
                 last_wd_check = now_mono
@@ -820,6 +832,7 @@ def run_brain(
             )
             was_safe_idle = adapter.context.safe_idle
             adapter.tick(now=now_mono, all_procs_alive=all_alive)
+            live.write(lambda: brain_view(adapter, boot))
             if was_safe_idle and not adapter.context.safe_idle:
                 if not announced_ready and cfg.policy.features.boot_announce:
                     announced_ready = True
@@ -841,3 +854,4 @@ def run_brain(
             "event": "shutdown",
             "profile": cfg.policy.profile,
         })
+        live.write(lambda: brain_view(adapter, boot), running=False, force=True)
