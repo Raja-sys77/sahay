@@ -282,6 +282,9 @@ def load_policy_yaml(path_or_str: str, is_content: bool = False) -> PolicyConfig
             raise ConfigValidationError(f"timings section missing required key: '{req_t}'")
         if float(timings_raw[req_t]) < 0:
             raise ConfigValidationError(f"timing '{req_t}' must be non-negative")
+    if float(timings_raw["CONFLICT_WINDOW_S"]) <= 0:
+        # 0 would switch off the §8.3 "yes and no within the window -> no" safety rule.
+        raise ConfigValidationError("timing 'CONFLICT_WINDOW_S' must be > 0 (spec §8.3: 0.5 s)")
 
     for opt_t in ("T_MANUAL_HOLD", "T_GREET", "T_BOOT_STABLE", "TOKEN_TTL_S", "HEARTBEAT_S", "DEAD_AFTER_S"):
         if opt_t in timings_raw and float(timings_raw[opt_t]) < 0:
