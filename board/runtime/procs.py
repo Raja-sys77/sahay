@@ -337,6 +337,7 @@ def run_vision(
             stop_event.wait(person_dt)
     except Exception as exc:
         logger.exception("%s crashed: %s", proc_name, exc)
+        forward_module_faults(events_q, [person_det, face_rec, spill_det])
         emit_fault(events_q, proc_name, seq, "vision_exception", str(exc))
     finally:
         if frame_src is not None:
