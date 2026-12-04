@@ -92,6 +92,23 @@ def update_zones_yaml(
         yaml.safe_dump(data, f, sort_keys=False)
 
 
+def _grab_frame(cam: Dict[str, Any], warmup: int = 15) -> np.ndarray:
+    """One frame from the configured camera, after a few frames for auto exposure."""
+    cap = cv2.VideoCapture(cam["device"])
+    cap.set(cv2.CAP_PROP_FOURCC, cv2.VideoWriter_fourcc(*str(cam.get("fourcc", "MJPG"))))
+    cap.set(cv2.CAP_PROP_FRAME_WIDTH, int(cam["width"]))
+    cap.set(cv2.CAP_PROP_FRAME_HEIGHT, int(cam["height"]))
+    frame = None
+    for _ in range(warmup):
+        ok, got = cap.read()
+        if ok:
+            frame = got
+    cap.release()
+    if frame is None:
+        raise RuntimeError(f"Failed to capture a frame from camera {cam['device']}")
+    return frame
+
+
 def _interactive_click_points(
     frame_bgr: np.ndarray,
     prompts: List[str],
@@ -138,7 +155,9 @@ def main(argv: Optional[List[str]] = None) -> int:
     parser.add_argument("--zones", default="config/zones.yaml", help="Path to zones.yaml")
     parser.add_argument("--points-json", default=None, help="JSON file with image_pts, floor_pts_mm, and optional check points")
     parser.add_argument("--image", default=None, help="Image path for interactive point selection")
-    parser.add_argument("--camera", type=int, default=0, help="Camera index when --image and --points-json are omitted")
+    parser.add_argument("--io", default="config/io.yaml", help="io.yaml with the camera device and frame size")
+    parser.add_argument("--check-mm", nargs="*", default=[], metavar="X,Y",
+                        help="floor positions of extra markers, clicked after the 4 corners; the error is measured on them")
     parser.add_argument("--floor-type", default="matte_tile", help="Floor material description")
     parser.add_argument("--light-sources", default="indoor_led", help="Lighting description")
     parser.add_argument("--out-dir", default="results", help="Directory for calib_<ts>.json")
@@ -158,25 +177,33 @@ def main(argv: Optional[List[str]] = None) -> int:
     else:
         if cv2 is None:
             raise RuntimeError("cv2 not installed; provide --points-json for headless calibration")
+        with open(args.io, "r", encoding="utf-8") as f:
+            cam = yaml.safe_load(f)["camera"]
         if args.image:
             frame = cv2.imread(args.image)
             if frame is None:
                 raise FileNotFoundError(f"Could not read image: {args.image}")
         else:
-            cap = cv2.VideoCapture(args.camera)
-            ok, frame = cap.read()
-            cap.release()
-            if not ok or frame is None:
-                raise RuntimeError(f"Failed to capture frame from camera {args.camera}")
+            frame = _grab_frame(cam)
+        # Click in the same pixel space the runtime uses
+        size = (int(cam["width"]), int(cam["height"]))
+        if (frame.shape[1], frame.shape[0]) != size:
+            frame = cv2.resize(frame, size, interpolation=cv2.INTER_AREA)
         img_size = (frame.shape[1], frame.shape[0])
         flr_pts = [(0.0, 0.0), (1500.0, 0.0), (1500.0, 1500.0), (0.0, 1500.0)]
-        img_pts = _interactive_click_points(
-            frame, [f"marker {p} mm" for p in flr_pts]
+        chk_flr = [tuple(float(v) for v in c.split(",")) for c in args.check_mm] or None
+        clicks = _interactive_click_points(
+            frame, [f"marker {p} mm" for p in flr_pts] + [f"CHECK marker {p} mm" for p in (chk_flr or [])]
         )
-        chk_img = None
-        chk_flr = None
+        img_pts = clicks[: len(flr_pts)]
+        chk_img = clicks[len(flr_pts):] or None
 
     result = compute_calibration(img_pts, flr_pts, chk_img, chk_flr)
+    # Four points fit a homography exactly, so their own error says nothing about accuracy.
+    result["verified_on_check_points"] = bool(chk_img) or len(img_pts) > 4
+    if not result["verified_on_check_points"]:
+        result["within_target"] = None
+        print("WARNING: no check markers (--check-mm), so the reprojection error is not a measurement")
     update_zones_yaml(
         zones_path=args.zones,
         calibration_id=calibration_id,
