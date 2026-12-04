@@ -74,15 +74,15 @@ def test_commands_yaml_grammar_and_number_words():
     cmd_cfg = _load_yaml("config/commands.yaml")
     phrases = build_grammar_phrases(cmd_cfg)
 
-    assert "sahay" in phrases
-    assert "sa hi" in phrases
-    assert "sahai" in phrases
+    assert "sa hay" in phrases
+    assert "saha" in phrases
+    assert "sa hai" in phrases
     assert "lights on" in phrases
     assert "set ac to eighteen" in phrases
     assert "set ac to twenty four" in phrases
     assert "set a c to twenty eight" in phrases
     assert "haan" in phrases
-    assert "nahi" in phrases
+    assert "nah" in phrases
     assert phrases[-1] == "[unk]"
 
     assert normalize_number_words("set ac to twenty four") == "set ac to 24"
@@ -110,7 +110,7 @@ def test_asr_wake_command_confirm_state_machine():
 
     # Low-confidence wake ignored
     evs = asr.process_recognition(
-        {"text": "sahay", "result": [{"word": "sahay", "conf": 0.65}]},
+        {"text": "sa hay", "result": [{"word": "sa", "conf": 0.65}, {"word": "hay", "conf": 0.65}]},
         ts=10.0,
     )
     assert evs == []
@@ -119,7 +119,7 @@ def test_asr_wake_command_confirm_state_machine():
 
     # Valid wake word -> switches to command mode and requests listening ring
     evs = asr.process_recognition(
-        {"text": "sahay", "result": [{"word": "sahay", "conf": 0.85}]},
+        {"text": "sa hay", "result": [{"word": "sa", "conf": 0.85}, {"word": "hay", "conf": 0.85}]},
         ts=11.0,
     )
     assert evs == []
@@ -147,7 +147,7 @@ def test_asr_wake_command_confirm_state_machine():
     assert asr.mode == "wake"
 
     # Command window timeout (> 5 s) reverts to wake
-    asr.process_recognition({"text": "sa hi", "result": [{"word": "sa", "conf": 0.8}, {"word": "hi", "conf": 0.8}]}, ts=20.0)
+    asr.process_recognition({"text": "saha", "result": [{"word": "saha", "conf": 0.8}]}, ts=20.0)
     assert asr.mode == "command"
     evs = asr.process_recognition({"text": "lights on", "result": [{"word": "lights", "conf": 0.9}, {"word": "on", "conf": 0.9}]}, ts=26.0)
     assert evs == []
@@ -156,9 +156,10 @@ def test_asr_wake_command_confirm_state_machine():
     # Inline wake + command in single utterance
     evs = asr.process_recognition(
         {
-            "text": "sahay lights off",
+            "text": "sa hay lights off",
             "result": [
-                {"word": "sahay", "conf": 0.88},
+                {"word": "sa", "conf": 0.88},
+                {"word": "hay", "conf": 0.88},
                 {"word": "lights", "conf": 0.91},
                 {"word": "off", "conf": 0.92},
             ],
@@ -169,7 +170,7 @@ def test_asr_wake_command_confirm_state_machine():
     assert evs[0]["data"] == {
         "intent": "lamp",
         "slots": {"on": False},
-        "text": "sahay lights off",
+        "text": "sa hay lights off",
         "conf": 0.91,
     }
     assert asr.mode == "wake"
@@ -184,7 +185,7 @@ def test_asr_wake_command_confirm_state_machine():
     assert evs_yes[0]["type"] == "confirm_input"
     assert evs_yes[0]["data"] == {"channel": "voice", "value": "yes", "conf": 0.78}
 
-    evs_no = asr.process_recognition({"text": "nahi", "result": [{"word": "nahi", "conf": 0.82}]}, ts=34.0)
+    evs_no = asr.process_recognition({"text": "nah", "result": [{"word": "nah", "conf": 0.82}]}, ts=34.0)
     assert len(evs_no) == 1
     assert evs_no[0]["data"] == {"channel": "voice", "value": "no", "conf": 0.82}
 

@@ -56,7 +56,14 @@ def test_run_audio_starts_with_the_real_asr_start(monkeypatch, tmp_path):
             return '{"text": ""}'
 
     vosk = types.ModuleType("vosk")
-    vosk.Model = lambda path: object()
+    class _Model:
+        def __init__(self, path):
+            pass
+
+        def find_word(self, word):
+            return 1  # every grammar word known; the vocabulary check itself is tested elsewhere
+
+    vosk.Model = _Model
     vosk.KaldiRecognizer = _Rec
     monkeypatch.setitem(sys.modules, "vosk", vosk)
 
@@ -203,3 +210,30 @@ def test_capture_scales_a_frame_of_another_size(tmp_path):
         assert svc.frames_written == 1
     finally:
         svc.stop()
+
+
+def test_asr_refuses_grammar_words_missing_from_the_vosk_model(monkeypatch, tmp_path):
+    """Vosk silently drops unknown grammar words, so a wake word like "sahay" could never fire.
+    ASREngine.start() must fail loudly instead (p_audio then reports init_failed)."""
+    import types
+
+    import pytest
+
+    from board.audio.asr import ASREngine
+
+    class _Model:
+        def __init__(self, path):
+            pass
+
+        def find_word(self, word):
+            return -1 if word == "sahay" else 1
+
+    vosk = types.ModuleType("vosk")
+    vosk.Model = _Model
+    vosk.KaldiRecognizer = lambda *a, **k: (_ for _ in ()).throw(AssertionError("must not get this far"))
+    monkeypatch.setitem(sys.modules, "vosk", vosk)
+    asr = ASREngine({"audio": {"asr": {"model": str(tmp_path), "rate": 16000}},
+                     "commands": {"wake": ["sahay"], "confirm_yes": ["yes"], "confirm_no": ["no"], "commands": []}},
+                    source_mode="none")
+    with pytest.raises(RuntimeError, match=r"not in the Vosk model vocabulary.*sahay"):
+        asr.start()

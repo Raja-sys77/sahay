@@ -123,7 +123,7 @@ def test_allconfigs_instantiation_and_custom_audio_gesture_configs():
 
     # CommandsConfig / VoiceCommandRule dataclass support
     phrases = build_grammar_phrases(cfg.commands)
-    assert "sahay" in phrases
+    assert "sa hay" in phrases
     assert "lights on" in phrases
     assert "set ac to twenty four" in phrases
     assert phrases[-1] == "[unk]"
