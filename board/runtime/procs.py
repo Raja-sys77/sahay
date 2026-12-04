@@ -499,7 +499,9 @@ def run_audio(
                 if cmd["type"] == "asr_mode" and asr_mod is not None and hasattr(asr_mod, "set_mode"):
                     asr_mod.set_mode(cmd["data"]["mode"])
                 elif cmd["type"] == "say" and tts_mod is not None:
-                    if hasattr(tts_mod, "process"):
+                    if hasattr(tts_mod, "enqueue") and hasattr(tts_mod, "step"):
+                        tts_mod.enqueue(cmd)
+                    elif hasattr(tts_mod, "process"):
                         for ev in tts_mod.process(cmd):
                             _put_event(events_q, ev)
                     elif hasattr(tts_mod, "speak"):
@@ -507,9 +509,18 @@ def run_audio(
                         if isinstance(res, dict):
                             _put_event(events_q, res)
 
+            if tts_mod is not None:
+                if hasattr(tts_mod, "step"):
+                    tts_mod.step()
+                for ev in tts_mod.events():
+                    _put_event(events_q, ev)
+
+            tts_busy = bool(tts_mod is not None and hasattr(tts_mod, "is_playing") and tts_mod.is_playing())
+            q_timeout = 0.02 if tts_busy else 0.05
+
             if asr_mod is not None:
                 try:
-                    ts, raw = audio_q.get(timeout=0.05)
+                    ts, raw = audio_q.get(timeout=q_timeout)
                 except queue.Empty:
                     raw = None
                     ts = 0.0
@@ -525,9 +536,11 @@ def run_audio(
                         _put_event(events_q, ev)
                     ticks += 1
             else:
-                stop_event.wait(0.05)
+                stop_event.wait(q_timeout)
 
             if tts_mod is not None:
+                if hasattr(tts_mod, "step"):
+                    tts_mod.step()
                 for ev in tts_mod.events():
                     _put_event(events_q, ev)
 
