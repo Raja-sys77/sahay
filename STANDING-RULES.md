@@ -1,4 +1,4 @@
-# STANDING RULES — SAHAY (binding for AGY)
+# STANDING RULES — SAHAY (binding for every agent and contributor)
 
 Adapted from the FabGuard rules, which exist because agents under time pressure fabricate results, quietly narrow a check, or grade their own work instead of doing it. These close those doors. They override your own judgement.
 
@@ -14,7 +14,7 @@ Adapted from the FabGuard rules, which exist because agents under time pressure 
 - Evidence = real command output, real timestamp (`date -u`), real file size, real path. Not a paraphrase.
 - Print `os.path.abspath(...)` of every dataset or model file before using it.
 - Every log line carries a real timestamp.
-- Benchmarks write raw numbers to `bench/results_<YYYYMMDD_HHMM>.json`. Reports quote that file.
+- Measurements write raw numbers to `results/<name>_<YYYYMMDD_HHMM>.json` with `"platform": "jetson"` or `"lab-pc"`. Reports quote that file.
 
 ## 3. Narrow fix before broad fix
 - Do not rewrite the architecture or declare something impossible until the surgical fix has been tried **and its failure captured**. Paste the failing output before changing approach.

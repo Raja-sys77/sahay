@@ -8,7 +8,7 @@ latency. Inputs: N seeded uniform-random tensors, plus one real image if --image
 Writes results/engine_parity_<engine name>_<UTC time>.json.
 
   python3 tools/bringup/engine_parity.py --engine models/yolox/yolox_nano_416_fp16.engine \
-      --onnx models/yolox/yolox_nano.onnx --image evidence/captures/sample_camera_frame.jpg
+      --onnx models/yolox/yolox_nano.onnx --image <a camera frame .jpg>
 """
 
 from __future__ import annotations

@@ -195,3 +195,38 @@ def test_lidar_processor_binning_moving_presence_and_obstacle(tmp_path: Path) ->
     evts_ob_clr = proc.process(empty, ts=2016.0)
     ob_cleared = [e for e in evts_ob_clr if e["type"] == "lidar_obstacle"]
     assert ob_cleared and ob_cleared[0]["data"].get("cleared") is True
+
+
+from tools.make_results_table import OFFLINE_TEXT, generate_results_markdown
+
+
+def test_generate_results_markdown_real_schemas_and_fail_status(tmp_path: Path) -> None:
+    table_md, setup_md = generate_results_markdown(str(REPO_ROOT / "results"))
+
+    # All 14 live board trials stay NOT MEASURED until their trial files exist
+    assert table_md.count(OFFLINE_TEXT) == 14
+    assert OFFLINE_TEXT in setup_md
+
+    # Real spill_cls_eval.json held_out_test + evening_light_domain_shift_test metrics
+    assert "91.08%" in table_md
+    assert "0.8833" in table_md
+    assert "370" in table_md
+    assert "88.11%" in table_md
+    assert "0.8580" in table_md
+
+    # Real PASS status derived from verify JSON schemas (never silent 'ok')
+    assert "Spill ONNX Parity" in table_md and "status = `PASS`" in table_md
+    assert "YOLOX-Nano ONNX Verify" in table_md
+    assert "YuNet + SFace ONNX Verify" in table_md
+    assert "Vosk / Piper / Gesture Assets" in table_md
+    assert "status = `ok`" not in table_md
+
+    # Verify FAIL detection when parity_passed is False
+    (tmp_path / "spill_onnx_verify.json").write_text(
+        json.dumps({"parity_passed": False, "max_abs_diff": 0.02, "test_samples_checked": 10}),
+        encoding="utf-8",
+    )
+    fail_md, _ = generate_results_markdown(str(tmp_path))
+    assert "status = `FAIL`" in fail_md
+
+

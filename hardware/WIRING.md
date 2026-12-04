@@ -46,7 +46,7 @@ Every pin assignment below matches `firmware/esp32/src/main.cpp` (`PIN_*` consta
 | ESP32 `GPIO 21` (`PIN_I2C_SDA`) | `U3` `SDA` (BME280 Breakout Pin 3) | Green | 3.3 V I2C | 400 kHz / 100 kHz I2C data (breakout has onboard pull-ups) |
 | ESP32 `GPIO 22` (`PIN_I2C_SCL`) | `U3` `SCL` (BME280 Breakout Pin 4) | White | 3.3 V I2C | I2C clock; `0x76` or `0x77` probed by `bme.begin()` |
 | Breadboard `+3.3 V` Rail | `U3` `VCC` (BME280 Pin 1) | Orange | +3.3 V DC | Do NOT power GY-BME280-3.3V from 5 V; keep on 3.3 V rail |
-| `U3` `GND` (BME280 Pin 2) | Breadboard `GND` Bus | Black | GND (0 V) | Mounted in baffled chamber away from Jetson exhaust (`cad/measurements.yaml`) |
+| `U3` `GND` (BME280 Pin 2) | Breadboard `GND` Bus | Black | GND (0 V) | Mounted in baffled chamber away from Jetson exhaust (`cad/v2/measurements.yaml`) |
 | ESP32 `GPIO 18` (`PIN_RING_DATA`) | `R3` (330 Ω) → `LED1` `DIN` (WS2812B Ring) | Purple | 3.3 V Data | 330 Ω series damping resistor; add 74AHCT125 if colours glitch |
 | Breadboard `+5 V` Rail | `LED1` `VDD` (WS2812B) + `C1` (`+` 1000 µF) | Red | +5 V DC | 1000 µF ≥ 6.3 V electrolytic cap across `VDD`–`GND` at ring |
 | `LED1` `GND` + `C1` (`-`) | Breadboard `GND` Bus | Black | GND (0 V) | Ring brightness capped at `30%` (`RING_MAX_BRIGHTNESS = 76/255`) |
