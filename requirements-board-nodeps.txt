@@ -1,0 +1,4 @@
+# Install with: pip3 install --user --no-deps -r requirements-board-nodeps.txt
+# These packages declare a pip OpenCV dependency that must not be installed on the board
+# (see requirements-board.txt). Their other dependencies are listed there.
+mediapipe==1.1.0
