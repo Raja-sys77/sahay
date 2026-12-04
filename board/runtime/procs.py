@@ -86,6 +86,16 @@ def emit_self_test(events_q: Any, proc_name: str, seq: int, check: str, ok: bool
     return seq + 1
 
 
+def forward_module_faults(events_q: Any, modules: List[Any]) -> None:
+    """Forward fault events a module queued internally (its other events arrive via process())."""
+    for mod in modules:
+        if mod is None or not hasattr(mod, "events"):
+            continue
+        for ev in mod.events():
+            if ev.get("type") == "fault":
+                _put_event(events_q, ev)
+
+
 def report_init_failure(events_q: Any, proc_name: str, seq: int, exc: BaseException, checks: List[str]) -> int:
     """A module failed to import or start: report it loudly. The caller then returns, so the
     process stops heartbeating and the watchdog declares it dead (never a heartbeat-only zombie)."""
@@ -181,8 +191,13 @@ def run_capture(
     seq = 0
     try:
         svc.start()
+        if svc.audio_failed:
+            raise RuntimeError(f"microphone input failed to open: {cfg.io.audio_in.get('device')}")
     except Exception as exc:
+        for ev in svc.events():
+            _put_event(events_q, ev)
         report_init_failure(events_q, proc_name, seq, exc, ["frame"])
+        svc.stop()
         return
 
     last_hb = time.monotonic()
@@ -232,16 +247,27 @@ def run_vision(
         face_rec = FaceRecognizer(cfg)
         spill_det = SpillDetector(cfg, zones_cfg=cfg.zones)
         for mod in (person_det, face_rec, spill_det):
-            mod.start()
             started.append(mod)
+            mod.start()
+        # Each backend must be the one config asked for. PersonDetector raises on failure;
+        # SpillDetector only queues a fault, so check it here.
+        if person_det.backend != person_det.backend_choice:
+            raise RuntimeError(
+                f"person backend {person_det.backend!r} != configured {person_det.backend_choice!r}"
+            )
+        cls = spill_det.classifier
+        if cls.enabled and cls._backend != cls.backend_choice:
+            raise RuntimeError(
+                f"spill classifier is enabled but its {cls.backend_choice} backend did not load"
+            )
     except Exception as exc:
         # No heartbeat-only fallback: report, stop, let the watchdog see a dead process.
+        forward_module_faults(events_q, started)
         report_init_failure(events_q, proc_name, seq, exc, ["engines_loaded"])
         for mod in started:
             mod.stop()
         return
-    for sev in spill_det.events():  # e.g. spill_classifier_load_failed
-        _put_event(events_q, sev)
+    forward_module_faults(events_q, started)
     seq = emit_self_test(
         events_q,
         proc_name,
@@ -249,8 +275,8 @@ def run_vision(
         "engines_loaded",
         True,
         "person={} face=loaded spill_classifier={}".format(
-            getattr(person_det, "_backend", None),
-            getattr(spill_det.classifier, "_backend", None) or "disabled",
+            person_det.backend,
+            spill_det.classifier._backend if spill_det.classifier.enabled else "disabled in config",
         ),
     )
 
@@ -299,6 +325,7 @@ def run_vision(
                     last_spill_ts = now_mono
                     for sev in spill_det.process(frame, person_boxes, ts):
                         _put_event(events_q, sev)
+                forward_module_faults(events_q, [person_det, face_rec, spill_det])
                 ticks += 1
 
             if (now_mono - last_hb) >= hb_s:
@@ -424,17 +451,21 @@ def run_audio(
     in_safe_idle = True
     seq = 0
 
+    started: List[Any] = []
     try:
         from board.audio.asr import ASREngine
         from board.audio.tts import TTSEngine
         asr_mod = ASREngine(cfg)
         tts_mod = TTSEngine(cfg, on_playback=asr_mod.on_tts_playing)
-        asr_mod.start()
-        tts_mod.start()
+        for mod in (asr_mod, tts_mod):
+            started.append(mod)
+            mod.start()
         if hasattr(tts_mod, "set_safe_idle"):
             tts_mod.set_safe_idle(in_safe_idle)
     except Exception as exc:
         report_init_failure(events_q, proc_name, seq, exc, ["vosk_loaded", "prompts_rendered"])
+        for mod in started:
+            mod.stop()
         return
     seq = emit_self_test(events_q, proc_name, seq, "vosk_loaded", True, str(cfg.audio.asr.model))
     missing_prompts = tts_mod.missing_static_prompts()
@@ -527,36 +558,36 @@ def run_io(
     in_safe_idle = True
     seq = 0
 
+    esp_mod = None
     lidar_mod = None
     try:
         from board.io.esp32_link import ESP32Link
         esp_mod = ESP32Link(cfg)
         esp_mod.start()
-        if getattr(esp_mod, "_serial", None) is None and hasattr(esp_mod, "set_safe_idle"):
-            esp_mod.set_safe_idle(in_safe_idle)
-        else:
-            esp_mod.safe_idle = in_safe_idle
+        if not esp_mod.is_open:
+            raise RuntimeError(f"ESP32 serial port not open: {cfg.io.esp32.get('port')}")
+        esp_mod.safe_idle = in_safe_idle  # flag only; no redundant serial write at startup
     except Exception as exc:
+        forward_module_faults(events_q, [esp_mod])  # esp32_open_failed detail
         report_init_failure(events_q, proc_name, seq, exc, ["esp32_pong"])
+        if esp_mod is not None:
+            esp_mod.stop()
         return
-    pong_reported = False
-    if getattr(esp_mod, "_serial", None) is None:
-        # ESP32Link already emitted an esp32_open_failed fault; the boot check cannot pass.
-        for ev in esp_mod.events():
-            _put_event(events_q, ev)
-        seq = emit_self_test(
-            events_q, proc_name, seq, "esp32_pong", False, f"serial port not open: {cfg.io.esp32.get('port')}"
-        )
-        pong_reported = True
     if enable_lidar and cfg.io.lidar.get("enabled", True):
         try:
             from board.io.lidar import LidarProcessor
             lidar_mod = LidarProcessor(cfg)
             lidar_mod.start()
+            if not lidar_mod.is_open:
+                raise RuntimeError(f"LiDAR port not open: {cfg.io.lidar.get('port')} (use --no-lidar to run without it)")
         except Exception as exc:
+            forward_module_faults(events_q, [lidar_mod])  # lidar_open_failed detail
             report_init_failure(events_q, proc_name, seq, exc, [])
+            if lidar_mod is not None:
+                lidar_mod.stop()
             esp_mod.stop()
             return
+    pong_reported = False
 
     last_hb = time.monotonic()
     ticks = 0
@@ -585,7 +616,7 @@ def run_io(
                 esp_mod.step()
                 for ev in esp_mod.events():
                     _put_event(events_q, ev)
-                if not pong_reported and getattr(esp_mod, "_last_pong_ts", 0.0) > 0.0:
+                if not pong_reported and esp_mod.last_pong_ts > 0.0:
                     pong_reported = True
                     seq = emit_self_test(events_q, proc_name, seq, "esp32_pong", True, "ESP32 answered ping")
             if lidar_mod is not None:
@@ -665,6 +696,7 @@ def run_brain(
     # all processes alive (§9.4-9.5).
     boot = BootSelfTest()
     boot_waiting_logged = False
+    heartbeat_seen: set = set()
     adapter.context.enter_safe_idle("booting")
     adapter._send_ring("safe_idle")
     last_wd_check = time.monotonic()
@@ -683,9 +715,15 @@ def run_brain(
                     proc = msg["data"].get("proc", "")
                     hz = float(msg["data"].get("loop_hz", 0.0))
                     wd.record_heartbeat(proc, timestamp=now_mono, loop_hz=hz)
+                    heartbeat_seen.add(proc)
                 elif msg.get("type") == "self_test" and validate_event(msg)[0]:
                     data = msg["data"]
-                    if boot.record(data):
+                    if not boot.accepts(data):
+                        logger.warning("Ignoring self_test %s from %s (unknown check or wrong process)",
+                                       data["check"], data["proc"])
+                        audit.log_dict({"ts": time.time(), "event": "bad_self_test", "check": data["check"],
+                                        "proc": data["proc"]})
+                    elif boot.record(data, now=now_mono):
                         audit.log_dict({
                             "ts": time.time(),
                             "event": "boot_check",
@@ -694,11 +732,10 @@ def run_brain(
                             "proc": data["proc"],
                             "detail": data["detail"],
                         })
-                    if not data["ok"]:
-                        cause = f"self_test_failed:{data['check']}"
-                        if adapter.context.safe_idle_cause != cause:
+                        if not data["ok"]:
+                            # A failed check is final until restart (record() keeps it failed).
                             logger.error("Boot self-test failed: %s (%s)", data["check"], data["detail"])
-                            adapter.enter_safe_idle(cause, now=now_mono)
+                            adapter.enter_safe_idle(f"self_test_failed:{data['check']}", now=now_mono)
                 adapter.handle_event(msg, now=now_mono)
 
             if (now_mono - last_wd_check) >= 0.5:
@@ -716,7 +753,13 @@ def run_brain(
                             boot_waiting_logged = True
                             logger.warning("Still in boot SAFE-IDLE; self-test pending: %s", boot.pending)
                             audit.log_dict({"ts": time.time(), "event": "boot_waiting", "pending": boot.pending})
-                    elif adapter.context.try_clear_safe_idle(now_mono, all_procs_alive=True):
+                    elif (
+                        # T_BOOT_STABLE counts from the moment the last check passed (§9.5 step 5),
+                        # and every watched process must have sent a real heartbeat by then.
+                        (now_mono - boot.passed_at) >= cfg.policy.timings.T_BOOT_STABLE
+                        and all(p in heartbeat_seen for p in watched)
+                        and adapter.context.try_clear_safe_idle(now_mono, all_procs_alive=True)
+                    ):
                         adapter._send_ring("idle")
                         if not announced_ready and cfg.policy.features.boot_announce:
                             announced_ready = True

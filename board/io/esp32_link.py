@@ -152,6 +152,16 @@ class ESP32Link:
         self._last_ping_sent_ts = now - self.ping_s
         self.ping()
 
+    @property
+    def is_open(self) -> bool:
+        """True when a serial port (real or injected) is attached."""
+        return self._serial is not None
+
+    @property
+    def last_pong_ts(self) -> float:
+        """Wall-clock time of the last pong from the ESP32 (0.0 = none yet)."""
+        return self._last_pong_ts
+
     def stop(self) -> None:
         """Stop serial link and close port if owned."""
         self._running = False

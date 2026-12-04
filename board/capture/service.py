@@ -118,6 +118,11 @@ class CaptureService:
         self._no_frame_fault_sent = False
         self._started = True
 
+    @property
+    def audio_failed(self) -> bool:
+        """Audio capture was requested but the microphone source did not open."""
+        return self._enable_audio and self.audio_q is not None and self._audio_src is None
+
     def _emit_fault(self, what: str, detail: str) -> None:
         evt = make_event(
             "fault",

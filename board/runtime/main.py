@@ -117,11 +117,17 @@ def launch_runtime(
             procs[name] = p
             logger.info("Spawned %s (pid=%s)", name, p.pid)
 
+        reported_exit: set = set()
         while not stop_event.is_set():
             stop_event.wait(0.5)
             for name, p in procs.items():
-                if not p.is_alive() and not stop_event.is_set():
-                    logger.warning("Child process %s exited (code=%s)", name, p.exitcode)
+                if not p.is_alive() and not stop_event.is_set() and name not in reported_exit:
+                    reported_exit.add(name)
+                    logger.error(
+                        "Child process %s exited (code=%s); SAHAY stays in SAFE-IDLE until restarted",
+                        name,
+                        p.exitcode,
+                    )
     finally:
         stop_event.set()
         for name, p in procs.items():

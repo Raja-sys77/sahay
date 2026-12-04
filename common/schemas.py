@@ -31,7 +31,7 @@ EVENT_TYPES = {
     "io_ack",
     "heartbeat",
     "fault",
-    "self_test",  # boot self-test result (§9.5 step 4); added in contract 1.1 as an addition
+    "self_test",  # boot self-test result (§9.5 step 4). Proposed addition to §10.2; not yet in spec §10.4
 }
 
 TOKEN_REQUIRED_COMMANDS = {"say", "lamp", "ir_send", "gesture_enable"}
