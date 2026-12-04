@@ -607,7 +607,12 @@ def load_prompts_yaml(path_or_str: str, is_content: bool = False) -> PromptsConf
     raw_prompts = data.get("prompts", data)
     if not isinstance(raw_prompts, dict) or len(raw_prompts) == 0:
         raise ConfigValidationError("prompts.yaml must define non-empty prompt templates")
-    return PromptsConfig(prompts={str(k): str(v) for k, v in raw_prompts.items()})
+    prompts: Dict[str, str] = {}
+    for k, v in raw_prompts.items():
+        if v is None or not str(v).strip():
+            raise ConfigValidationError(f"prompts.yaml template '{k}' must be a non-empty string")
+        prompts[str(k)] = str(v)
+    return PromptsConfig(prompts=prompts)
 
 
 def load_audio_yaml(path_or_str: str, is_content: bool = False) -> AudioConfig:

@@ -13,7 +13,8 @@ from typing import Any, Dict, List, Optional, Set, Tuple
 from common.schemas import LocatedEvent, ActionPlan
 from common.config import PolicyConfig, ZonesConfig
 
-WET_SET: Set[str] = {"liquid", "water", "spill", "wet", "unknown"}
+LIQUID_SET: Set[str] = {"liquid", "water", "spill", "wet"}
+WET_SET: Set[str] = LIQUID_SET | {"unknown"}
 OILY_SET: Set[str] = {"oil", "grease", "oily"}
 
 
@@ -264,14 +265,23 @@ def decide(
                 return None
 
             if features.lamp_available:
+                if event.subtype in LIQUID_SET:
+                    prompt_id = "spill_ask"
+                    prompt_text = f"There may be water {zone_spoken}. Shall I turn the light on?"
+                else:
+                    prompt_id = "floor_ask"
+                    prompt_text = (
+                        f"Something is on the floor {zone_spoken}. "
+                        "Please be careful. Shall I turn on the light?"
+                    )
                 return ActionPlan(
                     plan_id=f"pln_{event.event_id}_spill_lamp",
                     event_id=event.event_id,
                     tier=1,
                     action="lamp_on",
                     action_args={"on": True},
-                    prompt_id="spill_ask",
-                    prompt_text=f"There may be water {zone_spoken}. Shall I turn the light on?",
+                    prompt_id=prompt_id,
+                    prompt_text=prompt_text,
                     requires_confirmation=True,
                     confirm_channels=["voice", "gesture"],
                     timeout_s=timings.T_CONFIRM,

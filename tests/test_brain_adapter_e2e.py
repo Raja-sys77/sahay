@@ -125,8 +125,68 @@ def test_prompts_yaml_placeholders_are_filled_by_adapter_arguments():
     cfg = load_all_configs("demo", "config")
     pb = PromptBuilder(cfg.prompts, zones_cfg=cfg.zones)
     zone = next(iter(cfg.zones.zones))
-    for pid in ("climate_ask", "temp_now", "ac_set_done", "spill_ask", "greet_evening"):
+    for pid in ("climate_ask", "temp_now", "ac_set_done", "spill_ask", "floor_ask", "greet_evening"):
         text = pb.render(pid, zone=zone, temp="31", target="24", name="Kamala")
         assert "{" not in text and "}" not in text, (pid, text)
     assert pb.render("climate_ask", temp="31", target=25) == "It's 31 degrees. Shall I set the AC to 25?"
     assert pb.render("ac_set_done", target="24") == "Setting the AC to 24."
+
+
+def test_rule7_brain_adapter_liquid_vs_unknown_prompts(tmp_path):
+    """Integration: BrainAdapter emits spill_ask for kind='liquid' and floor_ask for kind='unknown'."""
+    cfg = load_all_configs("demo", "config")
+    assert cfg.spill.classifier.enabled is False
+    zone = next(z for z, v in cfg.zones.zones.items() if not v.exclusion)
+    zone_spoken = cfg.zones.zones[zone].spoken_as
+
+    for kind, expected_pid, expected_prefix in (
+        ("liquid", "spill_ask", f"Water on the floor {zone_spoken}."),
+        ("unknown", "floor_ask", f"Something is on the floor {zone_spoken}."),
+    ):
+        clock = {"mono": 1000.0}
+        audio_q: "queue.Queue" = queue.Queue()
+        adapter = BrainAdapter(
+            policy_cfg=cfg.policy,
+            zones_cfg=cfg.zones,
+            prompts_cfg=cfg.prompts,
+            audit_logger=AuditLogger(str(tmp_path / f"audit_{kind}.jsonl")),
+            token_authority=TokenAuthority(secret_key=SECRET, default_ttl_s=cfg.policy.timings.TOKEN_TTL_S),
+            clock_fn=lambda c=clock: c["mono"],
+            wall_clock_fn=lambda c=clock: c["mono"] + WALL_OFFSET,
+            audio_cmd_q=audio_q,
+            io_cmd_q=queue.Queue(),
+            gesture_cmd_q=queue.Queue(),
+            boot_stable=True,
+        )
+        adapter.handle_event(
+            make_event(
+                "person_present",
+                {"count": 1, "boxes": [[100, 100, 50, 150]], "zone": zone, "conf": [0.9]},
+                source="p_vision",
+                ts=clock["mono"] + WALL_OFFSET,
+            )
+        )
+        plan = adapter.handle_event(
+            make_event(
+                "floor_hazard",
+                {
+                    "kind": kind,
+                    "conf": 0.9 if kind == "liquid" else None,
+                    "bbox": [10, 10, 50, 50],
+                    "zone": zone,
+                    "area_cm2": 500.0,
+                    "cleared": False,
+                    "persist_s": 3.0,
+                    "hazard_id": f"hz_{kind}",
+                },
+                source="p_vision",
+                ts=clock["mono"] + WALL_OFFSET,
+            )
+        )
+        assert plan is not None and plan.tier == 1
+        assert plan.prompt_id == expected_pid
+        say_cmds = [c for c in list(audio_q.queue) if c["type"] == "say"]
+        assert len(say_cmds) == 1
+        assert say_cmds[0]["data"]["prompt_id"] == expected_pid
+        assert say_cmds[0]["data"]["text"].startswith(expected_prefix)
+        assert say_cmds[0]["data"]["text"].endswith("Please be careful. Shall I turn on the light?")
