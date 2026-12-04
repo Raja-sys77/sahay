@@ -109,11 +109,11 @@ class SpillClassifier:
             return "disabled"
 
         if self.backend_choice == "tensorrt":
-            from board.vision.trt_runner import TrtRunner, TrtUnavailableError
+            from board.vision.trt_runner import TrtRunner
 
             try:
                 self._trt_runner = TrtRunner(self.engine_path)
-            except TrtUnavailableError as exc:
+            except Exception as exc:  # any TensorRT/CUDA load error is fatal here, never a fallback
                 raise RuntimeError(f"Spill classifier TensorRT backend failed: {exc}") from exc
             self._backend = "tensorrt"
             logger.info("Spill classifier backend: tensorrt (%s)", self.engine_path)
@@ -132,6 +132,7 @@ class SpillClassifier:
                 providers = ["CUDAExecutionProvider", "CPUExecutionProvider"]
             self._ort_session = ort.InferenceSession(onnx_file, providers=providers)
             self._ort_input_name = self._ort_session.get_inputs()[0].name
+            providers = self._ort_session.get_providers()  # what ORT actually runs on
             self._backend = "onnxruntime"
             logger.warning(
                 "Spill classifier backend: onnxruntime %s (%s), chosen in config (spill.classifier.backend)",
