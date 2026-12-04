@@ -141,7 +141,7 @@ def run_interactive_enrollment(args: argparse.Namespace) -> int:
     with open(args.vision_config, "r", encoding="utf-8") as f:
         vision_cfg = (yaml.safe_load(f) or {}).get("face", {})
 
-    detector_path = vision_cfg.get("detector", "models/face/face_detection_yunet_2023mar.onnx")
+    detector_path = vision_cfg.get("detector", "models/face/face_detection_yunet_2022mar.onnx")
     recognizer_path = vision_cfg.get("recognizer", "models/face/face_recognition_sface_2021dec.onnx")
     min_px = int(vision_cfg.get("FACE_MIN_PX", 60))
     face_thresh = float(vision_cfg.get("FACE_THRESH", 0.363))

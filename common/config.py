@@ -175,6 +175,7 @@ class FaceVisionConfig:
     backend: str
     DET_SCORE: float
     FACE_MIN_PX: int
+    DET_MIN_INPUT_PX: int  # smallest crop side the YuNet detector accepts on this OpenCV
     FACE_THRESH: float
     FACE_RECHECK_S: float
     FACE_MAX_CHECKS: int
@@ -534,6 +535,8 @@ def load_vision_yaml(path_or_str: str, is_content: bool = False) -> VisionConfig
             raise ConfigValidationError(f"vision.yaml person missing '{k}'")
 
     f_raw = data["face"]
+    if "DET_MIN_INPUT_PX" in f_raw and int(f_raw["DET_MIN_INPUT_PX"]) < 1:
+        raise ConfigValidationError("vision.yaml face.DET_MIN_INPUT_PX must be >= 1")
     for k in (
         "detector",
         "recognizer",
@@ -544,6 +547,7 @@ def load_vision_yaml(path_or_str: str, is_content: bool = False) -> VisionConfig
         "FACE_RECHECK_S",
         "FACE_MAX_CHECKS",
         "UNKNOWN_CONFIRM_N",
+        "DET_MIN_INPUT_PX",
     ):
         if k not in f_raw:
             raise ConfigValidationError(f"vision.yaml face missing '{k}'")
@@ -568,6 +572,7 @@ def load_vision_yaml(path_or_str: str, is_content: bool = False) -> VisionConfig
             FACE_RECHECK_S=float(f_raw["FACE_RECHECK_S"]),
             FACE_MAX_CHECKS=int(f_raw["FACE_MAX_CHECKS"]),
             UNKNOWN_CONFIRM_N=int(f_raw["UNKNOWN_CONFIRM_N"]),
+            DET_MIN_INPUT_PX=int(f_raw["DET_MIN_INPUT_PX"]),
         ),
     )
 

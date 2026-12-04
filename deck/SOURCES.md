@@ -44,7 +44,7 @@ Real photographs and video frames only; no CG renders or generated images were u
 | Component | Upstream Project / Artifact | License | Source URL |
 |---|---|---|---|
 | Person Detector | Megvii `YOLOX-Nano` (`yolox_nano.onnx`) | Apache-2.0 | `https://github.com/Megvii-BaseDetection/YOLOX` |
-| Face Detector | OpenCV Zoo `YuNet` (`face_detection_yunet_2023mar.onnx`) | MIT | `https://github.com/opencv/opencv_zoo` |
+| Face Detector | OpenCV Zoo `YuNet` (`face_detection_yunet_2022mar.onnx`) | MIT | `https://github.com/opencv/opencv_zoo/tree/c97242ce7f2a554e288b50eabd9f5df957e78801/models/face_detection_yunet` |
 | Face Recognizer | OpenCV Zoo `SFace` (`face_recognition_sface_2021dec.onnx`) | Apache-2.0 | `https://github.com/opencv/opencv_zoo` |
 | Spill Backbone | `torchvision` `MobileNetV3-Small` (`IMAGENET1K_V1`) | BSD-3-Clause | `https://pytorch.org/vision/` |
 | Offline ASR | Alpha Cephei `Vosk` (`vosk-model-small-en-us-0.15`, `en-in-0.4`) | Apache-2.0 | `https://alphacephei.com/vosk/models` |

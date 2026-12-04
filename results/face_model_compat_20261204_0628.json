@@ -1,0 +1,1033 @@
+{
+  "check": "face_model_compat",
+  "platform": "jetson",
+  "utc": "2026-12-04T06:28:53+00:00",
+  "host": "ubuntu",
+  "uname": "Linux ubuntu 5.15.199-tegra #1 SMP PREEMPT Thu Jul 16 11:27:38 PDT 2026 aarch64 aarch64",
+  "python": "3.10.12",
+  "cv2_version": "4.5.4",
+  "cv2_file": "/usr/lib/python3/dist-packages/cv2.cpython-310-aarch64-linux-gnu.so",
+  "image": {
+    "path": "/tmp/sahay_face_check/evidence/captures/sample_camera_frame.jpg",
+    "shape": [
+      1080,
+      1920,
+      3
+    ]
+  },
+  "note": "Checks that the models load and detect() runs. Detection quality on real faces is NOT MEASURED here.",
+  "yunet": [
+    {
+      "model": "/tmp/sahay_face_check/models/face/face_detection_yunet_2022mar.onnx",
+      "sha256": "50ef07f702a31741ca46a4c0d947773b64143b9362780237bf0d427d6c79bab7",
+      "create_ok": true,
+      "frame_sizes": [
+        {
+          "size": [
+            320,
+            240
+          ],
+          "ok": true,
+          "faces": 0,
+          "row_columns": null,
+          "ms_single_call": 14.06
+        },
+        {
+          "size": [
+            640,
+            480
+          ],
+          "ok": true,
+          "faces": 0,
+          "row_columns": null,
+          "ms_single_call": 28.19
+        },
+        {
+          "size": [
+            640,
+            640
+          ],
+          "ok": true,
+          "faces": 0,
+          "row_columns": null,
+          "ms_single_call": 35.62
+        },
+        {
+          "size": [
+            1280,
+            720
+          ],
+          "ok": true,
+          "faces": 0,
+          "row_columns": null,
+          "ms_single_call": 80.74
+        }
+      ],
+      "crop_sizes": [
+        {
+          "size": [
+            137,
+            211
+          ],
+          "ok": true,
+          "faces": 0,
+          "row_columns": null,
+          "ms_single_call": 7.28
+        },
+        {
+          "size": [
+            61,
+            97
+          ],
+          "ok": false,
+          "error": "error: OpenCV(4.5.4) ./modules/dnn/src/dnn.cpp:3576: error: (-215:Assertion failed) total(os[i]) > 0 in function 'getLayerShapesRecursively'"
+        },
+        {
+          "size": [
+            203,
+            359
+          ],
+          "ok": true,
+          "faces": 0,
+          "row_columns": null,
+          "ms_single_call": 8.36
+        },
+        {
+          "size": [
+            17,
+            23
+          ],
+          "ok": false,
+          "error": "error: OpenCV(4.5.4) ./modules/dnn/src/dnn.cpp:3576: error: (-215:Assertion failed) total(os[i]) > 0 in function 'getLayerShapesRecursively'"
+        }
+      ],
+      "all_sizes_ok": false,
+      "sweep": {
+        "fixed_other_side_px": 200,
+        "width": [
+          {
+            "px": 40,
+            "ok": false,
+            "error": "error: OpenCV(4.5.4) ./modules/dnn/src/dnn.cpp:3576: error: (-215:Assertion failed) total(os[i]) > 0 in function 'getLayerShapesRecursively'"
+          },
+          {
+            "px": 41,
+            "ok": false,
+            "error": "error: OpenCV(4.5.4) ./modules/dnn/src/dnn.cpp:3576: error: (-215:Assertion failed) total(os[i]) > 0 in function 'getLayerShapesRecursively'"
+          },
+          {
+            "px": 42,
+            "ok": false,
+            "error": "error: OpenCV(4.5.4) ./modules/dnn/src/dnn.cpp:3576: error: (-215:Assertion failed) total(os[i]) > 0 in function 'getLayerShapesRecursively'"
+          },
+          {
+            "px": 43,
+            "ok": false,
+            "error": "error: OpenCV(4.5.4) ./modules/dnn/src/dnn.cpp:3576: error: (-215:Assertion failed) total(os[i]) > 0 in function 'getLayerShapesRecursively'"
+          },
+          {
+            "px": 44,
+            "ok": false,
+            "error": "error: OpenCV(4.5.4) ./modules/dnn/src/dnn.cpp:3576: error: (-215:Assertion failed) total(os[i]) > 0 in function 'getLayerShapesRecursively'"
+          },
+          {
+            "px": 45,
+            "ok": false,
+            "error": "error: OpenCV(4.5.4) ./modules/dnn/src/dnn.cpp:3576: error: (-215:Assertion failed) total(os[i]) > 0 in function 'getLayerShapesRecursively'"
+          },
+          {
+            "px": 46,
+            "ok": false,
+            "error": "error: OpenCV(4.5.4) ./modules/dnn/src/dnn.cpp:3576: error: (-215:Assertion failed) total(os[i]) > 0 in function 'getLayerShapesRecursively'"
+          },
+          {
+            "px": 47,
+            "ok": false,
+            "error": "error: OpenCV(4.5.4) ./modules/dnn/src/dnn.cpp:3576: error: (-215:Assertion failed) total(os[i]) > 0 in function 'getLayerShapesRecursively'"
+          },
+          {
+            "px": 48,
+            "ok": false,
+            "error": "error: OpenCV(4.5.4) ./modules/dnn/src/dnn.cpp:3576: error: (-215:Assertion failed) total(os[i]) > 0 in function 'getLayerShapesRecursively'"
+          },
+          {
+            "px": 49,
+            "ok": false,
+            "error": "error: OpenCV(4.5.4) ./modules/dnn/src/dnn.cpp:3576: error: (-215:Assertion failed) total(os[i]) > 0 in function 'getLayerShapesRecursively'"
+          },
+          {
+            "px": 50,
+            "ok": false,
+            "error": "error: OpenCV(4.5.4) ./modules/dnn/src/dnn.cpp:3576: error: (-215:Assertion failed) total(os[i]) > 0 in function 'getLayerShapesRecursively'"
+          },
+          {
+            "px": 51,
+            "ok": false,
+            "error": "error: OpenCV(4.5.4) ./modules/dnn/src/dnn.cpp:3576: error: (-215:Assertion failed) total(os[i]) > 0 in function 'getLayerShapesRecursively'"
+          },
+          {
+            "px": 52,
+            "ok": false,
+            "error": "error: OpenCV(4.5.4) ./modules/dnn/src/dnn.cpp:3576: error: (-215:Assertion failed) total(os[i]) > 0 in function 'getLayerShapesRecursively'"
+          },
+          {
+            "px": 53,
+            "ok": false,
+            "error": "error: OpenCV(4.5.4) ./modules/dnn/src/dnn.cpp:3576: error: (-215:Assertion failed) total(os[i]) > 0 in function 'getLayerShapesRecursively'"
+          },
+          {
+            "px": 54,
+            "ok": false,
+            "error": "error: OpenCV(4.5.4) ./modules/dnn/src/dnn.cpp:3576: error: (-215:Assertion failed) total(os[i]) > 0 in function 'getLayerShapesRecursively'"
+          },
+          {
+            "px": 55,
+            "ok": false,
+            "error": "error: OpenCV(4.5.4) ./modules/dnn/src/dnn.cpp:3576: error: (-215:Assertion failed) total(os[i]) > 0 in function 'getLayerShapesRecursively'"
+          },
+          {
+            "px": 56,
+            "ok": false,
+            "error": "error: OpenCV(4.5.4) ./modules/dnn/src/dnn.cpp:3576: error: (-215:Assertion failed) total(os[i]) > 0 in function 'getLayerShapesRecursively'"
+          },
+          {
+            "px": 57,
+            "ok": false,
+            "error": "error: OpenCV(4.5.4) ./modules/dnn/src/dnn.cpp:3576: error: (-215:Assertion failed) total(os[i]) > 0 in function 'getLayerShapesRecursively'"
+          },
+          {
+            "px": 58,
+            "ok": false,
+            "error": "error: OpenCV(4.5.4) ./modules/dnn/src/dnn.cpp:3576: error: (-215:Assertion failed) total(os[i]) > 0 in function 'getLayerShapesRecursively'"
+          },
+          {
+            "px": 59,
+            "ok": false,
+            "error": "error: OpenCV(4.5.4) ./modules/dnn/src/dnn.cpp:3576: error: (-215:Assertion failed) total(os[i]) > 0 in function 'getLayerShapesRecursively'"
+          },
+          {
+            "px": 60,
+            "ok": false,
+            "error": "error: OpenCV(4.5.4) ./modules/dnn/src/dnn.cpp:3576: error: (-215:Assertion failed) total(os[i]) > 0 in function 'getLayerShapesRecursively'"
+          },
+          {
+            "px": 61,
+            "ok": false,
+            "error": "error: OpenCV(4.5.4) ./modules/dnn/src/dnn.cpp:3576: error: (-215:Assertion failed) total(os[i]) > 0 in function 'getLayerShapesRecursively'"
+          },
+          {
+            "px": 62,
+            "ok": false,
+            "error": "error: OpenCV(4.5.4) ./modules/dnn/src/dnn.cpp:3576: error: (-215:Assertion failed) total(os[i]) > 0 in function 'getLayerShapesRecursively'"
+          },
+          {
+            "px": 63,
+            "ok": true,
+            "error": null
+          },
+          {
+            "px": 64,
+            "ok": true,
+            "error": null
+          },
+          {
+            "px": 65,
+            "ok": true,
+            "error": null
+          },
+          {
+            "px": 66,
+            "ok": true,
+            "error": null
+          },
+          {
+            "px": 67,
+            "ok": true,
+            "error": null
+          },
+          {
+            "px": 68,
+            "ok": true,
+            "error": null
+          },
+          {
+            "px": 69,
+            "ok": true,
+            "error": null
+          },
+          {
+            "px": 70,
+            "ok": true,
+            "error": null
+          },
+          {
+            "px": 71,
+            "ok": true,
+            "error": null
+          },
+          {
+            "px": 72,
+            "ok": true,
+            "error": null
+          },
+          {
+            "px": 73,
+            "ok": true,
+            "error": null
+          },
+          {
+            "px": 74,
+            "ok": true,
+            "error": null
+          },
+          {
+            "px": 75,
+            "ok": true,
+            "error": null
+          },
+          {
+            "px": 76,
+            "ok": true,
+            "error": null
+          },
+          {
+            "px": 77,
+            "ok": true,
+            "error": null
+          },
+          {
+            "px": 78,
+            "ok": true,
+            "error": null
+          },
+          {
+            "px": 79,
+            "ok": true,
+            "error": null
+          },
+          {
+            "px": 80,
+            "ok": true,
+            "error": null
+          }
+        ],
+        "width_max_failing_px": 62,
+        "width_min_ok_px": 63,
+        "height": [
+          {
+            "px": 40,
+            "ok": false,
+            "error": "error: OpenCV(4.5.4) ./modules/dnn/src/dnn.cpp:3576: error: (-215:Assertion failed) total(os[i]) > 0 in function 'getLayerShapesRecursively'"
+          },
+          {
+            "px": 41,
+            "ok": false,
+            "error": "error: OpenCV(4.5.4) ./modules/dnn/src/dnn.cpp:3576: error: (-215:Assertion failed) total(os[i]) > 0 in function 'getLayerShapesRecursively'"
+          },
+          {
+            "px": 42,
+            "ok": false,
+            "error": "error: OpenCV(4.5.4) ./modules/dnn/src/dnn.cpp:3576: error: (-215:Assertion failed) total(os[i]) > 0 in function 'getLayerShapesRecursively'"
+          },
+          {
+            "px": 43,
+            "ok": false,
+            "error": "error: OpenCV(4.5.4) ./modules/dnn/src/dnn.cpp:3576: error: (-215:Assertion failed) total(os[i]) > 0 in function 'getLayerShapesRecursively'"
+          },
+          {
+            "px": 44,
+            "ok": false,
+            "error": "error: OpenCV(4.5.4) ./modules/dnn/src/dnn.cpp:3576: error: (-215:Assertion failed) total(os[i]) > 0 in function 'getLayerShapesRecursively'"
+          },
+          {
+            "px": 45,
+            "ok": false,
+            "error": "error: OpenCV(4.5.4) ./modules/dnn/src/dnn.cpp:3576: error: (-215:Assertion failed) total(os[i]) > 0 in function 'getLayerShapesRecursively'"
+          },
+          {
+            "px": 46,
+            "ok": false,
+            "error": "error: OpenCV(4.5.4) ./modules/dnn/src/dnn.cpp:3576: error: (-215:Assertion failed) total(os[i]) > 0 in function 'getLayerShapesRecursively'"
+          },
+          {
+            "px": 47,
+            "ok": false,
+            "error": "error: OpenCV(4.5.4) ./modules/dnn/src/dnn.cpp:3576: error: (-215:Assertion failed) total(os[i]) > 0 in function 'getLayerShapesRecursively'"
+          },
+          {
+            "px": 48,
+            "ok": false,
+            "error": "error: OpenCV(4.5.4) ./modules/dnn/src/dnn.cpp:3576: error: (-215:Assertion failed) total(os[i]) > 0 in function 'getLayerShapesRecursively'"
+          },
+          {
+            "px": 49,
+            "ok": false,
+            "error": "error: OpenCV(4.5.4) ./modules/dnn/src/dnn.cpp:3576: error: (-215:Assertion failed) total(os[i]) > 0 in function 'getLayerShapesRecursively'"
+          },
+          {
+            "px": 50,
+            "ok": false,
+            "error": "error: OpenCV(4.5.4) ./modules/dnn/src/dnn.cpp:3576: error: (-215:Assertion failed) total(os[i]) > 0 in function 'getLayerShapesRecursively'"
+          },
+          {
+            "px": 51,
+            "ok": false,
+            "error": "error: OpenCV(4.5.4) ./modules/dnn/src/dnn.cpp:3576: error: (-215:Assertion failed) total(os[i]) > 0 in function 'getLayerShapesRecursively'"
+          },
+          {
+            "px": 52,
+            "ok": false,
+            "error": "error: OpenCV(4.5.4) ./modules/dnn/src/dnn.cpp:3576: error: (-215:Assertion failed) total(os[i]) > 0 in function 'getLayerShapesRecursively'"
+          },
+          {
+            "px": 53,
+            "ok": false,
+            "error": "error: OpenCV(4.5.4) ./modules/dnn/src/dnn.cpp:3576: error: (-215:Assertion failed) total(os[i]) > 0 in function 'getLayerShapesRecursively'"
+          },
+          {
+            "px": 54,
+            "ok": false,
+            "error": "error: OpenCV(4.5.4) ./modules/dnn/src/dnn.cpp:3576: error: (-215:Assertion failed) total(os[i]) > 0 in function 'getLayerShapesRecursively'"
+          },
+          {
+            "px": 55,
+            "ok": false,
+            "error": "error: OpenCV(4.5.4) ./modules/dnn/src/dnn.cpp:3576: error: (-215:Assertion failed) total(os[i]) > 0 in function 'getLayerShapesRecursively'"
+          },
+          {
+            "px": 56,
+            "ok": false,
+            "error": "error: OpenCV(4.5.4) ./modules/dnn/src/dnn.cpp:3576: error: (-215:Assertion failed) total(os[i]) > 0 in function 'getLayerShapesRecursively'"
+          },
+          {
+            "px": 57,
+            "ok": false,
+            "error": "error: OpenCV(4.5.4) ./modules/dnn/src/dnn.cpp:3576: error: (-215:Assertion failed) total(os[i]) > 0 in function 'getLayerShapesRecursively'"
+          },
+          {
+            "px": 58,
+            "ok": false,
+            "error": "error: OpenCV(4.5.4) ./modules/dnn/src/dnn.cpp:3576: error: (-215:Assertion failed) total(os[i]) > 0 in function 'getLayerShapesRecursively'"
+          },
+          {
+            "px": 59,
+            "ok": false,
+            "error": "error: OpenCV(4.5.4) ./modules/dnn/src/dnn.cpp:3576: error: (-215:Assertion failed) total(os[i]) > 0 in function 'getLayerShapesRecursively'"
+          },
+          {
+            "px": 60,
+            "ok": false,
+            "error": "error: OpenCV(4.5.4) ./modules/dnn/src/dnn.cpp:3576: error: (-215:Assertion failed) total(os[i]) > 0 in function 'getLayerShapesRecursively'"
+          },
+          {
+            "px": 61,
+            "ok": false,
+            "error": "error: OpenCV(4.5.4) ./modules/dnn/src/dnn.cpp:3576: error: (-215:Assertion failed) total(os[i]) > 0 in function 'getLayerShapesRecursively'"
+          },
+          {
+            "px": 62,
+            "ok": false,
+            "error": "error: OpenCV(4.5.4) ./modules/dnn/src/dnn.cpp:3576: error: (-215:Assertion failed) total(os[i]) > 0 in function 'getLayerShapesRecursively'"
+          },
+          {
+            "px": 63,
+            "ok": true,
+            "error": null
+          },
+          {
+            "px": 64,
+            "ok": true,
+            "error": null
+          },
+          {
+            "px": 65,
+            "ok": true,
+            "error": null
+          },
+          {
+            "px": 66,
+            "ok": true,
+            "error": null
+          },
+          {
+            "px": 67,
+            "ok": true,
+            "error": null
+          },
+          {
+            "px": 68,
+            "ok": true,
+            "error": null
+          },
+          {
+            "px": 69,
+            "ok": true,
+            "error": null
+          },
+          {
+            "px": 70,
+            "ok": true,
+            "error": null
+          },
+          {
+            "px": 71,
+            "ok": true,
+            "error": null
+          },
+          {
+            "px": 72,
+            "ok": true,
+            "error": null
+          },
+          {
+            "px": 73,
+            "ok": true,
+            "error": null
+          },
+          {
+            "px": 74,
+            "ok": true,
+            "error": null
+          },
+          {
+            "px": 75,
+            "ok": true,
+            "error": null
+          },
+          {
+            "px": 76,
+            "ok": true,
+            "error": null
+          },
+          {
+            "px": 77,
+            "ok": true,
+            "error": null
+          },
+          {
+            "px": 78,
+            "ok": true,
+            "error": null
+          },
+          {
+            "px": 79,
+            "ok": true,
+            "error": null
+          },
+          {
+            "px": 80,
+            "ok": true,
+            "error": null
+          }
+        ],
+        "height_max_failing_px": 62,
+        "height_min_ok_px": 63
+      }
+    },
+    {
+      "model": "/tmp/sahay_face_check/models/face/face_detection_yunet_2023mar.onnx",
+      "sha256": "8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4",
+      "create_ok": true,
+      "frame_sizes": [
+        {
+          "size": [
+            320,
+            240
+          ],
+          "ok": false,
+          "error": "error: OpenCV(4.5.4) ./modules/dnn/src/layers/eltwise_layer.cpp:247: error: (-215:Assertion failed) inputs[vecIdx][j] == inputs[i][j] in function 'getMemoryShapes'"
+        },
+        {
+          "size": [
+            640,
+            480
+          ],
+          "ok": false,
+          "error": "error: OpenCV(4.5.4) ./modules/dnn/src/dnn.cpp:1518: error: (-204:Requested object was not found) Layer with requested id=-1 not found in function 'getLayerData'"
+        },
+        {
+          "size": [
+            640,
+            640
+          ],
+          "ok": false,
+          "error": "error: OpenCV(4.5.4) ./modules/dnn/src/dnn.cpp:1518: error: (-204:Requested object was not found) Layer with requested id=-1 not found in function 'getLayerData'"
+        },
+        {
+          "size": [
+            1280,
+            720
+          ],
+          "ok": false,
+          "error": "error: OpenCV(4.5.4) ./modules/dnn/src/layers/eltwise_layer.cpp:247: error: (-215:Assertion failed) inputs[vecIdx][j] == inputs[i][j] in function 'getMemoryShapes'"
+        }
+      ],
+      "crop_sizes": [
+        {
+          "size": [
+            137,
+            211
+          ],
+          "ok": false,
+          "error": "error: OpenCV(4.5.4) ./modules/dnn/src/layers/eltwise_layer.cpp:247: error: (-215:Assertion failed) inputs[vecIdx][j] == inputs[i][j] in function 'getMemoryShapes'"
+        },
+        {
+          "size": [
+            61,
+            97
+          ],
+          "ok": false,
+          "error": "error: OpenCV(4.5.4) ./modules/dnn/src/layers/eltwise_layer.cpp:247: error: (-215:Assertion failed) inputs[vecIdx][j] == inputs[i][j] in function 'getMemoryShapes'"
+        },
+        {
+          "size": [
+            203,
+            359
+          ],
+          "ok": false,
+          "error": "error: OpenCV(4.5.4) ./modules/dnn/src/layers/eltwise_layer.cpp:247: error: (-215:Assertion failed) inputs[vecIdx][j] == inputs[i][j] in function 'getMemoryShapes'"
+        },
+        {
+          "size": [
+            17,
+            23
+          ],
+          "ok": false,
+          "error": "error: OpenCV(4.5.4) ./modules/dnn/src/layers/eltwise_layer.cpp:247: error: (-215:Assertion failed) inputs[vecIdx][j] == inputs[i][j] in function 'getMemoryShapes'"
+        }
+      ],
+      "all_sizes_ok": false,
+      "sweep": {
+        "fixed_other_side_px": 200,
+        "width": [
+          {
+            "px": 40,
+            "ok": false,
+            "error": "error: OpenCV(4.5.4) ./modules/dnn/src/layers/eltwise_layer.cpp:247: error: (-215:Assertion failed) inputs[vecIdx][j] == inputs[i][j] in function 'getMemoryShapes'"
+          },
+          {
+            "px": 41,
+            "ok": false,
+            "error": "error: OpenCV(4.5.4) ./modules/dnn/src/layers/eltwise_layer.cpp:247: error: (-215:Assertion failed) inputs[vecIdx][j] == inputs[i][j] in function 'getMemoryShapes'"
+          },
+          {
+            "px": 42,
+            "ok": false,
+            "error": "error: OpenCV(4.5.4) ./modules/dnn/src/layers/eltwise_layer.cpp:247: error: (-215:Assertion failed) inputs[vecIdx][j] == inputs[i][j] in function 'getMemoryShapes'"
+          },
+          {
+            "px": 43,
+            "ok": false,
+            "error": "error: OpenCV(4.5.4) ./modules/dnn/src/layers/eltwise_layer.cpp:247: error: (-215:Assertion failed) inputs[vecIdx][j] == inputs[i][j] in function 'getMemoryShapes'"
+          },
+          {
+            "px": 44,
+            "ok": false,
+            "error": "error: OpenCV(4.5.4) ./modules/dnn/src/layers/eltwise_layer.cpp:247: error: (-215:Assertion failed) inputs[vecIdx][j] == inputs[i][j] in function 'getMemoryShapes'"
+          },
+          {
+            "px": 45,
+            "ok": false,
+            "error": "error: OpenCV(4.5.4) ./modules/dnn/src/layers/eltwise_layer.cpp:247: error: (-215:Assertion failed) inputs[vecIdx][j] == inputs[i][j] in function 'getMemoryShapes'"
+          },
+          {
+            "px": 46,
+            "ok": false,
+            "error": "error: OpenCV(4.5.4) ./modules/dnn/src/layers/eltwise_layer.cpp:247: error: (-215:Assertion failed) inputs[vecIdx][j] == inputs[i][j] in function 'getMemoryShapes'"
+          },
+          {
+            "px": 47,
+            "ok": false,
+            "error": "error: OpenCV(4.5.4) ./modules/dnn/src/layers/eltwise_layer.cpp:247: error: (-215:Assertion failed) inputs[vecIdx][j] == inputs[i][j] in function 'getMemoryShapes'"
+          },
+          {
+            "px": 48,
+            "ok": false,
+            "error": "error: OpenCV(4.5.4) ./modules/dnn/src/layers/eltwise_layer.cpp:247: error: (-215:Assertion failed) inputs[vecIdx][j] == inputs[i][j] in function 'getMemoryShapes'"
+          },
+          {
+            "px": 49,
+            "ok": false,
+            "error": "error: OpenCV(4.5.4) ./modules/dnn/src/layers/eltwise_layer.cpp:247: error: (-215:Assertion failed) inputs[vecIdx][j] == inputs[i][j] in function 'getMemoryShapes'"
+          },
+          {
+            "px": 50,
+            "ok": false,
+            "error": "error: OpenCV(4.5.4) ./modules/dnn/src/layers/eltwise_layer.cpp:247: error: (-215:Assertion failed) inputs[vecIdx][j] == inputs[i][j] in function 'getMemoryShapes'"
+          },
+          {
+            "px": 51,
+            "ok": false,
+            "error": "error: OpenCV(4.5.4) ./modules/dnn/src/layers/eltwise_layer.cpp:247: error: (-215:Assertion failed) inputs[vecIdx][j] == inputs[i][j] in function 'getMemoryShapes'"
+          },
+          {
+            "px": 52,
+            "ok": false,
+            "error": "error: OpenCV(4.5.4) ./modules/dnn/src/layers/eltwise_layer.cpp:247: error: (-215:Assertion failed) inputs[vecIdx][j] == inputs[i][j] in function 'getMemoryShapes'"
+          },
+          {
+            "px": 53,
+            "ok": false,
+            "error": "error: OpenCV(4.5.4) ./modules/dnn/src/layers/eltwise_layer.cpp:247: error: (-215:Assertion failed) inputs[vecIdx][j] == inputs[i][j] in function 'getMemoryShapes'"
+          },
+          {
+            "px": 54,
+            "ok": false,
+            "error": "error: OpenCV(4.5.4) ./modules/dnn/src/layers/eltwise_layer.cpp:247: error: (-215:Assertion failed) inputs[vecIdx][j] == inputs[i][j] in function 'getMemoryShapes'"
+          },
+          {
+            "px": 55,
+            "ok": false,
+            "error": "error: OpenCV(4.5.4) ./modules/dnn/src/layers/eltwise_layer.cpp:247: error: (-215:Assertion failed) inputs[vecIdx][j] == inputs[i][j] in function 'getMemoryShapes'"
+          },
+          {
+            "px": 56,
+            "ok": false,
+            "error": "error: OpenCV(4.5.4) ./modules/dnn/src/layers/eltwise_layer.cpp:247: error: (-215:Assertion failed) inputs[vecIdx][j] == inputs[i][j] in function 'getMemoryShapes'"
+          },
+          {
+            "px": 57,
+            "ok": false,
+            "error": "error: OpenCV(4.5.4) ./modules/dnn/src/layers/eltwise_layer.cpp:247: error: (-215:Assertion failed) inputs[vecIdx][j] == inputs[i][j] in function 'getMemoryShapes'"
+          },
+          {
+            "px": 58,
+            "ok": false,
+            "error": "error: OpenCV(4.5.4) ./modules/dnn/src/layers/eltwise_layer.cpp:247: error: (-215:Assertion failed) inputs[vecIdx][j] == inputs[i][j] in function 'getMemoryShapes'"
+          },
+          {
+            "px": 59,
+            "ok": false,
+            "error": "error: OpenCV(4.5.4) ./modules/dnn/src/layers/eltwise_layer.cpp:247: error: (-215:Assertion failed) inputs[vecIdx][j] == inputs[i][j] in function 'getMemoryShapes'"
+          },
+          {
+            "px": 60,
+            "ok": false,
+            "error": "error: OpenCV(4.5.4) ./modules/dnn/src/layers/eltwise_layer.cpp:247: error: (-215:Assertion failed) inputs[vecIdx][j] == inputs[i][j] in function 'getMemoryShapes'"
+          },
+          {
+            "px": 61,
+            "ok": false,
+            "error": "error: OpenCV(4.5.4) ./modules/dnn/src/layers/eltwise_layer.cpp:247: error: (-215:Assertion failed) inputs[vecIdx][j] == inputs[i][j] in function 'getMemoryShapes'"
+          },
+          {
+            "px": 62,
+            "ok": false,
+            "error": "error: OpenCV(4.5.4) ./modules/dnn/src/layers/eltwise_layer.cpp:247: error: (-215:Assertion failed) inputs[vecIdx][j] == inputs[i][j] in function 'getMemoryShapes'"
+          },
+          {
+            "px": 63,
+            "ok": false,
+            "error": "error: OpenCV(4.5.4) ./modules/dnn/src/layers/eltwise_layer.cpp:247: error: (-215:Assertion failed) inputs[vecIdx][j] == inputs[i][j] in function 'getMemoryShapes'"
+          },
+          {
+            "px": 64,
+            "ok": false,
+            "error": "error: OpenCV(4.5.4) ./modules/dnn/src/layers/eltwise_layer.cpp:247: error: (-215:Assertion failed) inputs[vecIdx][j] == inputs[i][j] in function 'getMemoryShapes'"
+          },
+          {
+            "px": 65,
+            "ok": false,
+            "error": "error: OpenCV(4.5.4) ./modules/dnn/src/layers/eltwise_layer.cpp:247: error: (-215:Assertion failed) inputs[vecIdx][j] == inputs[i][j] in function 'getMemoryShapes'"
+          },
+          {
+            "px": 66,
+            "ok": false,
+            "error": "error: OpenCV(4.5.4) ./modules/dnn/src/layers/eltwise_layer.cpp:247: error: (-215:Assertion failed) inputs[vecIdx][j] == inputs[i][j] in function 'getMemoryShapes'"
+          },
+          {
+            "px": 67,
+            "ok": false,
+            "error": "error: OpenCV(4.5.4) ./modules/dnn/src/layers/eltwise_layer.cpp:247: error: (-215:Assertion failed) inputs[vecIdx][j] == inputs[i][j] in function 'getMemoryShapes'"
+          },
+          {
+            "px": 68,
+            "ok": false,
+            "error": "error: OpenCV(4.5.4) ./modules/dnn/src/layers/eltwise_layer.cpp:247: error: (-215:Assertion failed) inputs[vecIdx][j] == inputs[i][j] in function 'getMemoryShapes'"
+          },
+          {
+            "px": 69,
+            "ok": false,
+            "error": "error: OpenCV(4.5.4) ./modules/dnn/src/layers/eltwise_layer.cpp:247: error: (-215:Assertion failed) inputs[vecIdx][j] == inputs[i][j] in function 'getMemoryShapes'"
+          },
+          {
+            "px": 70,
+            "ok": false,
+            "error": "error: OpenCV(4.5.4) ./modules/dnn/src/layers/eltwise_layer.cpp:247: error: (-215:Assertion failed) inputs[vecIdx][j] == inputs[i][j] in function 'getMemoryShapes'"
+          },
+          {
+            "px": 71,
+            "ok": false,
+            "error": "error: OpenCV(4.5.4) ./modules/dnn/src/layers/eltwise_layer.cpp:247: error: (-215:Assertion failed) inputs[vecIdx][j] == inputs[i][j] in function 'getMemoryShapes'"
+          },
+          {
+            "px": 72,
+            "ok": false,
+            "error": "error: OpenCV(4.5.4) ./modules/dnn/src/layers/eltwise_layer.cpp:247: error: (-215:Assertion failed) inputs[vecIdx][j] == inputs[i][j] in function 'getMemoryShapes'"
+          },
+          {
+            "px": 73,
+            "ok": false,
+            "error": "error: OpenCV(4.5.4) ./modules/dnn/src/layers/eltwise_layer.cpp:247: error: (-215:Assertion failed) inputs[vecIdx][j] == inputs[i][j] in function 'getMemoryShapes'"
+          },
+          {
+            "px": 74,
+            "ok": false,
+            "error": "error: OpenCV(4.5.4) ./modules/dnn/src/layers/eltwise_layer.cpp:247: error: (-215:Assertion failed) inputs[vecIdx][j] == inputs[i][j] in function 'getMemoryShapes'"
+          },
+          {
+            "px": 75,
+            "ok": false,
+            "error": "error: OpenCV(4.5.4) ./modules/dnn/src/layers/eltwise_layer.cpp:247: error: (-215:Assertion failed) inputs[vecIdx][j] == inputs[i][j] in function 'getMemoryShapes'"
+          },
+          {
+            "px": 76,
+            "ok": false,
+            "error": "error: OpenCV(4.5.4) ./modules/dnn/src/layers/eltwise_layer.cpp:247: error: (-215:Assertion failed) inputs[vecIdx][j] == inputs[i][j] in function 'getMemoryShapes'"
+          },
+          {
+            "px": 77,
+            "ok": false,
+            "error": "error: OpenCV(4.5.4) ./modules/dnn/src/layers/eltwise_layer.cpp:247: error: (-215:Assertion failed) inputs[vecIdx][j] == inputs[i][j] in function 'getMemoryShapes'"
+          },
+          {
+            "px": 78,
+            "ok": false,
+            "error": "error: OpenCV(4.5.4) ./modules/dnn/src/layers/eltwise_layer.cpp:247: error: (-215:Assertion failed) inputs[vecIdx][j] == inputs[i][j] in function 'getMemoryShapes'"
+          },
+          {
+            "px": 79,
+            "ok": false,
+            "error": "error: OpenCV(4.5.4) ./modules/dnn/src/layers/eltwise_layer.cpp:247: error: (-215:Assertion failed) inputs[vecIdx][j] == inputs[i][j] in function 'getMemoryShapes'"
+          },
+          {
+            "px": 80,
+            "ok": false,
+            "error": "error: OpenCV(4.5.4) ./modules/dnn/src/layers/eltwise_layer.cpp:247: error: (-215:Assertion failed) inputs[vecIdx][j] == inputs[i][j] in function 'getMemoryShapes'"
+          }
+        ],
+        "width_max_failing_px": 80,
+        "width_min_ok_px": null,
+        "height": [
+          {
+            "px": 40,
+            "ok": false,
+            "error": "error: OpenCV(4.5.4) ./modules/dnn/src/layers/eltwise_layer.cpp:247: error: (-215:Assertion failed) inputs[vecIdx][j] == inputs[i][j] in function 'getMemoryShapes'"
+          },
+          {
+            "px": 41,
+            "ok": false,
+            "error": "error: OpenCV(4.5.4) ./modules/dnn/src/layers/eltwise_layer.cpp:247: error: (-215:Assertion failed) inputs[vecIdx][j] == inputs[i][j] in function 'getMemoryShapes'"
+          },
+          {
+            "px": 42,
+            "ok": false,
+            "error": "error: OpenCV(4.5.4) ./modules/dnn/src/layers/eltwise_layer.cpp:247: error: (-215:Assertion failed) inputs[vecIdx][j] == inputs[i][j] in function 'getMemoryShapes'"
+          },
+          {
+            "px": 43,
+            "ok": false,
+            "error": "error: OpenCV(4.5.4) ./modules/dnn/src/layers/eltwise_layer.cpp:247: error: (-215:Assertion failed) inputs[vecIdx][j] == inputs[i][j] in function 'getMemoryShapes'"
+          },
+          {
+            "px": 44,
+            "ok": false,
+            "error": "error: OpenCV(4.5.4) ./modules/dnn/src/layers/eltwise_layer.cpp:247: error: (-215:Assertion failed) inputs[vecIdx][j] == inputs[i][j] in function 'getMemoryShapes'"
+          },
+          {
+            "px": 45,
+            "ok": false,
+            "error": "error: OpenCV(4.5.4) ./modules/dnn/src/layers/eltwise_layer.cpp:247: error: (-215:Assertion failed) inputs[vecIdx][j] == inputs[i][j] in function 'getMemoryShapes'"
+          },
+          {
+            "px": 46,
+            "ok": false,
+            "error": "error: OpenCV(4.5.4) ./modules/dnn/src/layers/eltwise_layer.cpp:247: error: (-215:Assertion failed) inputs[vecIdx][j] == inputs[i][j] in function 'getMemoryShapes'"
+          },
+          {
+            "px": 47,
+            "ok": false,
+            "error": "error: OpenCV(4.5.4) ./modules/dnn/src/layers/eltwise_layer.cpp:247: error: (-215:Assertion failed) inputs[vecIdx][j] == inputs[i][j] in function 'getMemoryShapes'"
+          },
+          {
+            "px": 48,
+            "ok": false,
+            "error": "error: OpenCV(4.5.4) ./modules/dnn/src/layers/eltwise_layer.cpp:247: error: (-215:Assertion failed) inputs[vecIdx][j] == inputs[i][j] in function 'getMemoryShapes'"
+          },
+          {
+            "px": 49,
+            "ok": false,
+            "error": "error: OpenCV(4.5.4) ./modules/dnn/src/layers/eltwise_layer.cpp:247: error: (-215:Assertion failed) inputs[vecIdx][j] == inputs[i][j] in function 'getMemoryShapes'"
+          },
+          {
+            "px": 50,
+            "ok": false,
+            "error": "error: OpenCV(4.5.4) ./modules/dnn/src/layers/eltwise_layer.cpp:247: error: (-215:Assertion failed) inputs[vecIdx][j] == inputs[i][j] in function 'getMemoryShapes'"
+          },
+          {
+            "px": 51,
+            "ok": false,
+            "error": "error: OpenCV(4.5.4) ./modules/dnn/src/layers/eltwise_layer.cpp:247: error: (-215:Assertion failed) inputs[vecIdx][j] == inputs[i][j] in function 'getMemoryShapes'"
+          },
+          {
+            "px": 52,
+            "ok": false,
+            "error": "error: OpenCV(4.5.4) ./modules/dnn/src/layers/eltwise_layer.cpp:247: error: (-215:Assertion failed) inputs[vecIdx][j] == inputs[i][j] in function 'getMemoryShapes'"
+          },
+          {
+            "px": 53,
+            "ok": false,
+            "error": "error: OpenCV(4.5.4) ./modules/dnn/src/layers/eltwise_layer.cpp:247: error: (-215:Assertion failed) inputs[vecIdx][j] == inputs[i][j] in function 'getMemoryShapes'"
+          },
+          {
+            "px": 54,
+            "ok": false,
+            "error": "error: OpenCV(4.5.4) ./modules/dnn/src/layers/eltwise_layer.cpp:247: error: (-215:Assertion failed) inputs[vecIdx][j] == inputs[i][j] in function 'getMemoryShapes'"
+          },
+          {
+            "px": 55,
+            "ok": false,
+            "error": "error: OpenCV(4.5.4) ./modules/dnn/src/layers/eltwise_layer.cpp:247: error: (-215:Assertion failed) inputs[vecIdx][j] == inputs[i][j] in function 'getMemoryShapes'"
+          },
+          {
+            "px": 56,
+            "ok": false,
+            "error": "error: OpenCV(4.5.4) ./modules/dnn/src/layers/eltwise_layer.cpp:247: error: (-215:Assertion failed) inputs[vecIdx][j] == inputs[i][j] in function 'getMemoryShapes'"
+          },
+          {
+            "px": 57,
+            "ok": false,
+            "error": "error: OpenCV(4.5.4) ./modules/dnn/src/layers/eltwise_layer.cpp:247: error: (-215:Assertion failed) inputs[vecIdx][j] == inputs[i][j] in function 'getMemoryShapes'"
+          },
+          {
+            "px": 58,
+            "ok": false,
+            "error": "error: OpenCV(4.5.4) ./modules/dnn/src/layers/eltwise_layer.cpp:247: error: (-215:Assertion failed) inputs[vecIdx][j] == inputs[i][j] in function 'getMemoryShapes'"
+          },
+          {
+            "px": 59,
+            "ok": false,
+            "error": "error: OpenCV(4.5.4) ./modules/dnn/src/layers/eltwise_layer.cpp:247: error: (-215:Assertion failed) inputs[vecIdx][j] == inputs[i][j] in function 'getMemoryShapes'"
+          },
+          {
+            "px": 60,
+            "ok": false,
+            "error": "error: OpenCV(4.5.4) ./modules/dnn/src/layers/eltwise_layer.cpp:247: error: (-215:Assertion failed) inputs[vecIdx][j] == inputs[i][j] in function 'getMemoryShapes'"
+          },
+          {
+            "px": 61,
+            "ok": false,
+            "error": "error: OpenCV(4.5.4) ./modules/dnn/src/layers/eltwise_layer.cpp:247: error: (-215:Assertion failed) inputs[vecIdx][j] == inputs[i][j] in function 'getMemoryShapes'"
+          },
+          {
+            "px": 62,
+            "ok": false,
+            "error": "error: OpenCV(4.5.4) ./modules/dnn/src/layers/eltwise_layer.cpp:247: error: (-215:Assertion failed) inputs[vecIdx][j] == inputs[i][j] in function 'getMemoryShapes'"
+          },
+          {
+            "px": 63,
+            "ok": false,
+            "error": "error: OpenCV(4.5.4) ./modules/dnn/src/layers/eltwise_layer.cpp:247: error: (-215:Assertion failed) inputs[vecIdx][j] == inputs[i][j] in function 'getMemoryShapes'"
+          },
+          {
+            "px": 64,
+            "ok": false,
+            "error": "error: OpenCV(4.5.4) ./modules/dnn/src/layers/eltwise_layer.cpp:247: error: (-215:Assertion failed) inputs[vecIdx][j] == inputs[i][j] in function 'getMemoryShapes'"
+          },
+          {
+            "px": 65,
+            "ok": false,
+            "error": "error: OpenCV(4.5.4) ./modules/dnn/src/layers/eltwise_layer.cpp:247: error: (-215:Assertion failed) inputs[vecIdx][j] == inputs[i][j] in function 'getMemoryShapes'"
+          },
+          {
+            "px": 66,
+            "ok": false,
+            "error": "error: OpenCV(4.5.4) ./modules/dnn/src/layers/eltwise_layer.cpp:247: error: (-215:Assertion failed) inputs[vecIdx][j] == inputs[i][j] in function 'getMemoryShapes'"
+          },
+          {
+            "px": 67,
+            "ok": false,
+            "error": "error: OpenCV(4.5.4) ./modules/dnn/src/layers/eltwise_layer.cpp:247: error: (-215:Assertion failed) inputs[vecIdx][j] == inputs[i][j] in function 'getMemoryShapes'"
+          },
+          {
+            "px": 68,
+            "ok": false,
+            "error": "error: OpenCV(4.5.4) ./modules/dnn/src/layers/eltwise_layer.cpp:247: error: (-215:Assertion failed) inputs[vecIdx][j] == inputs[i][j] in function 'getMemoryShapes'"
+          },
+          {
+            "px": 69,
+            "ok": false,
+            "error": "error: OpenCV(4.5.4) ./modules/dnn/src/layers/eltwise_layer.cpp:247: error: (-215:Assertion failed) inputs[vecIdx][j] == inputs[i][j] in function 'getMemoryShapes'"
+          },
+          {
+            "px": 70,
+            "ok": false,
+            "error": "error: OpenCV(4.5.4) ./modules/dnn/src/layers/eltwise_layer.cpp:247: error: (-215:Assertion failed) inputs[vecIdx][j] == inputs[i][j] in function 'getMemoryShapes'"
+          },
+          {
+            "px": 71,
+            "ok": false,
+            "error": "error: OpenCV(4.5.4) ./modules/dnn/src/layers/eltwise_layer.cpp:247: error: (-215:Assertion failed) inputs[vecIdx][j] == inputs[i][j] in function 'getMemoryShapes'"
+          },
+          {
+            "px": 72,
+            "ok": false,
+            "error": "error: OpenCV(4.5.4) ./modules/dnn/src/layers/eltwise_layer.cpp:247: error: (-215:Assertion failed) inputs[vecIdx][j] == inputs[i][j] in function 'getMemoryShapes'"
+          },
+          {
+            "px": 73,
+            "ok": false,
+            "error": "error: OpenCV(4.5.4) ./modules/dnn/src/layers/eltwise_layer.cpp:247: error: (-215:Assertion failed) inputs[vecIdx][j] == inputs[i][j] in function 'getMemoryShapes'"
+          },
+          {
+            "px": 74,
+            "ok": false,
+            "error": "error: OpenCV(4.5.4) ./modules/dnn/src/layers/eltwise_layer.cpp:247: error: (-215:Assertion failed) inputs[vecIdx][j] == inputs[i][j] in function 'getMemoryShapes'"
+          },
+          {
+            "px": 75,
+            "ok": false,
+            "error": "error: OpenCV(4.5.4) ./modules/dnn/src/layers/eltwise_layer.cpp:247: error: (-215:Assertion failed) inputs[vecIdx][j] == inputs[i][j] in function 'getMemoryShapes'"
+          },
+          {
+            "px": 76,
+            "ok": false,
+            "error": "error: OpenCV(4.5.4) ./modules/dnn/src/layers/eltwise_layer.cpp:247: error: (-215:Assertion failed) inputs[vecIdx][j] == inputs[i][j] in function 'getMemoryShapes'"
+          },
+          {
+            "px": 77,
+            "ok": false,
+            "error": "error: OpenCV(4.5.4) ./modules/dnn/src/layers/eltwise_layer.cpp:247: error: (-215:Assertion failed) inputs[vecIdx][j] == inputs[i][j] in function 'getMemoryShapes'"
+          },
+          {
+            "px": 78,
+            "ok": false,
+            "error": "error: OpenCV(4.5.4) ./modules/dnn/src/layers/eltwise_layer.cpp:247: error: (-215:Assertion failed) inputs[vecIdx][j] == inputs[i][j] in function 'getMemoryShapes'"
+          },
+          {
+            "px": 79,
+            "ok": false,
+            "error": "error: OpenCV(4.5.4) ./modules/dnn/src/layers/eltwise_layer.cpp:247: error: (-215:Assertion failed) inputs[vecIdx][j] == inputs[i][j] in function 'getMemoryShapes'"
+          },
+          {
+            "px": 80,
+            "ok": false,
+            "error": "error: OpenCV(4.5.4) ./modules/dnn/src/layers/eltwise_layer.cpp:247: error: (-215:Assertion failed) inputs[vecIdx][j] == inputs[i][j] in function 'getMemoryShapes'"
+          }
+        ],
+        "height_max_failing_px": 80,
+        "height_min_ok_px": null
+      }
+    }
+  ],
+  "nv_tegra_release": "# R36 (release), REVISION: 5.2, GCID: 46426093, BOARD: generic, EABI: aarch64, DATE: Thu Jul 16 18:56:22 UTC 2026",
+  "sface": {
+    "model": "/tmp/sahay_face_check/models/face/face_recognition_sface_2021dec.onnx",
+    "sha256": "0ba9fbfa01b5270c96627c4ef784da859931e02f04419c829e83484087c34e79",
+    "create_ok": true,
+    "feature_shape": [
+      1,
+      128
+    ]
+  }
+}
