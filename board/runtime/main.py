@@ -3,6 +3,7 @@
 from __future__ import annotations
 import argparse
 import dataclasses
+import faulthandler
 import logging
 import multiprocessing as mp
 import os
@@ -171,6 +172,8 @@ def launch_runtime(
 
 
 def main(argv: Optional[List[str]] = None) -> int:
+    # Diagnostics: `kill -USR1 <pid>` prints every thread's Python stack to stderr (no sudo needed).
+    faulthandler.register(signal.SIGUSR1, all_threads=True)
     parser = argparse.ArgumentParser(description="SAHAY 6-Process Runtime")
     parser.add_argument("--profile", choices=["demo", "prod"], default="prod")
     parser.add_argument("--config-dir", default="config")

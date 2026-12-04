@@ -114,3 +114,44 @@ def test_brain_boots_without_esp32_pong_and_audits_undelivered_commands(tmp_path
         r for r in rows if r.get("event") == "boot_check_skipped").items()
     nx = [r for r in rows if r.get("event") == "io_not_executed"]
     assert nx and nx[0]["result"] == "device not connected" and nx[0]["cmd"] == "lamp"
+
+
+def _adapter(tmp_path, esp32_connected):
+    from board.audit.log import AuditLogger
+    from board.brain.adapter import BrainAdapter
+
+    cfg = load_all_configs("demo", "config")
+    clock = {"t": 1000.0}
+    audio_q: "queue.Queue" = queue.Queue()
+    io_q: "queue.Queue" = queue.Queue()
+    audit = AuditLogger(str(tmp_path / "audit.jsonl"))
+    adapter = BrainAdapter(policy_cfg=cfg.policy, zones_cfg=cfg.zones, prompts_cfg=cfg.prompts, audit_logger=audit,
+                           token_authority=TokenAuthority(secret_key=SECRET, default_ttl_s=10.0),
+                           clock_fn=lambda: clock["t"], wall_clock_fn=lambda: clock["t"] + 1.79e9,
+                           audio_cmd_q=audio_q, io_cmd_q=io_q, gesture_cmd_q=queue.Queue(),
+                           boot_stable=True, esp32_connected=esp32_connected)
+    return adapter, audit, audio_q, io_q
+
+
+def test_a_device_command_is_never_audited_as_done_before_the_device_answers(tmp_path):
+    from board.brain.adapter import SENT_AWAITING_ACK
+
+    for connected in (False, True):
+        adapter, audit, audio_q, io_q = _adapter(tmp_path / str(connected), connected)
+        adapter.handle_event(make_event("voice_command", {"intent": "lamp", "slots": {"on": True},
+                                                          "text": "lights on", "conf": 0.95}, source="p_audio"))
+        rows = audit.read_raw_dicts()
+        lamp = [r for r in rows if r.get("action") == "lamp_on"]
+        assert lamp and lamp[0]["executed"] is False and lamp[0]["result"] == SENT_AWAITING_ACK
+        said = [c["data"]["text"] for c in _drain(audio_q) if c["type"] == "say"]
+        cid = next(c["cmd_id"] for c in _drain(io_q) if c["type"] == "lamp")
+        if not connected:
+            # Nothing will happen without the ESP32, so SAHAY must not say it is turning the light on.
+            assert said == [adapter.prompts.render("failed")]
+            adapter.handle_event(make_event("io_ack", {"cmd": "lamp", "ok": False, "cmd_id": cid,
+                                                       "err": "device not connected"}, source="p_io"))
+            assert any(r.get("event") == "io_not_executed" for r in audit.read_raw_dicts())
+            assert adapter.context.lamp_state is False
+        else:
+            adapter.handle_event(make_event("io_ack", {"cmd": "lamp", "ok": True, "cmd_id": cid}, source="p_io"))
+            assert any(r.get("event") == "io_executed" and r.get("cmd_id") == cid for r in audit.read_raw_dicts())

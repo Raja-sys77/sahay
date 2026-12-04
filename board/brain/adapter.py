@@ -35,6 +35,9 @@ from board.policy.engine import decide
 
 logger = logging.getLogger("sahay.brain")
 
+# Audit result for a device command the brain has sent but no device has acknowledged yet.
+SENT_AWAITING_ACK = "sent; awaiting device ack"
+
 _RULE_NUM_RE = re.compile(r"Rule\s+(\d+)")
 ACK_TIMEOUT_S = 1.0
 
@@ -184,6 +187,13 @@ class BrainAdapter:
             ts=self._wall_clock(),
         )
         self._enqueue(self.gesture_cmd_q, cmd)
+
+    def _device_spoken(self, text: str, prompt_id: Optional[str]) -> Tuple[str, Optional[str]]:
+        """What to say after sending a device command. Without the ESP32 hub nothing will happen,
+        so SAHAY must not say "Turning on the light"."""
+        if self.context.esp32_connected:
+            return text, prompt_id
+        return self.prompts.render("failed"), "failed"
 
     def _send_lamp(
         self,
@@ -516,7 +526,8 @@ class BrainAdapter:
             if rule_num == 4 and not on:
                 self.context.set_manual_hold(now)
             if spoken_text:
-                self._send_say(spoken_text, prompt_id=plan.prompt_id, plan_id=plan.plan_id, tier=plan.tier, now=now)
+                spoken_text, say_id = self._device_spoken(spoken_text, plan.prompt_id)
+                self._send_say(spoken_text, prompt_id=say_id, plan_id=plan.plan_id, tier=plan.tier, now=now)
             self.audit.log_record(
                 AuditRecord(
                     ts=_iso_now(self._wall_clock()),
@@ -525,8 +536,9 @@ class BrainAdapter:
                     tier=plan.tier,
                     action=action,
                     confirmed_by="voice" if rule_num == 4 else "none",
-                    executed=True,
-                    result="ok",
+                    # The device's own io_ack is audited separately (io_executed / io_not_executed).
+                    executed=False,
+                    result=SENT_AWAITING_ACK,
                     policy_version=plan.policy_version,
                     rule=rule_num,
                     zone=located.zone,
@@ -541,7 +553,8 @@ class BrainAdapter:
             self._send_ir(code, plan_id=plan.plan_id, tier=plan.tier, now=now)
             self._send_ring("confirmed")
             if spoken_text:
-                self._send_say(spoken_text, prompt_id=plan.prompt_id, plan_id=plan.plan_id, tier=plan.tier, now=now)
+                spoken_text, say_id = self._device_spoken(spoken_text, plan.prompt_id)
+                self._send_say(spoken_text, prompt_id=say_id, plan_id=plan.plan_id, tier=plan.tier, now=now)
             self._send_ring("idle")
             self.audit.log_record(
                 AuditRecord(
@@ -551,8 +564,8 @@ class BrainAdapter:
                     tier=plan.tier,
                     action=action,
                     confirmed_by="voice" if plan.self_confirmed else "none",
-                    executed=True,
-                    result="ok",
+                    executed=False,
+                    result=SENT_AWAITING_ACK,
                     policy_version=plan.policy_version,
                     rule=rule_num,
                     zone=located.zone,
@@ -777,7 +790,14 @@ class BrainAdapter:
 
         if etype == "io_ack":
             self.context.update_from_event(msg, now=t)
-            if not bool(data.get("ok", False)):
+            if bool(data.get("ok", False)):
+                self.audit.log_dict({
+                    "ts": self._wall_clock(),
+                    "event": "io_executed",
+                    "cmd": data.get("cmd"),
+                    "cmd_id": data.get("cmd_id"),
+                })
+            else:
                 # Never record a failed or undeliverable command as done (e.g. --no-esp32).
                 self.audit.log_dict({
                     "ts": self._wall_clock(),
