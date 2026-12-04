@@ -2,7 +2,7 @@
 
 Implements Stage 3 Section 6 F1, Section 10.2, Section 12.3, Section 18.3:
 - Searches upper 60% of each person box padded by 20%
-- YuNet (face_detection_yunet_2023mar.onnx, DET_SCORE=0.8, FACE_MIN_PX=60)
+- YuNet (face_detection_yunet_2022mar.onnx, DET_SCORE=0.8, FACE_MIN_PX=60)
 - SFace (face_recognition_sface_2021dec.onnx, 112x112 alignCrop, 1x128 L2-normalized embedding)
 - Cosine similarity vs enrolled.yaml + config/emb/<id>.npy vectors (FACE_THRESH=0.363)
 - Runs on new person (count increases) or every FACE_RECHECK_S (1 s) while unknown up to
@@ -207,7 +207,7 @@ class FaceRecognizer:
         face_cfg = _cfg_get(vision_cfg, "face", vision_cfg)
 
         self.detector_path: str = str(
-            _cfg_get(face_cfg, "detector", "models/face/face_detection_yunet_2023mar.onnx")
+            _cfg_get(face_cfg, "detector", "models/face/face_detection_yunet_2022mar.onnx")
         )
         self.recognizer_path: str = str(
             _cfg_get(face_cfg, "recognizer", "models/face/face_recognition_sface_2021dec.onnx")
