@@ -52,8 +52,9 @@ from board.capture.frame_source import DEFAULT_SHM_NAME, FrameSource  # noqa: E4
 from board.runtime import operator_inbox  # noqa: E402
 from board.runtime.livestate import FILE_NAME  # noqa: E402
 
-STATIC = Path(__file__).with_name("static")
-STATIC_FILES = {"app.js": "application/javascript", "app.css": "text/css", "index.html": "text/html"}
+DIST = Path(__file__).with_name("dist")  # built by `npm run build` in webapp/ui (committed)
+ASSET_TYPES = {".js": "application/javascript", ".css": "text/css", ".woff2": "font/woff2", ".svg": "image/svg+xml",
+               ".png": "image/png"}
 STATE_STALE_S = 2.0
 FRAME_STALE_S = 2.0
 LIDAR_STALE_S = 2.0
@@ -140,6 +141,57 @@ def command_phrases(config_dir: Path) -> Dict[str, Any]:
         elif rule.get("pattern"):
             phrases.append(str(rule["pattern"]))
     return {"wake": list(cfg.get("wake", []) or []), "phrases": phrases}
+
+
+def app_info(config_dir: Path) -> Dict[str, Any]:
+    commit = "unknown"
+    synced = ROOT / ".synced_commit"  # written by tools/bringup/sync_to_board.sh on the board
+    try:
+        commit = synced.read_text().strip() if synced.exists() else subprocess.check_output(
+            ["git", "-C", str(ROOT), "rev-parse", "--short", "HEAD"], text=True, stderr=subprocess.DEVNULL).strip()
+    except (OSError, subprocess.CalledProcessError):
+        pass
+    return {"platform": board_stats()["platform"], "git_commit": commit, **command_phrases(config_dir)}
+
+
+def enrolled_people(config_dir: Path) -> List[Dict[str, Any]]:
+    """Names, roles and consent dates only. The face signatures (.npy) are never sent."""
+    path = config_dir / "enrolled.yaml"
+    if not path.exists():
+        return []
+    try:
+        data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+    except (OSError, yaml.YAMLError):
+        return []
+    out = []
+    for p in data.get("enrolled", []) or []:
+        emb = p.get("embedding_file")
+        out.append({"id": str(p.get("id")), "name": str(p.get("name") or p.get("label") or p.get("id")),
+                    "role": str(p.get("role") or p.get("label") or "resident"),
+                    "consented_on": p.get("consented_on"),
+                    "has_embedding": bool(emb) and (config_dir / str(emb)).exists()})
+    return out
+
+
+def config_view(config_dir: Path, profile: str = "demo") -> Dict[str, Dict[str, Any]]:
+    """The thresholds SAHAY decides with, read from config/*.yaml (read-only)."""
+    import dataclasses
+
+    from common.config import load_all_configs
+
+    try:
+        cfg = load_all_configs(profile=profile, config_dir=str(config_dir))
+    except Exception as exc:  # shown to the user rather than hidden
+        return {"error": {"detail": str(exc)}}
+    pick = lambda obj, keys: {k: getattr(obj, k) for k in keys if hasattr(obj, k)}  # noqa: E731
+    t = cfg.policy.timings
+    return {
+        f"Policy ({profile} profile)": {**dataclasses.asdict(cfg.policy.thresholds)},
+        "Timings": pick(t, ("HEARTBEAT_S", "DEAD_AFTER_S", "T_BOOT_STABLE", "T_CONFIRM", "CONFLICT_WINDOW_S", "TOKEN_TTL_S")),
+        "Person detector": pick(cfg.vision.person, ("backend", "PERSON_FPS", "PERSON_CONF", "PERSON_NMS", "T_ABSENT")),
+        "Faces": pick(cfg.vision.face, ("detector", "FACE_THRESH", "FACE_MIN_PX", "DET_SCORE", "UNKNOWN_CONFIRM_N")),
+        "Spill": {**pick(cfg.spill, ("SPILL_FPS", "DIFF_T", "AREA_MIN", "PERSIST_S")), "classifier": cfg.spill.classifier.enabled},
+    }
 
 
 # --------------------------------------------------------------------------- camera
@@ -236,11 +288,23 @@ class RuntimeManager:
         if source not in ("camera", "file"):
             raise ValueError("source must be camera or file")
         clean["source"] = source
-        if source == "file":
-            path = (ROOT / str(opts.get("path", ""))).resolve()
+
+        def inside(key: str) -> str:
+            path = (ROOT / str(opts.get(key, ""))).resolve()
             if ROOT not in path.parents or not path.is_file():
-                raise ValueError("path must be an existing file inside the checkout")
-            clean["path"] = str(path.relative_to(ROOT))
+                raise ValueError(f"{key} must be an existing file inside the checkout")
+            return str(path.relative_to(ROOT))
+
+        if source == "file":
+            clean["path"] = inside("path")
+        if opts.get("audio_path"):
+            clean["audio_path"] = inside("audio_path")
+        clean["loop_file"] = bool(opts.get("loop_file", False))
+        backend = opts.get("person_backend")
+        if backend not in (None, "", "tensorrt", "onnxruntime"):
+            raise ValueError("person_backend must be tensorrt or onnxruntime")
+        if backend:
+            clean["person_backend"] = backend
         return clean
 
     def command(self, opts: Dict[str, Any]) -> List[str]:
@@ -248,6 +312,12 @@ class RuntimeManager:
         cmd += [f"--{f.replace('_', '-')}" for f in ("no_esp32", "no_lidar", "no_gesture") if opts[f]]
         if opts["source"] == "file":
             cmd += ["--source", "file", "--path", opts["path"]]
+        if opts.get("audio_path"):
+            cmd += ["--audio-path", opts["audio_path"]]
+        if opts.get("loop_file"):
+            cmd += ["--loop-file"]
+        if opts.get("person_backend"):
+            cmd += ["--person-backend", opts["person_backend"]]
         return cmd
 
     def running(self) -> bool:
@@ -322,7 +392,8 @@ def make_server(log_dir: Path, config_dir: Path, feed: FrameFeed, runtime: Runti
             self.send_response(code)
             self.send_header("Content-Type", ctype)
             self.send_header("Content-Length", str(len(body)))
-            self.send_header("Cache-Control", "no-store")
+            if "Cache-Control" not in (extra or {}):
+                self.send_header("Cache-Control", "no-store")
             self.send_header("X-Content-Type-Options", "nosniff")
             for k, v in (extra or {}).items():
                 self.send_header(k, v)
@@ -359,14 +430,29 @@ def make_server(log_dir: Path, config_dir: Path, feed: FrameFeed, runtime: Runti
             if not self._allowed():
                 return
             path = urlparse(self.path).path
-            if path == "/":
-                html = (STATIC / "index.html").read_text(encoding="utf-8").replace("__SAHAY_TOKEN__", page_token)
+            if path == "/" or path == "/index.html":
+                index = DIST / "index.html"
+                if not index.exists():
+                    self._send(503, "text/plain", b"web app not built: run npm run build in webapp/ui")
+                    return
+                html = index.read_text(encoding="utf-8").replace("__SAHAY_TOKEN__", page_token)
                 extra = {}
                 if not loopback_only:
                     extra["Set-Cookie"] = f"sahay_key={access_key}; HttpOnly; SameSite=Strict; Path=/"
                 self._send(200, "text/html; charset=utf-8", html.encode("utf-8"), extra)
-            elif path.startswith("/static/") and path[8:] in STATIC_FILES:
-                self._send(200, STATIC_FILES[path[8:]] + "; charset=utf-8", (STATIC / path[8:]).read_bytes())
+            elif path.startswith("/assets/"):
+                name = path[len("/assets/"):]
+                f = DIST / "assets" / name
+                if "/" in name or name.startswith(".") or f.suffix not in ASSET_TYPES or not f.is_file():
+                    self._send(404, "text/plain", b"not found")
+                else:
+                    self._send(200, ASSET_TYPES[f.suffix], f.read_bytes(), {"Cache-Control": "public, max-age=31536000, immutable"})
+            elif path == "/api/info":
+                self._json(200, app_info(config_dir))
+            elif path == "/api/people":
+                self._json(200, enrolled_people(config_dir))
+            elif path == "/api/config":
+                self._json(200, config_view(config_dir, read_state(log_dir).get("profile") or "demo"))
             elif path == "/api/state":
                 self._json(200, snapshot(full=True))
             elif path == "/api/audit":

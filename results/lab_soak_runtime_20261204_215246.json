@@ -1,0 +1,72 @@
+{
+  "check": "lab_soak_runtime",
+  "platform": "lab-pc",
+  "utc": "2026-12-04T21:52:46Z",
+  "git_commit": "4269bcc",
+  "command": "board.runtime.main --profile demo --no-esp32 --no-lidar --source file --path vtest.avi --loop-file --audio-path commands_16k.wav --person-backend onnxruntime (started from the web app)",
+  "uptime_s": 12119,
+  "parent_rss_kb": 39024,
+  "children": [
+    {
+      "pid": 312372.0,
+      "uptime_s": 12119.0,
+      "rss_kb": 11204.0,
+      "cpu_pct": 0.0
+    },
+    {
+      "pid": 312373.0,
+      "uptime_s": 12119.0,
+      "rss_kb": 38288.0,
+      "cpu_pct": 0.2
+    },
+    {
+      "pid": 312374.0,
+      "uptime_s": 12119.0,
+      "rss_kb": 37388.0,
+      "cpu_pct": 0.1
+    },
+    {
+      "pid": 312375.0,
+      "uptime_s": 12119.0,
+      "rss_kb": 79628.0,
+      "cpu_pct": 16.1
+    },
+    {
+      "pid": 312376.0,
+      "uptime_s": 12119.0,
+      "rss_kb": 185476.0,
+      "cpu_pct": 0.1
+    },
+    {
+      "pid": 312377.0,
+      "uptime_s": 12119.0,
+      "rss_kb": 205236.0,
+      "cpu_pct": 1905.0
+    },
+    {
+      "pid": 312378.0,
+      "uptime_s": 12119.0,
+      "rss_kb": 175628.0,
+      "cpu_pct": 0.1
+    }
+  ],
+  "live_state": {
+    "safe_idle": false,
+    "cause": null,
+    "heartbeat_age_s": {
+      "p_io": 0.41,
+      "p_capture": 0.89,
+      "p_vision": 0.22,
+      "p_audio": 0.19,
+      "p_gesture": 0.8
+    },
+    "loop_hz": {
+      "p_io": 19.95,
+      "p_capture": 29.93,
+      "p_vision": 9.19,
+      "p_audio": 0.0,
+      "p_gesture": 0.0
+    }
+  },
+  "note": "Single RSS sample at the end (no growth curve). Unattended ~3.4 h, no watchdog_dead. p_vision CPU is onnxruntime on 28 cores; the Jetson uses TensorRT. p_audio loop_hz 0 after the WAV ended."
+}

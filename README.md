@@ -95,12 +95,19 @@ bash tools/bringup/build_engines.sh                      # on the board: TensorR
 Model files are not in git; each `models/*/download.sh` fetches them and checks a pinned SHA-256.
 Licences are quoted in `models/*/LICENSES.md` and `docs/REFERENCES.md`.
 
-Web app (`webapp/`): live camera with detections, LiDAR floor map, conversation, the pending
+Web app (`webapp/`, React + TypeScript UI in `webapp/ui`, built to `webapp/dist`, which is committed so
+the Jetson needs no Node.js; rebuild with `cd webapp/ui && npm install && npm run build`):
+live camera with detections, LiDAR floor map, conversation, the pending
 question, every audited decision, process health and boot checks. It can start and stop the
 runtime, send STOP / resume (same as the physical override) and typed commands, which use the
 speech grammar and the same rules; it cannot answer a Tier 1 question for the resident.
 Loopback only by default (use an SSH tunnel: `ssh -L 8765:127.0.0.1:8765 orin@<jetson-ip>`);
 `--lan` needs the access key it prints.
+
+Lab PC without a board: `python3 -m venv .venv && .venv/bin/pip install -r requirements-pc.txt`, download the
+models, then `tools/lab_check.py person|face|gesture|voice` runs the real modules on sample files, and
+`board.runtime.main --source file --path VIDEO --audio-path WAV --person-backend onnxruntime` runs everything.
+Results from a PC are labelled `"platform": "lab-pc"` and are never Jetson numbers.
 
 Setup and trials, in order: `tools/calibrate_floor.py` (4 tape markers plus a check point),
 `tools/tune_spill.py`, `tools/enroll_face.py` (signed consent required; no images kept),
@@ -115,7 +122,7 @@ common/     config loading and validation, event schemas
 config/     every threshold and setting (YAML)
 tests/      unit and integration tests (fakes live only here)
 tools/      bring-up, calibration, enrolment, tuning, trials, deck images
-webapp/     web app: monitor and operate SAHAY from a browser
+webapp/     web app: Python server (server.py), React UI source (ui/), built UI (dist/)
 models/     download scripts and licences (weights are not committed)
 results/    raw measurement files
 hardware/   KiCad schematic, BOM, wiring
