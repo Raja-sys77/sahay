@@ -1,4 +1,4 @@
-"""Floor pod: Jetson Orin Nano Developer Kit carrier plus RPLIDAR A1M8.
+"""Floor pod: Jetson Orin Nano Developer Kit carrier plus a 2D LiDAR (model TBD; envelope sized from the RPLIDAR A1M8 datasheet until the real unit is measured).
 
 Pod frame: x to the right seen from the front, y toward the rear (cables),
 z up from the floor.
