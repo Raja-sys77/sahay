@@ -335,7 +335,8 @@ class FaceRecognizer:
             self._detector.setInputSize((cw, ch))
             _, faces = self._detector.detect(crop)
         except cv2.error as exc:
-            # Report once per run; this crop gets no face result rather than crashing p_vision.
+            # Report the first failure per run (later ones would repeat every frame); this crop
+            # gets no face result rather than crashing p_vision.
             if not self._detect_fault_sent:
                 self._detect_fault_sent = True
                 self._emit_fault("face_detect_failed", f"crop {cw}x{ch}: {str(exc).strip()[:200]}")
@@ -359,8 +360,14 @@ class FaceRecognizer:
         if best_face is None:
             return None
 
-        aligned = self._recognizer.alignCrop(crop, best_face)
-        feat = self._recognizer.feature(aligned)
+        try:
+            aligned = self._recognizer.alignCrop(crop, best_face)
+            feat = self._recognizer.feature(aligned)
+        except cv2.error as exc:
+            if not self._detect_fault_sent:
+                self._detect_fault_sent = True
+                self._emit_fault("face_embed_failed", f"crop {cw}x{ch}: {str(exc).strip()[:200]}")
+            return None
         return l2_normalize(feat)
 
     def reset_state(self) -> None:

@@ -26,7 +26,7 @@ import time
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Tuple
 
-FRAME_SIZES: List[Tuple[int, int]] = [(320, 240), (640, 480), (1280, 720)]
+FRAME_SIZES: List[Tuple[int, int]] = [(320, 240), (640, 480), (640, 640), (1280, 720)]
 CROP_SIZES: List[Tuple[int, int]] = [(137, 211), (61, 97), (203, 359), (17, 23)]
 
 
@@ -61,6 +61,9 @@ def main(argv: List[str] | None = None) -> int:
     ap.add_argument("--yunet", nargs="+", required=True, help="YuNet ONNX model(s) to check")
     ap.add_argument("--sface", required=True, help="SFace ONNX model")
     ap.add_argument("--image", required=True, help="Any BGR image readable by cv2.imread")
+    ap.add_argument("--sweep", nargs=2, type=int, metavar=("MIN_PX", "MAX_PX"), default=None,
+                    help="also sweep one side from MIN_PX to MAX_PX with the other side fixed at 200 px "
+                         "(width and height separately) to find the smallest size detect() accepts")
     ap.add_argument("--out-dir", default="results")
     args = ap.parse_args(argv)
 
@@ -101,6 +104,20 @@ def main(argv: List[str] | None = None) -> int:
         entry["frame_sizes"] = [_try_detect(cv2, det, img, s) for s in FRAME_SIZES]
         entry["crop_sizes"] = [_try_detect(cv2, det, img, s) for s in CROP_SIZES]
         entry["all_sizes_ok"] = all(r["ok"] for r in entry["frame_sizes"] + entry["crop_sizes"])
+        if args.sweep:
+            lo, hi = args.sweep
+            sweep: Dict[str, Any] = {"fixed_other_side_px": 200}
+            for side in ("width", "height"):
+                rows = []
+                for px in range(lo, hi + 1):
+                    size = (px, 200) if side == "width" else (200, px)
+                    r = _try_detect(cv2, det, img, size)
+                    rows.append({"px": px, "ok": r["ok"], "error": r.get("error")})
+                sweep[side] = rows
+                fails = [r["px"] for r in rows if not r["ok"]]
+                sweep[f"{side}_max_failing_px"] = max(fails) if fails else None
+                sweep[f"{side}_min_ok_px"] = min((r["px"] for r in rows if r["ok"]), default=None)
+            entry["sweep"] = sweep
         out["yunet"].append(entry)
 
     sface: Dict[str, Any] = {"model": os.path.abspath(args.sface), "sha256": _sha256(args.sface)}
