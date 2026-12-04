@@ -116,6 +116,20 @@ class LiveState:
             self._write_failed = True
 
 
+def write_json_atomic(path: str, obj: Any) -> bool:
+    """Write obj as JSON via a temp file + rename, so a reader never sees half a file."""
+    try:
+        os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
+        tmp = path + ".tmp"
+        with open(tmp, "w", encoding="utf-8") as f:
+            json.dump(obj, f, default=str)
+        os.replace(tmp, path)
+        return True
+    except Exception as exc:
+        logger.warning("could not write %s: %s", path, exc)
+        return False
+
+
 def brain_view(adapter: Any, boot: Any) -> Dict[str, Any]:
     """Read-only picture of the decision side."""
     fsm = adapter.fsm
