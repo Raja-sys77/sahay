@@ -209,6 +209,8 @@ class FaceRecognizer:
         self.detector_path: str = str(
             _cfg_get(face_cfg, "detector", "models/face/face_detection_yunet_2022mar.onnx")
         )
+        self.detector_alternatives: List[str] = [str(x) for x in (_cfg_get(face_cfg, "detector_alternatives", ()) or ())]
+        self.detector_used: Optional[str] = None
         self.recognizer_path: str = str(
             _cfg_get(face_cfg, "recognizer", "models/face/face_recognition_sface_2021dec.onnx")
         )
@@ -275,8 +277,9 @@ class FaceRecognizer:
         if self._detector is not None and self._recognizer is not None:
             return
 
-        if not os.path.exists(self.detector_path):
-            detail = f"YuNet detector ONNX not found: {self.detector_path}"
+        candidates = [self.detector_path] + [p for p in self.detector_alternatives if p != self.detector_path]
+        if not any(os.path.exists(p) for p in candidates):
+            detail = f"YuNet detector ONNX not found: {', '.join(candidates)}"
             self._emit_fault("model_missing", detail)
             raise FileNotFoundError(detail)
         if not os.path.exists(self.recognizer_path):
@@ -301,23 +304,38 @@ class FaceRecognizer:
                 backend_id = cv2.dnn.DNN_BACKEND_DEFAULT
                 target_id = cv2.dnn.DNN_TARGET_CPU
 
-        self._detector = cv2.FaceDetectorYN.create(
-            self.detector_path,
-            "",
-            (320, 320),
-            score_threshold=self.det_score,
-            nms_threshold=0.3,
-            top_k=50,
-            backend_id=backend_id,
-            target_id=target_id,
-        )
+        # A YuNet file can load on an OpenCV build and still fail on its first detect(), so each
+        # candidate must run one detection on a blank frame before it is used.
+        rejected = []
+        for path in candidates:
+            if not os.path.exists(path):
+                rejected.append(f"{os.path.basename(path)}: missing")
+                continue
+            try:
+                det = cv2.FaceDetectorYN.create(path, "", (320, 320), score_threshold=self.det_score,
+                                                nms_threshold=0.3, top_k=50, backend_id=backend_id,
+                                                target_id=target_id)
+                det.setInputSize((320, 240))
+                det.detect(np.zeros((240, 320, 3), dtype=np.uint8))
+            except cv2.error as exc:
+                rejected.append(f"{os.path.basename(path)}: {str(exc).strip().splitlines()[-1][:120]}")
+                continue
+            self._detector, self.detector_used = det, path
+            break
+        if self._detector is None:
+            detail = f"no YuNet detector runs on OpenCV {cv2.__version__}: {'; '.join(rejected)}"
+            self._emit_fault("face_detector_unusable", detail)
+            raise RuntimeError(detail)
+        if rejected:
+            logger.warning("face detector %s chosen on OpenCV %s; rejected: %s",
+                           os.path.basename(self.detector_used), cv2.__version__, "; ".join(rejected))
         self._recognizer = cv2.FaceRecognizerSF.create(
             self.recognizer_path,
             "",
             backend_id=backend_id,
             target_id=target_id,
         )
-        logger.info("Loaded YuNet + SFace models (backend=%s)", self.backend)
+        logger.info("Loaded YuNet (%s) + SFace models (backend=%s)", os.path.basename(self.detector_used), self.backend)
 
     def _extract_face_embedding(self, crop: np.ndarray) -> Optional[np.ndarray]:
         """Detect largest qualifying face in BGR crop and return L2-normalized 128-d embedding."""

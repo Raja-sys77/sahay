@@ -50,3 +50,8 @@ docs/private/
 
 # runtime lock file
 BOARD_LOCK
+
+# Downloaded model files (fetched by models/*/download.sh; never committed)
+models/vosk/vosk-model-*/
+models/piper/*.onnx.json
+.venv/

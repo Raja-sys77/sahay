@@ -13,6 +13,8 @@ face:
   # 2022mar, not 2023mar: on the board's JetPack OpenCV 4.5.4, 2023mar's detect() fails at
   # every size (results/face_model_compat_20261204_0628.json). See models/face/LICENSES.md.
   detector: models/face/face_detection_yunet_2022mar.onnx
+  # used only if the detector above cannot run on this OpenCV (lab PCs with OpenCV >= 4.8)
+  detector_alternatives: [models/face/face_detection_yunet_2023mar.onnx]
   recognizer: models/face/face_recognition_sface_2021dec.onnx
   backend: cpu
   DET_SCORE: 0.8

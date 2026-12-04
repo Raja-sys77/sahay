@@ -399,3 +399,42 @@ def test_face_detect_error_becomes_one_fault_not_a_crash(monkeypatch):
     assert rec._extract_face_embedding(crop) is None
     faults = [e for e in rec.events() if e["type"] == "fault"]
     assert [f["data"]["what"] for f in faults] == ["face_detect_failed"]
+
+
+def test_face_detector_is_chosen_by_a_real_detect_and_logged(monkeypatch, tmp_path):
+    """A YuNet file can load and still fail on its first detect() on a given OpenCV build
+    (2023mar on the Jetson's 4.5.4, 2022mar on 4.11). The first candidate that runs a detection
+    is used; if none does, start-up fails loudly."""
+    import cv2
+
+    from board.vision.face import FaceRecognizer
+
+    a, b = tmp_path / "a.onnx", tmp_path / "b.onnx"
+    a.write_bytes(b"x")
+    b.write_bytes(b"x")
+
+    class _Det:
+        def __init__(self, path):
+            self.path = path
+
+        def setInputSize(self, size):
+            pass
+
+        def detect(self, img):
+            if self.path.endswith("a.onnx"):
+                raise cv2.error("Layer with requested id=-1 not found")
+            return 1, None
+
+    monkeypatch.setattr(cv2.FaceDetectorYN, "create", lambda path, *a, **k: _Det(path))
+    monkeypatch.setattr(cv2.FaceRecognizerSF, "create", lambda *a, **k: object())
+    cfg = {"vision": {"face": {"detector": str(a), "detector_alternatives": [str(b)],
+                               "recognizer": str(a)}}}
+    rec = FaceRecognizer(cfg)
+    rec._init_models()
+    assert rec.detector_used == str(b)
+
+    cfg["vision"]["face"]["detector_alternatives"] = []
+    rec = FaceRecognizer(cfg)
+    with pytest.raises(RuntimeError, match="no YuNet detector runs"):
+        rec._init_models()
+    assert any(e["data"]["what"] == "face_detector_unusable" for e in rec.events())

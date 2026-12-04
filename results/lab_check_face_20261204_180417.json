@@ -1,0 +1,49 @@
+{
+  "check": "lab_check_face",
+  "platform": "lab-pc",
+  "utc": "2026-12-04T18:04:17Z",
+  "host": "magiclab3",
+  "machine": "x86_64",
+  "git_commit": "60ed041",
+  "enrolled": 0,
+  "face_thresh": 0.363,
+  "inputs": [
+    {
+      "file": "docs/private/test_media/messi5.jpg",
+      "person_boxes": [
+        [
+          67,
+          62,
+          409,
+          275
+        ],
+        [
+          5,
+          208,
+          53,
+          53
+        ],
+        [
+          0,
+          78,
+          54,
+          103
+        ],
+        [
+          56,
+          205,
+          50,
+          56
+        ]
+      ],
+      "face_results": [],
+      "faults": [
+        {
+          "proc": "vision.face",
+          "what": "face_detect_failed",
+          "detail": "crop 548x231: OpenCV(4.11.0) /io/opencv/modules/dnn/src/net_impl.cpp:279: error: (-204:Requested object was not found) Layer with requested id=-1 not found in function 'getLayerData'"
+        }
+      ]
+    }
+  ]
+}

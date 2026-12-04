@@ -1,0 +1,41 @@
+{
+  "check": "lab_check_gesture",
+  "platform": "lab-pc",
+  "utc": "2026-12-04T18:04:07Z",
+  "host": "magiclab3",
+  "machine": "x86_64",
+  "git_commit": "60ed041",
+  "stable_n": 5,
+  "inputs": [
+    {
+      "file": "docs/private/test_media/thumbs_up.jpg",
+      "mediapipe_label": "Thumb_Up",
+      "mediapipe_score": 0.733,
+      "confirm_inputs": [
+        {
+          "channel": "gesture",
+          "value": "yes",
+          "conf": 0.7342
+        }
+      ]
+    },
+    {
+      "file": "docs/private/test_media/thumbs_down.jpg",
+      "mediapipe_label": "Thumb_Down",
+      "mediapipe_score": 0.841,
+      "confirm_inputs": []
+    },
+    {
+      "file": "docs/private/test_media/victory.jpg",
+      "mediapipe_label": "Victory",
+      "mediapipe_score": 0.93,
+      "confirm_inputs": []
+    },
+    {
+      "file": "docs/private/test_media/pointing_up.jpg",
+      "mediapipe_label": "Pointing_Up",
+      "mediapipe_score": 0.811,
+      "confirm_inputs": []
+    }
+  ]
+}

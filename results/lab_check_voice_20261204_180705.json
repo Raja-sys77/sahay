@@ -1,0 +1,64 @@
+{
+  "check": "lab_check_voice",
+  "platform": "lab-pc",
+  "utc": "2026-12-04T18:07:05Z",
+  "host": "magiclab3",
+  "machine": "x86_64",
+  "git_commit": "60ed041",
+  "asr_min_conf": 0.6,
+  "note": "Piper inputs are machine speech: they check the code path, not accuracy on human voices.",
+  "inputs": [
+    {
+      "input": "Piper TTS: 'sa hay lights on'",
+      "mode": "wake",
+      "events": [
+        {
+          "intent": "lamp",
+          "slots": {
+            "on": true
+          },
+          "text": "sa hay lights on",
+          "conf": 1.0
+        }
+      ],
+      "ignored": 0
+    },
+    {
+      "input": "Piper TTS: 'sa hay, lights off'",
+      "mode": "wake",
+      "events": [],
+      "ignored": 1
+    },
+    {
+      "input": "Piper TTS: 'sa hay set the AC to twenty four'",
+      "mode": "wake",
+      "events": [],
+      "ignored": 0
+    },
+    {
+      "input": "Piper TTS: 'sa hay what is the temperature'",
+      "mode": "wake",
+      "events": [
+        {
+          "intent": "ask_temp",
+          "slots": {},
+          "text": "sa hay what is the temperature",
+          "conf": 1.0
+        }
+      ],
+      "ignored": 0
+    },
+    {
+      "input": "Piper TTS: 'hello, how are you today'",
+      "mode": "wake",
+      "events": [],
+      "ignored": 1
+    },
+    {
+      "input": "Piper TTS: 'the lights are on in the kitchen'",
+      "mode": "wake",
+      "events": [],
+      "ignored": 2
+    }
+  ]
+}

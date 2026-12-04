@@ -178,18 +178,25 @@ def run_capture(
     frame_mode: str = "camera",
     frame_path: Optional[str] = None,
     shm_name: str = DEFAULT_SHM_NAME,
+    audio_path: Optional[str] = None,
+    loop_file: bool = False,
 ) -> None:
-    """Process p_capture main loop."""
+    """Process p_capture main loop.
+
+    audio_path: a 16 kHz mono WAV replayed at real time instead of the microphone (lab tests).
+    loop_file: replay a video file from the start when it ends (lab tests)."""
     proc_name = "p_capture"
     hb_s = cfg.policy.timings.HEARTBEAT_S
     svc = CaptureService(
         {
             "frame_mode": frame_mode,
             "frame_path": frame_path,
-            "audio_mode": "device" if frame_mode == "camera" else "file",
+            "audio_mode": "file" if audio_path else "device",
+            "audio_path": audio_path,
+            "loop_file": loop_file,
             "shm_name": shm_name,
             "acquire_lock": False,
-            "enable_audio": frame_mode == "camera",
+            "enable_audio": bool(audio_path) or frame_mode == "camera",
             "camera": cfg.io.camera,
             "audio_in": cfg.io.audio_in,
         },
@@ -289,8 +296,9 @@ def run_vision(
         seq,
         "engines_loaded",
         True,
-        "person={} face=loaded spill_classifier={}".format(
+        "person={} face={} spill_classifier={}".format(
             person_det.backend,
+            os.path.basename(str(getattr(face_rec, "detector_used", None) or "loaded")),
             spill_det.classifier._backend if spill_det.classifier.enabled else "disabled in config",
         ),
     )

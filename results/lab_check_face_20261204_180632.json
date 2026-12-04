@@ -1,0 +1,98 @@
+{
+  "check": "lab_check_face",
+  "platform": "lab-pc",
+  "utc": "2026-12-04T18:06:32Z",
+  "host": "magiclab3",
+  "machine": "x86_64",
+  "git_commit": "60ed041",
+  "face_detector_used": "models/face/face_detection_yunet_2023mar.onnx",
+  "enrolled_from": [
+    {
+      "file": "docs/private/test_media/lfw/President_Barack_Obama.jpg",
+      "used": true,
+      "det_score": 0.95
+    },
+    {
+      "enroll_drop_farthest": 0
+    }
+  ],
+  "gallery_size": 1,
+  "face_thresh": 0.363,
+  "inputs": [
+    {
+      "file": "docs/private/test_media/lfw/Official_portrait_of_Barack_Obama.jpg",
+      "person_boxes": [
+        [
+          23,
+          102,
+          682,
+          850
+        ]
+      ],
+      "face_results": [
+        {
+          "label": "resident",
+          "person_id": "lab_person",
+          "name": "lab person",
+          "score": 0.7993,
+          "zone": null,
+          "checks": 1
+        }
+      ],
+      "faults": []
+    },
+    {
+      "file": "docs/private/test_media/lfw/Joe_Biden_presidential_portrait.jpg",
+      "person_boxes": [
+        [
+          7,
+          89,
+          761,
+          864
+        ]
+      ],
+      "face_results": [
+        {
+          "label": "unknown",
+          "person_id": null,
+          "name": null,
+          "score": 0.1408,
+          "zone": null,
+          "checks": 3
+        }
+      ],
+      "faults": []
+    },
+    {
+      "file": "docs/private/test_media/messi5.jpg",
+      "person_boxes": [
+        [
+          67,
+          62,
+          409,
+          275
+        ],
+        [
+          5,
+          208,
+          53,
+          53
+        ],
+        [
+          0,
+          78,
+          54,
+          103
+        ],
+        [
+          56,
+          205,
+          50,
+          56
+        ]
+      ],
+      "face_results": [],
+      "faults": []
+    }
+  ]
+}

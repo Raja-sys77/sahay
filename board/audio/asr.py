@@ -454,8 +454,10 @@ class ASREngine:
         # Vosk silently drops grammar words its model does not know (e.g. "sahay" in the small
         # en-us model), so a wake word could never fire. Refuse to start instead: p_audio then
         # reports init_failed and the vosk_loaded boot check fails loudly.
+        # vosk 0.3.45 names it Model.vosk_model_find_word (returns -1 for an unknown word).
+        find_word = getattr(self._model, "vosk_model_find_word", None) or getattr(self._model, "find_word")
         missing = sorted({
-            w for p in self.phrases if p != "[unk]" for w in p.split() if self._model.find_word(w) < 0
+            w for p in self.phrases if p != "[unk]" for w in p.split() if find_word(w) < 0
         })
         if missing:
             raise RuntimeError(f"grammar words not in the Vosk model vocabulary ({model_dir.name}): {missing}")

@@ -60,7 +60,7 @@ def test_run_audio_starts_with_the_real_asr_start(monkeypatch, tmp_path):
         def __init__(self, path):
             pass
 
-        def find_word(self, word):
+        def vosk_model_find_word(self, word):
             return 1  # every grammar word known; the vocabulary check itself is tested elsewhere
 
     vosk.Model = _Model
@@ -225,7 +225,7 @@ def test_asr_refuses_grammar_words_missing_from_the_vosk_model(monkeypatch, tmp_
         def __init__(self, path):
             pass
 
-        def find_word(self, word):
+        def vosk_model_find_word(self, word):
             return -1 if word == "sahay" else 1
 
     vosk = types.ModuleType("vosk")
