@@ -15,8 +15,10 @@ commands while in `safe_idle`.
 
 from __future__ import annotations
 import logging
+import os
 import queue
 import time
+from collections import deque
 from typing import Any, Dict, List, Optional, Tuple
 
 from common.config import AllConfigs, load_all_configs
@@ -32,7 +34,7 @@ from board.audit.log import AuditLogger, daily_log_path
 from board.brain.adapter import BrainAdapter
 from board.capture.frame_source import DEFAULT_SHM_NAME, FrameSource
 from board.capture.service import CaptureService
-from board.runtime.livestate import LiveState, brain_view
+from board.runtime.livestate import LiveState, brain_view, write_json_atomic
 from board.runtime.selftest import BOOT_CHECKS, BootSelfTest
 from board.runtime.watchdog import Watchdog
 
@@ -582,6 +584,7 @@ def run_io(
     stop_event: Any,
     enable_lidar: bool = True,
     enable_esp32: bool = True,
+    log_dir: str = "logs",
 ) -> None:
     """Process p_io main loop (ESP32 serial link + LiDAR) with TokenAuthority.
 
@@ -629,6 +632,7 @@ def run_io(
                 esp_mod.stop()
             return
     pong_reported = False
+    last_view = 0.0
 
     last_hb = time.monotonic()
     ticks = 0
@@ -674,6 +678,12 @@ def run_io(
                 lidar_mod.step()
                 for ev in lidar_mod.events():
                     _put_event(events_q, ev)
+                if time.monotonic() - last_view >= 0.25:  # display only, for the web app
+                    last_view = time.monotonic()
+                    lv = lidar_mod.view()
+                    if lv is not None:
+                        lv["at"] = time.time()
+                        write_json_atomic(os.path.join(log_dir, "lidar_view.json"), lv)
             ticks += 1
 
             now_mono = time.monotonic()
@@ -775,16 +785,31 @@ def run_brain(
     # queue and would look stale. After a brain gap longer than half of DEAD_AFTER_S, the
     # watchdog waits that long again so the backlog is read before anyone is declared dead.
     stall_s = cfg.policy.timings.DEAD_AFTER_S / 2.0
+    # Requests from the web app (board/runtime/operator_inbox.py) become ordinary events here.
+    from board.runtime import operator_inbox
+
+    operator_events: deque = deque()
+    last_inbox_check = t_boot
     last_loop_mono = t_boot
     wd_grace_until = t_boot
     announced_ready = False
 
     try:
         while not stop_event.is_set():
-            try:
-                msg = events_q.get(timeout=0.1)
-            except queue.Empty:
-                msg = None
+            if time.monotonic() - last_inbox_check >= 0.25:
+                last_inbox_check = time.monotonic()
+                for _name, req in operator_inbox.drain(log_dir):
+                    op_event, op_audit = operator_inbox.to_event(req, cfg.commands)
+                    audit.log_dict(op_audit)
+                    if op_event is not None:
+                        operator_events.append(op_event)
+            if operator_events:
+                msg = operator_events.popleft()
+            else:
+                try:
+                    msg = events_q.get(timeout=0.1)
+                except queue.Empty:
+                    msg = None
 
             now_mono = time.monotonic()
             loop_gap = now_mono - last_loop_mono

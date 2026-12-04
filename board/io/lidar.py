@@ -508,6 +508,30 @@ class LidarProcessor:
 
         return list(self._events[start_idx:])
 
+    def view(self) -> Optional[Dict[str, Any]]:
+        """Display-only picture of the last scan for the web app (never used for a decision)."""
+        if self.last_bins is None:
+            return None
+
+        def _clean(arr: Optional[np.ndarray]) -> Optional[List[Optional[float]]]:
+            if arr is None:
+                return None
+            return [None if not np.isfinite(v) else round(float(v), 1) for v in arr]
+
+        return {
+            "bins_mm": _clean(self.last_bins),
+            "reference_mm": _clean(self.ref_bins),
+            "range_mm": self.lidar_range_mm,
+            "clusters": [
+                {"x_mm": round(float(c["centroid_xy"][0]), 1), "y_mm": round(float(c["centroid_xy"][1]), 1),
+                 "width_mm": round(float(c["width_mm"]), 1)}
+                for c in self.last_clusters
+            ],
+            "present": bool(self._present_state),
+            "sectors_deg": {k: list(v) for k, v in self.zone_for_sector.items()},
+            "model": self.model,
+        }
+
     def step(self, now: Optional[float] = None) -> None:
         """Pull one scan from the connected LiDAR driver and process it."""
         if not self.enabled or self._scan_iter is None:
