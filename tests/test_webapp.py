@@ -93,8 +93,16 @@ def test_server_is_loopback_only_and_leaves_the_frame_memory(tmp_path):
         status, body = _req(server, "/api/state")
         assert status == 200 and json.loads(body)["state"]["live"] is False
         assert _req(server, "/api/state", headers={"Host": "attacker.example"})[0] == 403
-        assert _req(server, "/static/app.js")[0] == 200
-        assert _req(server, "/static/../server.py")[0] == 404
+        asset = next((dashboard.DIST / "assets").glob("*.js")).name
+        assert _req(server, f"/assets/{asset}")[0] == 200
+        assert _req(server, "/assets/../server.py")[0] == 404
+        assert _req(server, "/assets/..%2fserver.py")[0] == 404
+        status, body = _req(server, "/api/info")
+        assert status == 200 and json.loads(body)["platform"] in ("lab-pc", "jetson")
+        status, body = _req(server, "/api/people")
+        assert status == 200 and all("embedding" not in json.dumps(p).replace("has_embedding", "") for p in json.loads(body))
+        status, body = _req(server, "/api/config")
+        assert status == 200 and "Timings" in json.loads(body)
         status, body = _req(server, "/video", read=4000)
         assert status == 200 and b"image/jpeg" in body
         status, body = _req(server, "/api/commands")
@@ -144,7 +152,10 @@ def test_runtime_manager_checks_options_and_builds_the_command(tmp_path):
     rm = dashboard.RuntimeManager(tmp_path, python="python3")
     opts = rm.check_options({"profile": "demo", "no_esp32": True, "no_lidar": True})
     assert rm.command(opts) == ["python3", "-m", "board.runtime.main", "--profile", "demo", "--no-esp32", "--no-lidar"]
-    for bad in ({"profile": "x"}, {"source": "rtsp"}, {"source": "file", "path": "/etc/passwd"},
+    opts = rm.check_options({"person_backend": "onnxruntime", "loop_file": True, "source": "file", "path": "README.md"})
+    assert rm.command(opts)[-5:] == ["--path", "README.md", "--loop-file", "--person-backend", "onnxruntime"]
+    for bad in ({"profile": "x"}, {"source": "rtsp"}, {"source": "file", "path": "/etc/passwd"}, {"person_backend": "cuda"},
+                {"audio_path": "/etc/hosts"},
                 {"source": "file", "path": "../outside.mp4"}):
         try:
             rm.check_options(bad)

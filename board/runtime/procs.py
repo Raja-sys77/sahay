@@ -852,8 +852,8 @@ def run_brain(
                             # A failed check is final until restart (record() keeps it failed).
                             logger.error("Boot self-test failed: %s (%s)", data["check"], data["detail"])
                             adapter.enter_safe_idle(f"self_test_failed:{data['check']}", now=now_mono)
+                live.on_event(msg)  # first, so what was heard is listed before SAHAY's reply to it
                 adapter.handle_event(msg, now=now_mono)
-                live.on_event(msg)
 
             if (now_mono - last_wd_check) >= 0.5 and now_mono >= wd_grace_until:
                 last_wd_check = now_mono

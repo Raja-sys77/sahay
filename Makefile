@@ -5,10 +5,12 @@ test:
 
 check:
 	python3 -m pytest -q
-	@# *.html is skipped by the word scan below only because the HTML input attribute "placeholder" is not fake data.
+	@# Word scan: the input attribute placeholder="..." / ::placeholder is allowed (not fake data); *.html and the
+	@# built or third-party web bundles (webapp/dist, webapp/ui/node_modules) are skipped. webapp/ui/src is scanned.
 	@dirs=$$(for d in board tools firmware training webapp; do [ -d "$$d" ] && printf "%s " "$$d"; done); \
 	if [ -n "$$dirs" ]; then \
-		if grep -rnE --exclude-dir=__pycache__ --exclude-dir=.pio --exclude='*.pyc' --exclude='*.html' '\b(fake|mock|simulate|simulated|synthetic|placeholder|dummy)\b|time\.sleep|from tests|import tests' $$dirs; then \
+		if grep -rnE --exclude-dir=__pycache__ --exclude-dir=.pio --exclude-dir=dist --exclude-dir=node_modules --exclude='*.pyc' --exclude='*.html' '\b(fake|mock|simulate|simulated|synthetic|placeholder|dummy)\b|time\.sleep|from tests|import tests' $$dirs \
+			| grep -vE ' placeholder=|::placeholder'; then \
 			echo "FAIL: banned pattern found in $$dirs"; exit 1; \
 		fi; \
 	fi

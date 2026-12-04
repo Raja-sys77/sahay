@@ -55,3 +55,6 @@ BOARD_LOCK
 models/vosk/vosk-model-*/
 models/piper/*.onnx.json
 .venv/
+
+# web app build tooling (the built webapp/dist is committed)
+webapp/ui/node_modules/
