@@ -471,3 +471,12 @@ def test_slow_model_load_does_not_latch_watchdog_dead(tmp_path):
         t.join(timeout=3.0)
     assert not any(r.get("action") == "enter_safe_idle" and "watchdog_dead" in str(r.get("result")) for r in _audit(tmp_path))
     assert "idle" in rings
+
+
+def test_board_lock_stays_inside_this_checkout():
+    """Jetson rule: the Stage 3 copy must not create files outside its own folder."""
+    from pathlib import Path
+
+    from board.capture.frame_source import DEFAULT_LOCK_PATH
+
+    assert Path(DEFAULT_LOCK_PATH) == Path(__file__).resolve().parents[1] / "BOARD_LOCK"
