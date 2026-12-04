@@ -1,13 +1,12 @@
 # Face Detection & Recognition Model Licenses & Provenance
 
-## 1. YuNet Face Detector (`face_detection_yunet_2023mar.onnx`)
-- **Upstream Repository**: https://github.com/opencv/opencv_zoo/tree/main/models/face_detection_yunet
-- **Download URL**: https://github.com/opencv/opencv_zoo/raw/main/models/face_detection_yunet/face_detection_yunet_2023mar.onnx
-- **SHA-256**: `8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4`
-- **Size**: 232,589 bytes (~227 KB)
-- **License**: MIT License (`MIT`)
-- **Attribution**: OpenCV Zoo / Shiqi Yu (libfacedetection)
-- **Terms Summary**: Permissive commercial and competition use permitted under MIT License.
+## 1. YuNet Face Detector (`face_detection_yunet_2022mar.onnx`)
+- **Upstream Repository**: https://github.com/opencv/opencv_zoo/tree/c97242ce7f2a554e288b50eabd9f5df957e78801/models/face_detection_yunet
+- **Download URL** (pinned commit; the file was removed from `main` in `f12e127`, 2023-06-06): https://media.githubusercontent.com/media/opencv/opencv_zoo/c97242ce7f2a554e288b50eabd9f5df957e78801/models/face_detection_yunet/face_detection_yunet_2022mar.onnx
+- **SHA-256**: `50ef07f702a31741ca46a4c0d947773b64143b9362780237bf0d427d6c79bab7`
+- **Size**: 345,478 bytes
+- **License**: MIT. The `LICENSE` file in that folder (identical at the pinned commit and on `main`, read 2026-12-04) begins: "MIT License / Copyright (c) 2020 Shiqi Yu" and grants permission "to use, copy, modify, merge, publish, distribute, sublicense, and/or sell" copies, provided the copyright and permission notice are kept.
+- **Why 2022mar and not 2023mar** (spec §17 names 2023mar): on the Jetson (JetPack 6.2, system OpenCV 4.5.4, which we must not upgrade), `cv2.FaceDetectorYN.create` with `face_detection_yunet_2023mar.onnx` fails with `eltwise_layer.cpp:247: (-215:Assertion failed) inputs[vecIdx][j] == inputs[i][j]` at 640x480, and also fails at 640x640. `face_detection_yunet_2022mar.onnx` loads and runs `detect()` at 320x240, 640x480 and 1280x720 on the same board. Checked 2026-12-04 over SSH; detection quality on live faces is not yet measured.
 
 ## 2. SFace Face Recognition (`face_recognition_sface_2021dec.onnx`)
 - **Upstream Repository**: https://github.com/opencv/opencv_zoo/tree/main/models/face_recognition_sface

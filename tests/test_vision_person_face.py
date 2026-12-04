@@ -42,7 +42,7 @@ def _base_vision_cfg() -> dict:
             "COUNT_MEDIAN_N": 5,
         },
         "face": {
-            "detector": "models/face/face_detection_yunet_2023mar.onnx",
+            "detector": "models/face/face_detection_yunet_2022mar.onnx",
             "recognizer": "models/face/face_recognition_sface_2021dec.onnx",
             "backend": "cpu",
             "DET_SCORE": 0.8,
