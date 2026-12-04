@@ -1,0 +1,441 @@
+=== UTC Timestamp ===
+Friday 04 December 2026 03:50:05 AM UTC
+=== PlatformIO Version ===
+PlatformIO Core, version 6.2.0
+=== PlatformIO Build ===
+Processing esp32dev (platform: espressif32; board: esp32dev; framework: arduino)
+--------------------------------------------------------------------------------
+Verbose mode can be enabled via `-v, --verbose` option
+CONFIGURATION: https://docs.platformio.org/page/boards/espressif32/esp32dev.html
+PLATFORM: Espressif 32 (9.0.0) > Espressif ESP32 Dev Module
+HARDWARE: ESP32 240MHz, 320KB RAM, 4MB Flash
+DEBUG: Current (cmsis-dap) External (cmsis-dap, esp-bridge, esp-prog, iot-bus-jtag, jlink, minimodule, olimex-arm-usb-ocd, olimex-arm-usb-ocd-h, olimex-arm-usb-tiny-h, olimex-jtag-tiny, tumpa)
+PACKAGES: 
+ - framework-arduinoespressif32 @ 4.40000.0 (4.0.0) 
+ - framework-arduinoespressif32-esp32-libs @ 4.0.0 
+ - tool-esptool @ 2.50400.0 (5.4.0) 
+ - tool-riscv32-esp-elf-gdb @ 12.1.0+20221002 
+ - tool-xtensa-esp-elf-gdb @ 12.1.0+20221002 
+ - toolchain-riscv32-esp @ 15.2.0+20251204 
+ - toolchain-xtensa-esp-elf @ 15.2.0+20251204
+LDF: Library Dependency Finder -> https://bit.ly/configure-pio-ldf
+LDF Modes: Finder ~ chain, Compatibility ~ soft
+Found 51 compatible libraries
+Scanning dependencies...
+Dependency Graph
+|-- IRremoteESP8266 @ 2.9.0
+|-- Adafruit BME280 Library @ 2.3.0
+|-- Adafruit Unified Sensor @ 1.1.15
+|-- FastLED @ 3.10.10
+|-- ArduinoJson @ 7.4.3
+|-- LittleFS @ 4.0.0
+|-- Wire @ 4.0.0
+Building in release mode
+Compiling .pio/build/esp32dev/src/main.cpp.o
+Building .pio/build/esp32dev/bootloader.bin
+Generating partitions .pio/build/esp32dev/partitions.bin
+Compiling .pio/build/esp32dev/lib513/IRremoteESP8266/IRac.cpp.o
+Compiling .pio/build/esp32dev/lib513/IRremoteESP8266/IRrecv.cpp.o
+Compiling .pio/build/esp32dev/lib513/IRremoteESP8266/IRsend.cpp.o
+Compiling .pio/build/esp32dev/lib513/IRremoteESP8266/IRtext.cpp.o
+Compiling .pio/build/esp32dev/lib513/IRremoteESP8266/IRtimer.cpp.o
+Compiling .pio/build/esp32dev/lib513/IRremoteESP8266/IRutils.cpp.o
+Compiling .pio/build/esp32dev/lib513/IRremoteESP8266/ir_Airton.cpp.o
+Compiling .pio/build/esp32dev/lib513/IRremoteESP8266/ir_Airwell.cpp.o
+Compiling .pio/build/esp32dev/lib513/IRremoteESP8266/ir_Aiwa.cpp.o
+Compiling .pio/build/esp32dev/lib513/IRremoteESP8266/ir_Amcor.cpp.o
+Compiling .pio/build/esp32dev/lib513/IRremoteESP8266/ir_Argo.cpp.o
+Compiling .pio/build/esp32dev/lib513/IRremoteESP8266/ir_Arris.cpp.o
+Compiling .pio/build/esp32dev/lib513/IRremoteESP8266/ir_BluestarHeavy.cpp.o
+Compiling .pio/build/esp32dev/lib513/IRremoteESP8266/ir_Bosch.cpp.o
+Compiling .pio/build/esp32dev/lib513/IRremoteESP8266/ir_Bose.cpp.o
+Compiling .pio/build/esp32dev/lib513/IRremoteESP8266/ir_Carrier.cpp.o
+Compiling .pio/build/esp32dev/lib513/IRremoteESP8266/ir_ClimaButler.cpp.o
+Compiling .pio/build/esp32dev/lib513/IRremoteESP8266/ir_Coolix.cpp.o
+Compiling .pio/build/esp32dev/lib513/IRremoteESP8266/ir_Corona.cpp.o
+Compiling .pio/build/esp32dev/lib513/IRremoteESP8266/ir_Daikin.cpp.o
+Compiling .pio/build/esp32dev/lib513/IRremoteESP8266/ir_Delonghi.cpp.o
+Compiling .pio/build/esp32dev/lib513/IRremoteESP8266/ir_Denon.cpp.o
+Compiling .pio/build/esp32dev/lib513/IRremoteESP8266/ir_Dish.cpp.o
+Compiling .pio/build/esp32dev/lib513/IRremoteESP8266/ir_Doshisha.cpp.o
+esptool v5.4.0
+Creating ESP32 image...
+Merged 2 ELF sections.
+Successfully created ESP32 image.
+Compiling .pio/build/esp32dev/lib513/IRremoteESP8266/ir_Ecoclim.cpp.o
+Compiling .pio/build/esp32dev/lib513/IRremoteESP8266/ir_Electra.cpp.o
+Compiling .pio/build/esp32dev/lib513/IRremoteESP8266/ir_EliteScreens.cpp.o
+Compiling .pio/build/esp32dev/lib513/IRremoteESP8266/ir_Epson.cpp.o
+Compiling .pio/build/esp32dev/lib513/IRremoteESP8266/ir_Eurom.cpp.o
+Compiling .pio/build/esp32dev/lib513/IRremoteESP8266/ir_Fujitsu.cpp.o
+Compiling .pio/build/esp32dev/lib513/IRremoteESP8266/ir_GICable.cpp.o
+Compiling .pio/build/esp32dev/lib513/IRremoteESP8266/ir_GlobalCache.cpp.o
+Compiling .pio/build/esp32dev/lib513/IRremoteESP8266/ir_Goodweather.cpp.o
+Compiling .pio/build/esp32dev/lib513/IRremoteESP8266/ir_Gorenje.cpp.o
+Compiling .pio/build/esp32dev/lib513/IRremoteESP8266/ir_Gree.cpp.o
+Compiling .pio/build/esp32dev/lib513/IRremoteESP8266/ir_Haier.cpp.o
+Compiling .pio/build/esp32dev/lib513/IRremoteESP8266/ir_Hitachi.cpp.o
+Compiling .pio/build/esp32dev/lib513/IRremoteESP8266/ir_Inax.cpp.o
+Compiling .pio/build/esp32dev/lib513/IRremoteESP8266/ir_JVC.cpp.o
+Compiling .pio/build/esp32dev/lib513/IRremoteESP8266/ir_Kelon.cpp.o
+Compiling .pio/build/esp32dev/lib513/IRremoteESP8266/ir_Kelvinator.cpp.o
+Compiling .pio/build/esp32dev/lib513/IRremoteESP8266/ir_LG.cpp.o
+Compiling .pio/build/esp32dev/lib513/IRremoteESP8266/ir_Lasertag.cpp.o
+Compiling .pio/build/esp32dev/lib513/IRremoteESP8266/ir_Lego.cpp.o
+Compiling .pio/build/esp32dev/lib513/IRremoteESP8266/ir_Lutron.cpp.o
+Compiling .pio/build/esp32dev/lib513/IRremoteESP8266/ir_MWM.cpp.o
+Compiling .pio/build/esp32dev/lib513/IRremoteESP8266/ir_Magiquest.cpp.o
+Compiling .pio/build/esp32dev/lib513/IRremoteESP8266/ir_Metz.cpp.o
+Compiling .pio/build/esp32dev/lib513/IRremoteESP8266/ir_Midea.cpp.o
+Compiling .pio/build/esp32dev/lib513/IRremoteESP8266/ir_MilesTag2.cpp.o
+Compiling .pio/build/esp32dev/lib513/IRremoteESP8266/ir_Mirage.cpp.o
+Compiling .pio/build/esp32dev/lib513/IRremoteESP8266/ir_Mitsubishi.cpp.o
+Compiling .pio/build/esp32dev/lib513/IRremoteESP8266/ir_MitsubishiHeavy.cpp.o
+Compiling .pio/build/esp32dev/lib513/IRremoteESP8266/ir_Multibrackets.cpp.o
+Compiling .pio/build/esp32dev/lib513/IRremoteESP8266/ir_NEC.cpp.o
+Compiling .pio/build/esp32dev/lib513/IRremoteESP8266/ir_Neoclima.cpp.o
+Compiling .pio/build/esp32dev/lib513/IRremoteESP8266/ir_Nikai.cpp.o
+Compiling .pio/build/esp32dev/lib513/IRremoteESP8266/ir_Panasonic.cpp.o
+Compiling .pio/build/esp32dev/lib513/IRremoteESP8266/ir_Pioneer.cpp.o
+Compiling .pio/build/esp32dev/lib513/IRremoteESP8266/ir_Pronto.cpp.o
+Compiling .pio/build/esp32dev/lib513/IRremoteESP8266/ir_RC5_RC6.cpp.o
+Compiling .pio/build/esp32dev/lib513/IRremoteESP8266/ir_RCMM.cpp.o
+Compiling .pio/build/esp32dev/lib513/IRremoteESP8266/ir_Rhoss.cpp.o
+Compiling .pio/build/esp32dev/lib513/IRremoteESP8266/ir_Samsung.cpp.o
+Compiling .pio/build/esp32dev/lib513/IRremoteESP8266/ir_Sanyo.cpp.o
+Compiling .pio/build/esp32dev/lib513/IRremoteESP8266/ir_Sharp.cpp.o
+Compiling .pio/build/esp32dev/lib513/IRremoteESP8266/ir_Sherwood.cpp.o
+Compiling .pio/build/esp32dev/lib513/IRremoteESP8266/ir_Sony.cpp.o
+Compiling .pio/build/esp32dev/lib513/IRremoteESP8266/ir_Symphony.cpp.o
+Compiling .pio/build/esp32dev/lib513/IRremoteESP8266/ir_Tcl.cpp.o
+Compiling .pio/build/esp32dev/lib513/IRremoteESP8266/ir_Technibel.cpp.o
+Compiling .pio/build/esp32dev/lib513/IRremoteESP8266/ir_Teco.cpp.o
+Compiling .pio/build/esp32dev/lib513/IRremoteESP8266/ir_Teknopoint.cpp.o
+Compiling .pio/build/esp32dev/lib513/IRremoteESP8266/ir_Toshiba.cpp.o
+Compiling .pio/build/esp32dev/lib513/IRremoteESP8266/ir_Toto.cpp.o
+Compiling .pio/build/esp32dev/lib513/IRremoteESP8266/ir_Transcold.cpp.o
+Compiling .pio/build/esp32dev/lib513/IRremoteESP8266/ir_Trotec.cpp.o
+Compiling .pio/build/esp32dev/lib513/IRremoteESP8266/ir_Truma.cpp.o
+Compiling .pio/build/esp32dev/lib513/IRremoteESP8266/ir_Vestel.cpp.o
+Compiling .pio/build/esp32dev/lib513/IRremoteESP8266/ir_Voltas.cpp.o
+Compiling .pio/build/esp32dev/lib513/IRremoteESP8266/ir_Whirlpool.cpp.o
+Compiling .pio/build/esp32dev/lib513/IRremoteESP8266/ir_Whynter.cpp.o
+Compiling .pio/build/esp32dev/lib513/IRremoteESP8266/ir_Wowwee.cpp.o
+Compiling .pio/build/esp32dev/lib513/IRremoteESP8266/ir_Xmp.cpp.o
+Compiling .pio/build/esp32dev/lib513/IRremoteESP8266/ir_York.cpp.o
+Compiling .pio/build/esp32dev/lib513/IRremoteESP8266/ir_Zepeal.cpp.o
+Compiling .pio/build/esp32dev/libcd2/Wire/Wire.cpp.o
+Compiling .pio/build/esp32dev/libfdc/SPI/SPI.cpp.o
+Compiling .pio/build/esp32dev/liba2a/Adafruit BusIO/Adafruit_BusIO_Register.cpp.o
+Compiling .pio/build/esp32dev/liba2a/Adafruit BusIO/Adafruit_GenericDevice.cpp.o
+Compiling .pio/build/esp32dev/liba2a/Adafruit BusIO/Adafruit_I2CDevice.cpp.o
+Compiling .pio/build/esp32dev/liba2a/Adafruit BusIO/Adafruit_SPIDevice.cpp.o
+Compiling .pio/build/esp32dev/lib739/Adafruit Unified Sensor/Adafruit_Sensor.cpp.o
+Compiling .pio/build/esp32dev/libbcd/Adafruit BME280 Library/Adafruit_BME280.cpp.o
+Compiling .pio/build/esp32dev/lib7e6/FS/FS.cpp.o
+Compiling .pio/build/esp32dev/lib7e6/FS/vfs_api.cpp.o
+Compiling .pio/build/esp32dev/lib926/SD/SD.cpp.o
+Compiling .pio/build/esp32dev/lib926/SD/sd_diskio.cpp.o
+Compiling .pio/build/esp32dev/lib926/SD/sd_diskio_crc.c.o
+Compiling .pio/build/esp32dev/lib3c4/Network/NetworkClient.cpp.o
+Compiling .pio/build/esp32dev/lib3c4/Network/NetworkEvents.cpp.o
+Compiling .pio/build/esp32dev/lib3c4/Network/NetworkInterface.cpp.o
+Compiling .pio/build/esp32dev/lib3c4/Network/NetworkManager.cpp.o
+Compiling .pio/build/esp32dev/lib3c4/Network/NetworkServer.cpp.o
+Compiling .pio/build/esp32dev/lib3c4/Network/NetworkUdp.cpp.o
+Compiling .pio/build/esp32dev/libcd9/Hash/HMACBuilder.cpp.o
+Compiling .pio/build/esp32dev/libcd9/Hash/PBKDF2_HMACBuilder.cpp.o
+Compiling .pio/build/esp32dev/libcd9/Hash/SHA1Builder.cpp.o
+Compiling .pio/build/esp32dev/libcd9/Hash/SHA2Builder.cpp.o
+Compiling .pio/build/esp32dev/libcd9/Hash/SHA3Builder.cpp.o
+Compiling .pio/build/esp32dev/lib7c4/Update/HttpsOTAUpdate.cpp.o
+Archiving .pio/build/esp32dev/libfdc/libSPI.a
+Indexing .pio/build/esp32dev/libfdc/libSPI.a
+Compiling .pio/build/esp32dev/lib7c4/Update/Updater.cpp.o
+Compiling .pio/build/esp32dev/lib7c4/Update/UpdaterSHA256.cpp.o
+Compiling .pio/build/esp32dev/lib7c4/Update/UpdaterSHA512.cpp.o
+Compiling .pio/build/esp32dev/lib7c4/Update/Updater_Signing.cpp.o
+Compiling .pio/build/esp32dev/lib5a4/ESPmDNS/ESPmDNS.cpp.o
+Compiling .pio/build/esp32dev/lib8b0/ArduinoOTA/ArduinoOTA.cpp.o
+Archiving .pio/build/esp32dev/lib739/libAdafruit Unified Sensor.a
+Indexing .pio/build/esp32dev/lib739/libAdafruit Unified Sensor.a
+Archiving .pio/build/esp32dev/lib513/libIRremoteESP8266.a
+Compiling .pio/build/esp32dev/lib6af/WiFi/AP.cpp.o
+Archiving .pio/build/esp32dev/libcd2/libWire.a
+Indexing .pio/build/esp32dev/libcd2/libWire.a
+Compiling .pio/build/esp32dev/lib6af/WiFi/STA.cpp.o
+Indexing .pio/build/esp32dev/lib513/libIRremoteESP8266.a
+Compiling .pio/build/esp32dev/lib6af/WiFi/WiFi.cpp.o
+Compiling .pio/build/esp32dev/lib6af/WiFi/WiFiAP.cpp.o
+Archiving .pio/build/esp32dev/libbcd/libAdafruit BME280 Library.a
+Indexing .pio/build/esp32dev/libbcd/libAdafruit BME280 Library.a
+Compiling .pio/build/esp32dev/lib6af/WiFi/WiFiGeneric.cpp.o
+Compiling .pio/build/esp32dev/lib6af/WiFi/WiFiMulti.cpp.o
+Compiling .pio/build/esp32dev/lib6af/WiFi/WiFiSTA.cpp.o
+Archiving .pio/build/esp32dev/liba2a/libAdafruit BusIO.a
+Compiling .pio/build/esp32dev/lib6af/WiFi/WiFiScan.cpp.o
+Indexing .pio/build/esp32dev/liba2a/libAdafruit BusIO.a
+Compiling .pio/build/esp32dev/lib51c/LittleFS/LittleFS.cpp.o
+Compiling .pio/build/esp32dev/libe5e/FastLED/fl/build/extras+.cpp.o
+Compiling .pio/build/esp32dev/libe5e/FastLED/fl/build/fl.asset+.cpp.o
+Compiling .pio/build/esp32dev/libe5e/FastLED/fl/build/fl.audio+.cpp.o
+Compiling .pio/build/esp32dev/libe5e/FastLED/fl/build/fl.channels+.cpp.o
+Compiling .pio/build/esp32dev/libe5e/FastLED/fl/build/fl.chipsets+.cpp.o
+Compiling .pio/build/esp32dev/libe5e/FastLED/fl/build/fl.codec+.cpp.o
+Archiving .pio/build/esp32dev/lib926/libSD.a
+Indexing .pio/build/esp32dev/lib926/libSD.a
+Archiving .pio/build/esp32dev/libcd9/libHash.a
+Indexing .pio/build/esp32dev/libcd9/libHash.a
+Compiling .pio/build/esp32dev/libe5e/FastLED/fl/build/fl.control+.cpp.o
+Compiling .pio/build/esp32dev/libe5e/FastLED/fl/build/fl.fled+.cpp.o
+Compiling .pio/build/esp32dev/libe5e/FastLED/fl/build/fl.font+.cpp.o
+Compiling .pio/build/esp32dev/libe5e/FastLED/fl/build/fl.fs+.cpp.o
+Archiving .pio/build/esp32dev/lib5a4/libESPmDNS.a
+Indexing .pio/build/esp32dev/lib5a4/libESPmDNS.a
+Compiling .pio/build/esp32dev/libe5e/FastLED/fl/build/fl.fs.embedded+.cpp.o
+Archiving .pio/build/esp32dev/lib7c4/libUpdate.a
+Indexing .pio/build/esp32dev/lib7c4/libUpdate.a
+Compiling .pio/build/esp32dev/libe5e/FastLED/fl/build/fl.fs.sd+.cpp.o
+Archiving .pio/build/esp32dev/lib7e6/libFS.a
+Indexing .pio/build/esp32dev/lib7e6/libFS.a
+Compiling .pio/build/esp32dev/libe5e/FastLED/fl/build/fl.fx+.cpp.o
+Archiving .pio/build/esp32dev/lib3c4/libNetwork.a
+Indexing .pio/build/esp32dev/lib3c4/libNetwork.a
+Compiling .pio/build/esp32dev/libe5e/FastLED/fl/build/fl.gfx+.cpp.o
+Compiling .pio/build/esp32dev/libe5e/FastLED/fl/build/fl.log+.cpp.o
+Compiling .pio/build/esp32dev/libe5e/FastLED/fl/build/fl.math+.cpp.o
+Compiling .pio/build/esp32dev/libe5e/FastLED/fl/build/fl.net+.cpp.o
+Compiling .pio/build/esp32dev/libe5e/FastLED/fl/build/fl.net.ota+.cpp.o
+Compiling .pio/build/esp32dev/libe5e/FastLED/fl/build/fl.remote+.cpp.o
+Compiling .pio/build/esp32dev/libe5e/FastLED/fl/build/fl.sensors+.cpp.o
+Compiling .pio/build/esp32dev/libe5e/FastLED/fl/build/fl.stl+.cpp.o
+Archiving .pio/build/esp32dev/lib8b0/libArduinoOTA.a
+Indexing .pio/build/esp32dev/lib8b0/libArduinoOTA.a
+Compiling .pio/build/esp32dev/libe5e/FastLED/fl/build/fl.system+.cpp.o
+Compiling .pio/build/esp32dev/libe5e/FastLED/fl/build/fl.system.analog+.cpp.o
+Compiling .pio/build/esp32dev/libe5e/FastLED/fl/build/fl.system.sd+.cpp.o
+Compiling .pio/build/esp32dev/libe5e/FastLED/fl/build/fl.task+.cpp.o
+In file included from .pio/libdeps/esp32dev/FastLED/src/platforms/esp/32/pin_esp32_native.hpp:18,
+                 from .pio/libdeps/esp32dev/FastLED/src/platforms/esp/32/pin_esp32.hpp:16,
+                 from .pio/libdeps/esp32dev/FastLED/src/platforms/pin.h:19,
+                 from .pio/libdeps/esp32dev/FastLED/src/fl/system/analog/analog_read.cpp.hpp:11,
+                 from .pio/libdeps/esp32dev/FastLED/src/fl/system/analog/_build.cpp.hpp:8,
+                 from .pio/libdeps/esp32dev/FastLED/src/fl/build/fl.system.analog+.cpp:15:
+.pio/libdeps/esp32dev/FastLED/src/platforms/esp/32/pin_esp32_native_impl.hpp: In function 'int fl::platforms::setPwmFrequencyNative(int, fl::u32)':
+.pio/libdeps/esp32dev/FastLED/src/platforms/esp/32/pin_esp32_native_impl.hpp:359:12: warning: 'ledc_channel_config_t::intr_type' is deprecated [-Wdeprecated-declarations]
+  359 |     ch_cfg.intr_type = LEDC_INTR_DISABLE;
+      |            ^~~~~~~~~
+In file included from .pio/libdeps/esp32dev/FastLED/src/platforms/esp/32/pin_esp32_native_impl.hpp:27:
+/home/magiclab/.platformio/packages/framework-arduinoespressif32-esp32-libs/include/esp_driver_ledc/include/driver/ledc.h:40:22: note: declared here
+   40 |     ledc_intr_type_t intr_type __attribute__((deprecated));     /*!< @deprecated, no need to explicitly configure interrupt, handled in the driver */
+      |                      ^~~~~~~~~
+.pio/libdeps/esp32dev/FastLED/src/platforms/esp/32/pin_esp32_native_impl.hpp:359:12: warning: 'ledc_channel_config_t::intr_type' is deprecated [-Wdeprecated-declarations]
+  359 |     ch_cfg.intr_type = LEDC_INTR_DISABLE;
+      |            ^~~~~~~~~
+/home/magiclab/.platformio/packages/framework-arduinoespressif32-esp32-libs/include/esp_driver_ledc/include/driver/ledc.h:40:22: note: declared here
+   40 |     ledc_intr_type_t intr_type __attribute__((deprecated));     /*!< @deprecated, no need to explicitly configure interrupt, handled in the driver */
+      |                      ^~~~~~~~~
+.pio/libdeps/esp32dev/FastLED/src/platforms/esp/32/pin_esp32_native_impl.hpp:359:12: warning: 'ledc_channel_config_t::intr_type' is deprecated [-Wdeprecated-declarations]
+  359 |     ch_cfg.intr_type = LEDC_INTR_DISABLE;
+      |            ^~~~~~~~~
+/home/magiclab/.platformio/packages/framework-arduinoespressif32-esp32-libs/include/esp_driver_ledc/include/driver/ledc.h:40:22: note: declared here
+   40 |     ledc_intr_type_t intr_type __attribute__((deprecated));     /*!< @deprecated, no need to explicitly configure interrupt, handled in the driver */
+      |                      ^~~~~~~~~
+Compiling .pio/build/esp32dev/libe5e/FastLED/fl/build/fl.test+.cpp.o
+Compiling .pio/build/esp32dev/libe5e/FastLED/fl/build/fl.ui+.cpp.o
+Compiling .pio/build/esp32dev/libe5e/FastLED/fl/build/fl.video+.cpp.o
+Compiling .pio/build/esp32dev/libe5e/FastLED/fl/build/fl.wdt+.cpp.o
+Compiling .pio/build/esp32dev/libe5e/FastLED/fl/build/platforms+.cpp.o
+Archiving .pio/build/esp32dev/lib6af/libWiFi.a
+Archiving .pio/build/esp32dev/lib51c/libLittleFS.a
+Indexing .pio/build/esp32dev/lib51c/libLittleFS.a
+Indexing .pio/build/esp32dev/lib6af/libWiFi.a
+Compiling .pio/build/esp32dev/libe5e/FastLED/fl/build/platforms.esp.32.net+.cpp.o
+Compiling .pio/build/esp32dev/libe5e/FastLED/fl/build/platforms.esp.32.ota+.cpp.o
+Compiling .pio/build/esp32dev/libe5e/FastLED/fl/build/platforms.esp.8266.ota+.cpp.o
+Compiling .pio/build/esp32dev/libe5e/FastLED/fl/build/src.cpp.o
+Compiling .pio/build/esp32dev/libe5e/FastLED/fl/build/third_party+.cpp.o
+Compiling .pio/build/esp32dev/libe5e/FastLED/platforms/esp/32/drivers/gpio_isr_rx/fast_isr.S.o
+Compiling .pio/build/esp32dev/FrameworkArduino/BTAddress.cpp.o
+Compiling .pio/build/esp32dev/FrameworkArduino/BTStatus.cpp.o
+Compiling .pio/build/esp32dev/FrameworkArduino/ColorFormat.c.o
+Compiling .pio/build/esp32dev/FrameworkArduino/Esp.cpp.o
+Compiling .pio/build/esp32dev/FrameworkArduino/FirmwareMSC.cpp.o
+Compiling .pio/build/esp32dev/FrameworkArduino/FunctionalInterrupt.cpp.o
+Compiling .pio/build/esp32dev/FrameworkArduino/HEXBuilder.cpp.o
+Compiling .pio/build/esp32dev/FrameworkArduino/HWCDC.cpp.o
+Compiling .pio/build/esp32dev/FrameworkArduino/HardwareSerial.cpp.o
+Compiling .pio/build/esp32dev/FrameworkArduino/HashBuilder.cpp.o
+Compiling .pio/build/esp32dev/FrameworkArduino/IPAddress.cpp.o
+Compiling .pio/build/esp32dev/FrameworkArduino/MD5Builder.cpp.o
+Compiling .pio/build/esp32dev/FrameworkArduino/MacAddress.cpp.o
+Compiling .pio/build/esp32dev/FrameworkArduino/Print.cpp.o
+Compiling .pio/build/esp32dev/FrameworkArduino/Stream.cpp.o
+Compiling .pio/build/esp32dev/FrameworkArduino/StreamString.cpp.o
+Compiling .pio/build/esp32dev/FrameworkArduino/StringUtils.cpp.o
+Compiling .pio/build/esp32dev/FrameworkArduino/Tone.cpp.o
+Compiling .pio/build/esp32dev/FrameworkArduino/USB.cpp.o
+Compiling .pio/build/esp32dev/FrameworkArduino/USBCDC.cpp.o
+Compiling .pio/build/esp32dev/FrameworkArduino/USBHost.cpp.o
+Compiling .pio/build/esp32dev/FrameworkArduino/USBMSC.cpp.o
+Compiling .pio/build/esp32dev/FrameworkArduino/WMath.cpp.o
+Compiling .pio/build/esp32dev/FrameworkArduino/WString.cpp.o
+Compiling .pio/build/esp32dev/FrameworkArduino/base64.cpp.o
+In file included from .pio/libdeps/esp32dev/FastLED/src/platforms/esp/32/pin_esp32_native.hpp:18,
+                 from .pio/libdeps/esp32dev/FastLED/src/platforms/esp/32/pin_esp32.hpp:16,
+                 from .pio/libdeps/esp32dev/FastLED/src/platforms/pin.h:19,
+                 from .pio/libdeps/esp32dev/FastLED/src/fl/system/pin.cpp.hpp:30,
+                 from .pio/libdeps/esp32dev/FastLED/src/fl/system/_build.cpp.hpp:8,
+                 from .pio/libdeps/esp32dev/FastLED/src/fl/build/fl.system+.cpp:10:
+.pio/libdeps/esp32dev/FastLED/src/platforms/esp/32/pin_esp32_native_impl.hpp: In function 'int fl::platforms::setPwmFrequencyNative(int, fl::u32)':
+.pio/libdeps/esp32dev/FastLED/src/platforms/esp/32/pin_esp32_native_impl.hpp:359:12: warning: 'ledc_channel_config_t::intr_type' is deprecated [-Wdeprecated-declarations]
+  359 |     ch_cfg.intr_type = LEDC_INTR_DISABLE;
+      |            ^~~~~~~~~
+In file included from .pio/libdeps/esp32dev/FastLED/src/platforms/esp/32/pin_esp32_native_impl.hpp:27:
+/home/magiclab/.platformio/packages/framework-arduinoespressif32-esp32-libs/include/esp_driver_ledc/include/driver/ledc.h:40:22: note: declared here
+   40 |     ledc_intr_type_t intr_type __attribute__((deprecated));     /*!< @deprecated, no need to explicitly configure interrupt, handled in the driver */
+      |                      ^~~~~~~~~
+.pio/libdeps/esp32dev/FastLED/src/platforms/esp/32/pin_esp32_native_impl.hpp:359:12: warning: 'ledc_channel_config_t::intr_type' is deprecated [-Wdeprecated-declarations]
+  359 |     ch_cfg.intr_type = LEDC_INTR_DISABLE;
+      |            ^~~~~~~~~
+/home/magiclab/.platformio/packages/framework-arduinoespressif32-esp32-libs/include/esp_driver_ledc/include/driver/ledc.h:40:22: note: declared here
+   40 |     ledc_intr_type_t intr_type __attribute__((deprecated));     /*!< @deprecated, no need to explicitly configure interrupt, handled in the driver */
+      |                      ^~~~~~~~~
+.pio/libdeps/esp32dev/FastLED/src/platforms/esp/32/pin_esp32_native_impl.hpp:359:12: warning: 'ledc_channel_config_t::intr_type' is deprecated [-Wdeprecated-declarations]
+  359 |     ch_cfg.intr_type = LEDC_INTR_DISABLE;
+      |            ^~~~~~~~~
+/home/magiclab/.platformio/packages/framework-arduinoespressif32-esp32-libs/include/esp_driver_ledc/include/driver/ledc.h:40:22: note: declared here
+   40 |     ledc_intr_type_t intr_type __attribute__((deprecated));     /*!< @deprecated, no need to explicitly configure interrupt, handled in the driver */
+      |                      ^~~~~~~~~
+Compiling .pio/build/esp32dev/FrameworkArduino/cbuf.cpp.o
+Compiling .pio/build/esp32dev/FrameworkArduino/chip-debug-report.cpp.o
+Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-adc.c.o
+Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-bt.c.o
+Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-cpu.c.o
+Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-dac.c.o
+Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-gpio.c.o
+Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-hosted.c.o
+Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-i2c-ng.c.o
+Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-i2c-slave.c.o
+Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-i2c.c.o
+Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-ldo.c.o
+Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-ledc.c.o
+Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-log-wrapper.c.o
+Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-matrix.c.o
+Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-misc.c.o
+Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-periman.c.o
+Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-psram.c.o
+Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-rgb-led.c.o
+Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-rmt.c.o
+Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-sigmadelta.c.o
+Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-spi.c.o
+Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-time.c.o
+Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-timer.c.o
+Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-tinyusb.c.o
+Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-touch-ng.c.o
+Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-touch.c.o
+Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-uart.c.o
+Compiling .pio/build/esp32dev/FrameworkArduino/firmware_msc_fat.c.o
+Compiling .pio/build/esp32dev/FrameworkArduino/freertos_stats.cpp.o
+Compiling .pio/build/esp32dev/FrameworkArduino/idf_openthread_mpool_wrapper.c.o
+Compiling .pio/build/esp32dev/FrameworkArduino/libb64/cdecode.c.o
+Compiling .pio/build/esp32dev/FrameworkArduino/libb64/cencode.c.o
+Compiling .pio/build/esp32dev/FrameworkArduino/main.cpp.o
+Compiling .pio/build/esp32dev/FrameworkArduino/stdlib_noniso.c.o
+Compiling .pio/build/esp32dev/FrameworkArduino/wiring_pulse.c.o
+Compiling .pio/build/esp32dev/FrameworkArduino/wiring_shift.c.o
+Archiving .pio/build/esp32dev/libFrameworkArduino.a
+Indexing .pio/build/esp32dev/libFrameworkArduino.a
+In file included from .pio/libdeps/esp32dev/FastLED/src/platforms/esp/32/drivers/_build.cpp.hpp:24,
+                 from .pio/libdeps/esp32dev/FastLED/src/platforms/esp/32/_build.cpp.hpp:23,
+                 from .pio/libdeps/esp32dev/FastLED/src/platforms/esp/_build.cpp.hpp:7,
+                 from .pio/libdeps/esp32dev/FastLED/src/platforms/_build.cpp.hpp:24,
+                 from .pio/libdeps/esp32dev/FastLED/src/fl/build/platforms+.cpp:10:
+.pio/libdeps/esp32dev/FastLED/src/platforms/esp/32/drivers/cled.cpp.hpp: In member function 'bool fl::esp32::CLED::begin(const fl::esp32::CLEDConfig&)':
+.pio/libdeps/esp32dev/FastLED/src/platforms/esp/32/drivers/cled.cpp.hpp:78:12: warning: 'ledc_channel_config_t::intr_type' is deprecated [-Wdeprecated-declarations]
+   78 |     ch_cfg.intr_type = LEDC_INTR_DISABLE;
+      |            ^~~~~~~~~
+In file included from .pio/libdeps/esp32dev/FastLED/src/platforms/esp/32/drivers/cled.cpp.hpp:13:
+/home/magiclab/.platformio/packages/framework-arduinoespressif32-esp32-libs/include/esp_driver_ledc/include/driver/ledc.h:40:22: note: declared here
+   40 |     ledc_intr_type_t intr_type __attribute__((deprecated));     /*!< @deprecated, no need to explicitly configure interrupt, handled in the driver */
+      |                      ^~~~~~~~~
+.pio/libdeps/esp32dev/FastLED/src/platforms/esp/32/drivers/cled.cpp.hpp:78:12: warning: 'ledc_channel_config_t::intr_type' is deprecated [-Wdeprecated-declarations]
+   78 |     ch_cfg.intr_type = LEDC_INTR_DISABLE;
+      |            ^~~~~~~~~
+/home/magiclab/.platformio/packages/framework-arduinoespressif32-esp32-libs/include/esp_driver_ledc/include/driver/ledc.h:40:22: note: declared here
+   40 |     ledc_intr_type_t intr_type __attribute__((deprecated));     /*!< @deprecated, no need to explicitly configure interrupt, handled in the driver */
+      |                      ^~~~~~~~~
+.pio/libdeps/esp32dev/FastLED/src/platforms/esp/32/drivers/cled.cpp.hpp:78:12: warning: 'ledc_channel_config_t::intr_type' is deprecated [-Wdeprecated-declarations]
+   78 |     ch_cfg.intr_type = LEDC_INTR_DISABLE;
+      |            ^~~~~~~~~
+/home/magiclab/.platformio/packages/framework-arduinoespressif32-esp32-libs/include/esp_driver_ledc/include/driver/ledc.h:40:22: note: declared here
+   40 |     ledc_intr_type_t intr_type __attribute__((deprecated));     /*!< @deprecated, no need to explicitly configure interrupt, handled in the driver */
+      |                      ^~~~~~~~~
+In file included from .pio/libdeps/esp32dev/FastLED/src/platforms/esp/32/drivers/i2s/_build.cpp.hpp:32,
+                 from .pio/libdeps/esp32dev/FastLED/src/platforms/esp/32/drivers/_build.cpp.hpp:33:
+.pio/libdeps/esp32dev/FastLED/src/platforms/esp/32/drivers/i2s/i2s_peripheral_esp32dev_esp.cpp.hpp: In function 'void fl::{anonymous}::solveI2sClockDivider(fl::u32, int*, int*, int*)':
+.pio/libdeps/esp32dev/FastLED/src/platforms/esp/32/drivers/i2s/i2s_peripheral_esp32dev_esp.cpp.hpp:119:19: warning: unused variable 'achieved_hz' [-Wunused-variable]
+  119 |         const u32 achieved_hz = static_cast<u32>(
+      |                   ^~~~~~~~~~~
+In file included from .pio/libdeps/esp32dev/FastLED/src/platforms/esp/32/drivers/rmt/rmt_5/_build.cpp.hpp:13,
+                 from .pio/libdeps/esp32dev/FastLED/src/platforms/esp/32/drivers/rmt/_build.cpp.hpp:17,
+                 from .pio/libdeps/esp32dev/FastLED/src/platforms/esp/32/drivers/_build.cpp.hpp:40:
+.pio/libdeps/esp32dev/FastLED/src/platforms/esp/32/drivers/rmt/rmt_5/rmt_memory_manager.cpp.hpp: In member function 'fl::result<unsigned int, fl::RmtMemoryError> fl::RmtMemoryManager::allocateRx(fl::u8, fl::size_t, bool)':
+.pio/libdeps/esp32dev/FastLED/src/platforms/esp/32/drivers/rmt/rmt_5/rmt_memory_manager.cpp.hpp:556:16: warning: unused variable 'total' [-Wunused-variable]
+  556 |         size_t total = mIsGlobalPool ? mLedger.total_tx_words : mLedger.total_rx_words;
+      |                ^~~~~
+.pio/libdeps/esp32dev/FastLED/src/platforms/esp/32/drivers/rmt/rmt_5/rmt_memory_manager.cpp.hpp:559:16: warning: unused variable 'available' [-Wunused-variable]
+  559 |         size_t available = getAvailableWords(false);
+      |                ^~~~~~~~~
+In file included from .pio/libdeps/esp32dev/FastLED/src/platforms/shared/ui/json/_build.cpp.hpp:14,
+                 from .pio/libdeps/esp32dev/FastLED/src/platforms/shared/ui/_build.cpp.hpp:8,
+                 from .pio/libdeps/esp32dev/FastLED/src/platforms/shared/_build.cpp.hpp:27,
+                 from .pio/libdeps/esp32dev/FastLED/src/platforms/_build.cpp.hpp:26:
+.pio/libdeps/esp32dev/FastLED/src/platforms/shared/ui/json/json_console.cpp.hpp: In member function 'bool fl::JsonConsole::setSliderValue(const fl::string&, float)':
+.pio/libdeps/esp32dev/FastLED/src/platforms/shared/ui/json/json_console.cpp.hpp:219:22: warning: unused variable 'pair' [-Wunused-variable]
+  219 |     for (const auto& pair : mComponentNameToId) {
+      |                      ^~~~
+In file included from .pio/libdeps/esp32dev/FastLED/src/platforms/esp/32/drivers/_build.cpp.hpp:23:
+.pio/libdeps/esp32dev/FastLED/src/platforms/esp/32/drivers/channel_manager_esp32.cpp.hpp: At global scope:
+.pio/libdeps/esp32dev/FastLED/src/platforms/esp/32/drivers/channel_manager_esp32.cpp.hpp:328:13: warning: 'void fl::detail::addI2sIfPossible(fl::ChannelManager&)' defined but not used [-Wunused-function]
+  328 | static void addI2sIfPossible(ChannelManager& manager) FL_NO_EXCEPT {
+      |             ^~~~~~~~~~~~~~~~
+.pio/libdeps/esp32dev/FastLED/src/platforms/esp/32/drivers/channel_manager_esp32.cpp.hpp:312:13: warning: 'void fl::detail::addLcdClocklessIfPossible(fl::ChannelManager&)' defined but not used [-Wunused-function]
+  312 | static void addLcdClocklessIfPossible(ChannelManager& manager) FL_NO_EXCEPT {
+      |             ^~~~~~~~~~~~~~~~~~~~~~~~~
+.pio/libdeps/esp32dev/FastLED/src/platforms/esp/32/drivers/channel_manager_esp32.cpp.hpp:296:13: warning: 'void fl::detail::addLcdSpiIfPossible(fl::ChannelManager&)' defined but not used [-Wunused-function]
+  296 | static void addLcdSpiIfPossible(ChannelManager& manager) FL_NO_EXCEPT {
+      |             ^~~~~~~~~~~~~~~~~~~
+.pio/libdeps/esp32dev/FastLED/src/platforms/esp/32/drivers/channel_manager_esp32.cpp.hpp:269:13: warning: 'void fl::detail::addI2sSpiIfPossible(fl::ChannelManager&)' defined but not used [-Wunused-function]
+  269 | static void addI2sSpiIfPossible(ChannelManager& manager) FL_NO_EXCEPT {
+      |             ^~~~~~~~~~~~~~~~~~~
+.pio/libdeps/esp32dev/FastLED/src/platforms/esp/32/drivers/channel_manager_esp32.cpp.hpp:249:13: warning: 'void fl::detail::addRmtIfPossible(fl::ChannelManager&)' defined but not used [-Wunused-function]
+  249 | static void addRmtIfPossible(ChannelManager& manager) FL_NO_EXCEPT {
+      |             ^~~~~~~~~~~~~~~~
+.pio/libdeps/esp32dev/FastLED/src/platforms/esp/32/drivers/channel_manager_esp32.cpp.hpp:235:13: warning: 'void fl::detail::addUartIfPossible(fl::ChannelManager&)' defined but not used [-Wunused-function]
+  235 | static void addUartIfPossible(ChannelManager& manager) FL_NO_EXCEPT {
+      |             ^~~~~~~~~~~~~~~~~
+.pio/libdeps/esp32dev/FastLED/src/platforms/esp/32/drivers/channel_manager_esp32.cpp.hpp:225:13: warning: 'void fl::detail::addSpiIfPossible(fl::ChannelManager&)' defined but not used [-Wunused-function]
+  225 | static void addSpiIfPossible(ChannelManager& manager) FL_NO_EXCEPT {
+      |             ^~~~~~~~~~~~~~~~
+.pio/libdeps/esp32dev/FastLED/src/platforms/esp/32/drivers/channel_manager_esp32.cpp.hpp:210:13: warning: 'void fl::detail::addLcdRgbIfPossible(fl::ChannelManager&)' defined but not used [-Wunused-function]
+  210 | static void addLcdRgbIfPossible(ChannelManager& manager) FL_NO_EXCEPT {
+      |             ^~~~~~~~~~~~~~~~~~~
+.pio/libdeps/esp32dev/FastLED/src/platforms/esp/32/drivers/channel_manager_esp32.cpp.hpp:200:13: warning: 'void fl::detail::addParlioIfPossible(fl::ChannelManager&)' defined but not used [-Wunused-function]
+  200 | static void addParlioIfPossible(ChannelManager& manager) FL_NO_EXCEPT {
+      |             ^~~~~~~~~~~~~~~~~~~
+Archiving .pio/build/esp32dev/libe5e/libFastLED.a
+Indexing .pio/build/esp32dev/libe5e/libFastLED.a
+Linking .pio/build/esp32dev/firmware.elf
+Retrieving maximum program size .pio/build/esp32dev/firmware.elf
+Checking size .pio/build/esp32dev/firmware.elf
+Advanced Memory Usage is available via "PlatformIO Home > Project Inspect"
+RAM:   [=         ]  10.7% (used 35124 bytes from 327680 bytes)
+Flash: [====      ]  36.1% (used 473783 bytes from 1310720 bytes)
+Building .pio/build/esp32dev/firmware.bin
+esptool v5.4.0
+Creating ESP32 image...
+Merged 3 ELF sections.
+Successfully created ESP32 image.
+========================= [SUCCESS] Took 32.81 seconds =========================
+=== Exit Status: 0 ===

@@ -19,6 +19,7 @@ __pycache__/
 .pytest_cache/
 .venv/
 venv/
+.pio/
 output.json
 pytest_html_report.html
 
