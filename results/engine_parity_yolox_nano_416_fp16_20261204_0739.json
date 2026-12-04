@@ -1,0 +1,161 @@
+{
+  "check": "engine_parity",
+  "platform": "jetson",
+  "utc": "2026-12-04T07:39:26+00:00",
+  "host": "ubuntu",
+  "uname": "Linux ubuntu 5.15.199-tegra #1 SMP PREEMPT Thu Jul 16 11:27:38 PDT 2026 aarch64 aarch64",
+  "engine": {
+    "path": "/home/orin/sahay-stage3/models/yolox/yolox_nano_416_fp16.engine",
+    "sha256": "9a14b719d6126b9297f9bb00e5f971d7114a1ab06e5a858f512a087a92d25a9a",
+    "input_shape": [
+      1,
+      3,
+      416,
+      416
+    ]
+  },
+  "onnx": {
+    "path": "/home/orin/sahay-stage3/models/yolox/yolox_nano.onnx",
+    "sha256": "c789161ed43c8269fcd4e67c67eeeb4e80c622da2eb296a20bc6007bd18a0b7d",
+    "provider": [
+      "CPUExecutionProvider"
+    ]
+  },
+  "runner": "board.vision.trt_runner.TrtRunner (cuda-python driver API)",
+  "latency_note": "trt_ms = host->device copy + execute + device->host copy for one input; excludes pre/post-processing",
+  "trt_ms": {
+    "p50": 11.845,
+    "p95": 12.294,
+    "n": 20
+  },
+  "onnx_cpu_ms": {
+    "p50": 28.613,
+    "p95": 34.221,
+    "n": 20
+  },
+  "max_abs_diff": 0.13369250297546387,
+  "min_corr": 0.9999689112519222,
+  "per_input": [
+    {
+      "input": "random_0",
+      "max_abs_diff": 0.10436224937438965,
+      "mean_abs_diff": 0.00037051711115054786,
+      "corr": 0.9999720517682887
+    },
+    {
+      "input": "random_1",
+      "max_abs_diff": 0.0838165283203125,
+      "mean_abs_diff": 0.00031758862314745784,
+      "corr": 0.999977328458043
+    },
+    {
+      "input": "random_2",
+      "max_abs_diff": 0.10531401634216309,
+      "mean_abs_diff": 0.0003127484815195203,
+      "corr": 0.9999763428660836
+    },
+    {
+      "input": "random_3",
+      "max_abs_diff": 0.07774186134338379,
+      "mean_abs_diff": 0.0003259550721850246,
+      "corr": 0.9999774281673174
+    },
+    {
+      "input": "random_4",
+      "max_abs_diff": 0.12617731094360352,
+      "mean_abs_diff": 0.00032088556326925755,
+      "corr": 0.9999774882968578
+    },
+    {
+      "input": "random_5",
+      "max_abs_diff": 0.11049133539199829,
+      "mean_abs_diff": 0.000334427080815658,
+      "corr": 0.9999781981767829
+    },
+    {
+      "input": "random_6",
+      "max_abs_diff": 0.10315477848052979,
+      "mean_abs_diff": 0.0003187998663634062,
+      "corr": 0.9999800856976954
+    },
+    {
+      "input": "random_7",
+      "max_abs_diff": 0.05859309434890747,
+      "mean_abs_diff": 0.000302347558317706,
+      "corr": 0.9999825978542514
+    },
+    {
+      "input": "random_8",
+      "max_abs_diff": 0.07044088840484619,
+      "mean_abs_diff": 0.0002971217909362167,
+      "corr": 0.9999823639375768
+    },
+    {
+      "input": "random_9",
+      "max_abs_diff": 0.07520401477813721,
+      "mean_abs_diff": 0.00029858111520297825,
+      "corr": 0.9999827265910174
+    },
+    {
+      "input": "random_10",
+      "max_abs_diff": 0.07628500461578369,
+      "mean_abs_diff": 0.0003162164648529142,
+      "corr": 0.9999796451938892
+    },
+    {
+      "input": "random_11",
+      "max_abs_diff": 0.12803059816360474,
+      "mean_abs_diff": 0.00036859529791399837,
+      "corr": 0.9999690248028623
+    },
+    {
+      "input": "random_12",
+      "max_abs_diff": 0.08539414405822754,
+      "mean_abs_diff": 0.0002969238848891109,
+      "corr": 0.9999819284193927
+    },
+    {
+      "input": "random_13",
+      "max_abs_diff": 0.13209259510040283,
+      "mean_abs_diff": 0.0003106834483332932,
+      "corr": 0.9999768874599677
+    },
+    {
+      "input": "random_14",
+      "max_abs_diff": 0.12099450826644897,
+      "mean_abs_diff": 0.0003480544255580753,
+      "corr": 0.999971054101117
+    },
+    {
+      "input": "random_15",
+      "max_abs_diff": 0.1043541431427002,
+      "mean_abs_diff": 0.0003554519498720765,
+      "corr": 0.9999694384103791
+    },
+    {
+      "input": "random_16",
+      "max_abs_diff": 0.10635244846343994,
+      "mean_abs_diff": 0.00032952212495729327,
+      "corr": 0.999975210692337
+    },
+    {
+      "input": "random_17",
+      "max_abs_diff": 0.08331465721130371,
+      "mean_abs_diff": 0.00029038835782557726,
+      "corr": 0.9999831671276336
+    },
+    {
+      "input": "random_18",
+      "max_abs_diff": 0.07352638244628906,
+      "mean_abs_diff": 0.0003123721689917147,
+      "corr": 0.9999805439703405
+    },
+    {
+      "input": "random_19",
+      "max_abs_diff": 0.13369250297546387,
+      "mean_abs_diff": 0.0003599529154598713,
+      "corr": 0.9999689112519222
+    }
+  ],
+  "nv_tegra_release": "# R36 (release), REVISION: 5.2, GCID: 46426093, BOARD: generic, EABI: aarch64, DATE: Thu Jul 16 18:56:22 UTC 2026"
+}
