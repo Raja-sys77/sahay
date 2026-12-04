@@ -349,8 +349,8 @@ def test_run_audio_tts_asr_mute_guard_and_safe_idle(monkeypatch: pytest.MonkeyPa
     orig_asr_init = ASREngine.__init__
     orig_tts_init = TTSEngine.__init__
 
-    def _fake_asr_init(self, c=None, on_wake=None):
-        orig_asr_init(self, c, on_wake=on_wake)
+    def _fake_asr_init(self, c=None, on_wake=None, source_mode=None):
+        orig_asr_init(self, c, on_wake=on_wake, source_mode=source_mode)
         created_asr.append(self)
 
     def _fake_asr_start(self):
@@ -442,8 +442,8 @@ def test_run_gesture_enable_and_safe_idle_propagation(monkeypatch: pytest.Monkey
 
     orig_gest_init = GestureLive.__init__
 
-    def _fake_gest_init(self, c=None, authz=None):
-        orig_gest_init(self, c, authz=authz)
+    def _fake_gest_init(self, c=None, authz=None, source_mode=None):
+        orig_gest_init(self, c, authz=authz, source_mode=source_mode)
         created_gest.append(self)
 
     def _fake_gest_start(self):
