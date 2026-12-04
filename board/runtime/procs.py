@@ -593,13 +593,14 @@ def run_brain(
 
     adapter._send_ring = _broadcast_ring  # type: ignore[method-assign]
 
+    t_boot = time.monotonic()
     watched = expected_procs or ["p_capture", "p_vision", "p_audio", "p_io", "p_gesture"]
-    wd = Watchdog(watched, dead_after_s=cfg.policy.timings.DEAD_AFTER_S, start_time=time.monotonic())
+    wd = Watchdog(watched, dead_after_s=cfg.policy.timings.DEAD_AFTER_S, start_time=t_boot)
 
     # Boot in SAFE-IDLE until T_BOOT_STABLE passes with all processes alive (§9.4-9.5)
-    adapter.context.enter_safe_idle("booting")
+    adapter.context.enter_safe_idle("booting", now=t_boot)
     adapter._send_ring("safe_idle")
-    last_wd_check = time.monotonic()
+    last_wd_check = t_boot
     announced_ready = False
 
     try:
@@ -625,20 +626,20 @@ def run_brain(
                     if not adapter.context.safe_idle or adapter.context.safe_idle_cause != cause:
                         logger.error("Watchdog declared dead processes: %s", dead)
                         adapter.enter_safe_idle(cause, now=now_mono)
-                elif adapter.context.safe_idle and adapter.context.safe_idle_cause == "booting":
-                    if adapter.context.try_clear_safe_idle(now_mono, all_procs_alive=True):
-                        adapter._send_ring("idle")
-                        if not announced_ready and cfg.policy.features.boot_announce:
-                            announced_ready = True
-                            adapter._send_say(
-                                adapter.prompts.render("ready"),
-                                prompt_id="ready",
-                                plan_id="pln_boot_ready",
-                                tier=3,
-                                now=now_mono,
-                            )
 
-            adapter.tick(now=now_mono)
+            all_alive = wd.all_alive(current_time=now_mono)
+            was_safe_idle = adapter.context.safe_idle
+            adapter.tick(now=now_mono, all_procs_alive=all_alive)
+            if was_safe_idle and not adapter.context.safe_idle:
+                if not announced_ready and cfg.policy.features.boot_announce:
+                    announced_ready = True
+                    adapter._send_say(
+                        adapter.prompts.render("ready"),
+                        prompt_id="ready",
+                        plan_id="pln_boot_ready",
+                        tier=3,
+                        now=now_mono,
+                    )
     finally:
         # Clean shutdown (§9.6): lamp off, ring idle
         now_mono = time.monotonic()
