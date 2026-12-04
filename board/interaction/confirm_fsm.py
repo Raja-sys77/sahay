@@ -5,7 +5,7 @@ IDLE -> PROMPTING -> (CONFIRMED | DECLINED | ABANDONED | CANCELLED) -> ACTUATING
 
 Clock is INJECTED for determinism.
 Voice and gesture confirmations are interchangeable inputs.
-Supports 500 ms conflict-to-no window, say_done timer start, and single-use tokens.
+Supports a conflict-to-no window (CONFLICT_WINDOW_S in policy.yaml, spec §8.3: 0.5 s), say_done timer start, and single-use tokens.
 """
 
 from __future__ import annotations
@@ -161,7 +161,7 @@ class ConfirmFSM:
             self._decline("gesture")
 
     def _confirm(self, channel: str) -> None:
-        """Handle confirmation input with optional 500 ms conflict window (§8.3)."""
+        """Handle confirmation input with the CONFLICT_WINDOW_S conflict window (§8.3)."""
         if self.state != FSMState.PROMPTING or not self.current_plan:
             if self.state in {FSMState.CONFIRMED, FSMState.ACTUATING}:
                 self.ignored_late_inputs += 1
