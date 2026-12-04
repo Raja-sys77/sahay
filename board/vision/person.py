@@ -665,7 +665,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     parser.add_argument("--config", default="config/vision.yaml", help="Path to vision.yaml")
     parser.add_argument("--zones", default="config/zones.yaml", help="Path to zones.yaml")
     parser.add_argument("--source", choices=["camera", "file", "shared"], default="file")
-    parser.add_argument("--path", default="evidence/captures/sample_camera_frame.jpg", help="Image/video path for --source file")
+    parser.add_argument("--path", default=None, help="Image/video path (required for --source file)")
     parser.add_argument("--max-frames", type=int, default=10, help="Frames to process before exit")
     parser.add_argument(
         "--backend",
@@ -684,6 +684,8 @@ def main(argv: Optional[List[str]] = None) -> int:
         cfg["zones"] = args.zones
 
     if args.source == "file":
+        if not args.path:
+            parser.error("--path is required with --source file")
         import cv2  # type: ignore
 
         detector = PersonDetector(cfg)

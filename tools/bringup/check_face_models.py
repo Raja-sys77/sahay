@@ -10,7 +10,7 @@ Example (on the Jetson):
   python3 tools/bringup/check_face_models.py \
       --yunet models/face/face_detection_yunet_2022mar.onnx models/face/face_detection_yunet_2023mar.onnx \
       --sface models/face/face_recognition_sface_2021dec.onnx \
-      --image evidence/captures/sample_camera_frame.jpg
+      --image <a camera frame .jpg>
 """
 
 from __future__ import annotations
