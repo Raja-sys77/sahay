@@ -25,7 +25,10 @@ logger = logging.getLogger("sahay.capture.frame")
 
 HEADER_SIZE = 64
 DEFAULT_SHM_NAME = "sahay_frame"
-DEFAULT_LOCK_PATH = os.path.expanduser("~/sahay/BOARD_LOCK")
+# Inside this checkout, so the Stage 3 copy on the board never writes into any other folder.
+DEFAULT_LOCK_PATH = os.path.join(
+    os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "BOARD_LOCK"
+)
 
 
 class BoardLockError(RuntimeError):
@@ -34,7 +37,7 @@ class BoardLockError(RuntimeError):
 
 
 class BoardLock:
-    """Advisory file lock at ~/sahay/BOARD_LOCK to prevent concurrent camera/mic access."""
+    """Advisory file lock (BOARD_LOCK in the checkout root) against concurrent camera/mic access."""
 
     def __init__(self, lock_path: str = DEFAULT_LOCK_PATH, owner: str = "standalone"):
         self.lock_path = lock_path
