@@ -348,3 +348,49 @@ ring: {leds: 12, brightness: 0.3, idle_glow: false}
     assert demo_cfg.policy.profile == "demo"
     assert prod_cfg.enrolled.enrolled[0].name == "Kamala"
     assert prod_cfg.zones.zones["near_door"].walkway is True
+
+
+def test_conflict_window_comes_from_policy_config():
+    """#10: the yes/no conflict window (§8.3) is read from policy.yaml, not hard-coded."""
+    from board.brain.adapter import BrainAdapter
+
+    for path in ("config/policy.yaml", "config/policy.demo.yaml"):
+        assert load_policy_yaml(path).timings.CONFLICT_WINDOW_S == 0.5
+
+    base = open("config/policy.demo.yaml", encoding="utf-8").read()
+    changed = load_policy_yaml(base.replace("CONFLICT_WINDOW_S: 0.5", "CONFLICT_WINDOW_S: 1.25"), is_content=True)
+    adapter = BrainAdapter(policy_cfg=changed)
+    assert adapter.fsm._conflict_window_s == 1.25
+
+    with pytest.raises(ConfigValidationError, match="CONFLICT_WINDOW_S"):
+        load_policy_yaml(base.replace("  CONFLICT_WINDOW_S: 0.5\n", ""), is_content=True)
+    with pytest.raises(ConfigValidationError, match="must be > 0"):
+        load_policy_yaml(base.replace("CONFLICT_WINDOW_S: 0.5", "CONFLICT_WINDOW_S: 0"), is_content=True)
+
+
+def test_run_brain_uses_configured_conflict_window(monkeypatch, tmp_path):
+    """The real runtime wiring (procs.run_brain) passes CONFLICT_WINDOW_S to the brain adapter."""
+    import dataclasses
+    import queue
+    import threading
+
+    from board.brain import adapter as adapter_mod
+    from board.runtime import procs
+    from common.config import load_all_configs
+
+    cfg = load_all_configs("demo", "config")
+    timings = dataclasses.replace(cfg.policy.timings, CONFLICT_WINDOW_S=1.75)
+    cfg = dataclasses.replace(cfg, policy=dataclasses.replace(cfg.policy, timings=timings))
+
+    seen = []
+    orig_init = adapter_mod.BrainAdapter.__init__
+
+    def _spy(self, *a, **k):
+        orig_init(self, *a, **k)
+        seen.append(self.fsm._conflict_window_s)
+
+    monkeypatch.setattr(adapter_mod.BrainAdapter, "__init__", _spy)
+    stop = threading.Event()
+    stop.set()  # run_brain builds the adapter, then exits its loop at once
+    procs.run_brain(cfg, queue.Queue(), queue.Queue(), queue.Queue(), queue.Queue(), b"k" * 32, stop, [], str(tmp_path))
+    assert seen == [1.75]

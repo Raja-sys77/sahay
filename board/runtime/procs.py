@@ -568,7 +568,7 @@ def run_brain(
         audio_cmd_q=audio_cmd_q,
         io_cmd_q=io_cmd_q,
         gesture_cmd_q=gesture_cmd_q,
-        conflict_window_s=0.5,
+        conflict_window_s=cfg.policy.timings.CONFLICT_WINDOW_S,
         boot_stable=False,
     )
 
