@@ -172,8 +172,8 @@ def _patch_audio_runtime(
     orig_tts_init = TTSEngine.__init__
     orig_which = shutil.which
 
-    def _patched_asr_init(self, c=None, on_wake=None):
-        orig_asr_init(self, c, on_wake=on_wake)
+    def _patched_asr_init(self, c=None, on_wake=None, source_mode=None):
+        orig_asr_init(self, c, on_wake=on_wake, source_mode=source_mode)
         created_asr.append(self)
 
     def _patched_asr_start(self):

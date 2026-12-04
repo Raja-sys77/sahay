@@ -369,7 +369,7 @@ def run_gesture(
 
     try:
         from board.interaction.gesture_live import GestureLive
-        gesture_mod = GestureLive(cfg)
+        gesture_mod = GestureLive(cfg, source_mode="none")  # frames read by this loop
         gesture_mod.start()
         if hasattr(gesture_mod, "set_safe_idle"):
             gesture_mod.set_safe_idle(in_safe_idle)
@@ -460,7 +460,7 @@ def run_audio(
     try:
         from board.audio.asr import ASREngine
         from board.audio.tts import TTSEngine
-        asr_mod = ASREngine(cfg)
+        asr_mod = ASREngine(cfg, source_mode="none")  # audio arrives on audio_q
         tts_mod = TTSEngine(cfg, on_playback=asr_mod.on_tts_playing)
         for mod in (asr_mod, tts_mod):
             started.append(mod)

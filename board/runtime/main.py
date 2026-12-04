@@ -23,6 +23,14 @@ from board.runtime.procs import (
 logger = logging.getLogger("sahay.runtime.main")
 
 
+def _child_entry(target, args) -> None:
+    """Entry point of every child process. Ctrl+C reaches the whole process group; only the
+    parent may act on it and set stop_event. A child interrupted inside stop_event.wait() leaves
+    the shared event unusable and the shutdown hangs (seen on the Jetson, 2026-12-04)."""
+    signal.signal(signal.SIGINT, signal.SIG_IGN)
+    target(*args)
+
+
 def launch_runtime(
     profile: str = "prod",
     config_dir: str = "config",
@@ -114,7 +122,7 @@ def launch_runtime(
 
     try:
         for name, target, args in specs:
-            p = ctx.Process(target=target, args=args, name=name)
+            p = ctx.Process(target=_child_entry, args=(target, args), name=name)
             p.start()
             procs[name] = p
             logger.info("Spawned %s (pid=%s)", name, p.pid)
