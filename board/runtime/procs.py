@@ -787,7 +787,13 @@ def run_brain(
 
             if (now_mono - last_wd_check) >= 0.5:
                 last_wd_check = now_mono
-                dead = wd.dead_procs(current_time=now_mono)
+                # Before the boot self-test passes, a process that has never sent a heartbeat is
+                # still loading its models (TensorRT, Vosk take longer than DEAD_AFTER_S); boot
+                # SAFE-IDLE already holds and boot_waiting is logged. It is not declared dead yet.
+                dead = [
+                    p for p in wd.dead_procs(current_time=now_mono)
+                    if boot.passed or p in heartbeat_seen
+                ]
                 if dead:
                     cause = f"watchdog_dead:{','.join(dead)}"
                     if not adapter.context.safe_idle or adapter.context.safe_idle_cause != cause:
