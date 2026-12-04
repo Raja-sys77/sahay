@@ -99,7 +99,7 @@ class ContextTracker:
     def note_vision_heartbeat(self, loop_hz: float, now: float) -> None:
         """p_vision's heartbeat loop_hz counts frames it processed: > 0 means frames flow again,
         so a no_frames fault clears even in an empty room where no vision event is sent."""
-        if loop_hz <= 0.0 or not self.safe_idle:
+        if not (loop_hz > 0.0) or not self.safe_idle:  # also rejects NaN
             return
         was_blocked = self._has_blocking_cause()
         if self._clear_faults_by_what({"no_frames"}):

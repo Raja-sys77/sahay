@@ -434,3 +434,40 @@ def test_vision_crash_forwards_faults_queued_before_it(monkeypatch):
     out = _collect_until_done(procs.run_vision, (cfg, events_q, threading.Event()))
     faults = [e["data"]["what"] for e in out if e["type"] == "fault"]
     assert faults[-2:] == ["spill_classifier_infer_failed", "vision_exception"]
+
+
+def test_slow_model_load_does_not_latch_watchdog_dead(tmp_path):
+    """A process that has not heartbeated yet (still loading models) is not declared dead
+    before the boot self-test passes; boot then completes normally."""
+    cfg = _fast_cfg()
+    timings = dataclasses.replace(cfg.policy.timings, DEAD_AFTER_S=0.3)
+    cfg = dataclasses.replace(cfg, policy=dataclasses.replace(cfg.policy, timings=timings))
+    events_q: "queue.Queue[Dict[str, Any]]" = queue.Queue()
+    audio_q: "queue.Queue[Dict[str, Any]]" = queue.Queue()
+    io_q: "queue.Queue[Dict[str, Any]]" = queue.Queue()
+    stop = threading.Event()
+    watched = ["p_io", "p_audio"]
+    t = threading.Thread(
+        target=procs.run_brain,
+        args=(cfg, events_q, audio_q, io_q, queue.Queue(), SECRET, stop, watched, str(tmp_path)),
+        daemon=True,
+    )
+    t.start()
+    rings: List[str] = []
+    tick = threading.Event()
+    try:
+        tick.wait(1.0)  # "loading": no heartbeat for > DEAD_AFTER_S
+        rings += _rings(_drain(io_q))
+        for check in BOOT_CHECKS:
+            events_q.put(_self_test(check, True))
+        end = time.monotonic() + 1.0
+        while time.monotonic() < end:
+            for p in watched:
+                events_q.put(make_event("heartbeat", {"proc": p, "loop_hz": 20.0}, source=p, seq=1))
+            rings += _rings(_drain(io_q))
+            tick.wait(0.05)
+    finally:
+        stop.set()
+        t.join(timeout=3.0)
+    assert not any(r.get("action") == "enter_safe_idle" and "watchdog_dead" in str(r.get("result")) for r in _audit(tmp_path))
+    assert "idle" in rings
