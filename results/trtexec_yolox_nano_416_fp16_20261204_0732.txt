@@ -1,0 +1,252 @@
+# platform: jetson  utc: 2026-12-04T07:32:15Z  onnx sha256: c789161ed43c8269fcd4e67c67eeeb4e80c622da2eb296a20bc6007bd18a0b7d
+&&&& RUNNING TensorRT.trtexec [TensorRT v100300] # /usr/src/tensorrt/bin/trtexec --onnx=models/yolox/yolox_nano.onnx --saveEngine=models/yolox/yolox_nano_416_fp16.engine --fp16
+[12/04/2026-13:02:15] [I] === Model Options ===
+[12/04/2026-13:02:15] [I] Format: ONNX
+[12/04/2026-13:02:15] [I] Model: models/yolox/yolox_nano.onnx
+[12/04/2026-13:02:15] [I] Output:
+[12/04/2026-13:02:15] [I] === Build Options ===
+[12/04/2026-13:02:15] [I] Memory Pools: workspace: default, dlaSRAM: default, dlaLocalDRAM: default, dlaGlobalDRAM: default, tacticSharedMem: default
+[12/04/2026-13:02:15] [I] avgTiming: 8
+[12/04/2026-13:02:15] [I] Precision: FP32+FP16
+[12/04/2026-13:02:15] [I] LayerPrecisions: 
+[12/04/2026-13:02:15] [I] Layer Device Types: 
+[12/04/2026-13:02:15] [I] Calibration: 
+[12/04/2026-13:02:15] [I] Refit: Disabled
+[12/04/2026-13:02:15] [I] Strip weights: Disabled
+[12/04/2026-13:02:15] [I] Version Compatible: Disabled
+[12/04/2026-13:02:15] [I] ONNX Plugin InstanceNorm: Disabled
+[12/04/2026-13:02:15] [I] TensorRT runtime: full
+[12/04/2026-13:02:15] [I] Lean DLL Path: 
+[12/04/2026-13:02:15] [I] Tempfile Controls: { in_memory: allow, temporary: allow }
+[12/04/2026-13:02:15] [I] Exclude Lean Runtime: Disabled
+[12/04/2026-13:02:15] [I] Sparsity: Disabled
+[12/04/2026-13:02:15] [I] Safe mode: Disabled
+[12/04/2026-13:02:15] [I] Build DLA standalone loadable: Disabled
+[12/04/2026-13:02:15] [I] Allow GPU fallback for DLA: Disabled
+[12/04/2026-13:02:15] [I] DirectIO mode: Disabled
+[12/04/2026-13:02:15] [I] Restricted mode: Disabled
+[12/04/2026-13:02:15] [I] Skip inference: Disabled
+[12/04/2026-13:02:15] [I] Save engine: models/yolox/yolox_nano_416_fp16.engine
+[12/04/2026-13:02:15] [I] Load engine: 
+[12/04/2026-13:02:15] [I] Profiling verbosity: 0
+[12/04/2026-13:02:15] [I] Tactic sources: Using default tactic sources
+[12/04/2026-13:02:15] [I] timingCacheMode: local
+[12/04/2026-13:02:15] [I] timingCacheFile: 
+[12/04/2026-13:02:15] [I] Enable Compilation Cache: Enabled
+[12/04/2026-13:02:15] [I] errorOnTimingCacheMiss: Disabled
+[12/04/2026-13:02:15] [I] Preview Features: Use default preview flags.
+[12/04/2026-13:02:15] [I] MaxAuxStreams: -1
+[12/04/2026-13:02:15] [I] BuilderOptimizationLevel: -1
+[12/04/2026-13:02:15] [I] Calibration Profile Index: 0
+[12/04/2026-13:02:15] [I] Weight Streaming: Disabled
+[12/04/2026-13:02:15] [I] Runtime Platform: Same As Build
+[12/04/2026-13:02:15] [I] Debug Tensors: 
+[12/04/2026-13:02:15] [I] Input(s)s format: fp32:CHW
+[12/04/2026-13:02:15] [I] Output(s)s format: fp32:CHW
+[12/04/2026-13:02:15] [I] Input build shapes: model
+[12/04/2026-13:02:15] [I] Input calibration shapes: model
+[12/04/2026-13:02:15] [I] === System Options ===
+[12/04/2026-13:02:15] [I] Device: 0
+[12/04/2026-13:02:15] [I] DLACore: 
+[12/04/2026-13:02:15] [I] Plugins:
+[12/04/2026-13:02:15] [I] setPluginsToSerialize:
+[12/04/2026-13:02:15] [I] dynamicPlugins:
+[12/04/2026-13:02:15] [I] ignoreParsedPluginLibs: 0
+[12/04/2026-13:02:15] [I] 
+[12/04/2026-13:02:15] [I] === Inference Options ===
+[12/04/2026-13:02:15] [I] Batch: Explicit
+[12/04/2026-13:02:15] [I] Input inference shapes: model
+[12/04/2026-13:02:15] [I] Iterations: 10
+[12/04/2026-13:02:15] [I] Duration: 3s (+ 200ms warm up)
+[12/04/2026-13:02:15] [I] Sleep time: 0ms
+[12/04/2026-13:02:15] [I] Idle time: 0ms
+[12/04/2026-13:02:15] [I] Inference Streams: 1
+[12/04/2026-13:02:15] [I] ExposeDMA: Disabled
+[12/04/2026-13:02:15] [I] Data transfers: Enabled
+[12/04/2026-13:02:15] [I] Spin-wait: Disabled
+[12/04/2026-13:02:15] [I] Multithreading: Disabled
+[12/04/2026-13:02:15] [I] CUDA Graph: Disabled
+[12/04/2026-13:02:15] [I] Separate profiling: Disabled
+[12/04/2026-13:02:15] [I] Time Deserialize: Disabled
+[12/04/2026-13:02:15] [I] Time Refit: Disabled
+[12/04/2026-13:02:15] [I] NVTX verbosity: 0
+[12/04/2026-13:02:15] [I] Persistent Cache Ratio: 0
+[12/04/2026-13:02:15] [I] Optimization Profile Index: 0
+[12/04/2026-13:02:15] [I] Weight Streaming Budget: 100.000000%
+[12/04/2026-13:02:15] [I] Inputs:
+[12/04/2026-13:02:15] [I] Debug Tensor Save Destinations:
+[12/04/2026-13:02:15] [I] === Reporting Options ===
+[12/04/2026-13:02:15] [I] Verbose: Disabled
+[12/04/2026-13:02:15] [I] Averages: 10 inferences
+[12/04/2026-13:02:15] [I] Percentiles: 90,95,99
+[12/04/2026-13:02:15] [I] Dump refittable layers:Disabled
+[12/04/2026-13:02:15] [I] Dump output: Disabled
+[12/04/2026-13:02:15] [I] Profile: Disabled
+[12/04/2026-13:02:15] [I] Export timing to JSON file: 
+[12/04/2026-13:02:15] [I] Export output to JSON file: 
+[12/04/2026-13:02:15] [I] Export profile to JSON file: 
+[12/04/2026-13:02:15] [I] 
+[12/04/2026-13:02:15] [I] === Device Information ===
+[12/04/2026-13:02:15] [I] Available Devices: 
+[12/04/2026-13:02:15] [I]   Device 0: "Orin" UUID: GPU-3bb2fc2d-b152-5dcb-b7a9-d3110653e539
+[12/04/2026-13:02:15] [I] Selected Device: Orin
+[12/04/2026-13:02:15] [I] Selected Device ID: 0
+[12/04/2026-13:02:15] [I] Selected Device UUID: GPU-3bb2fc2d-b152-5dcb-b7a9-d3110653e539
+[12/04/2026-13:02:15] [I] Compute Capability: 8.7
+[12/04/2026-13:02:15] [I] SMs: 4
+[12/04/2026-13:02:15] [I] Device Global Memory: 7607 MiB
+[12/04/2026-13:02:15] [I] Shared Memory per SM: 164 KiB
+[12/04/2026-13:02:15] [I] Memory Bus Width: 128 bits (ECC disabled)
+[12/04/2026-13:02:15] [I] Application Compute Clock Rate: 1.02 GHz
+[12/04/2026-13:02:15] [I] Application Memory Clock Rate: 1.02 GHz
+[12/04/2026-13:02:15] [I] 
+[12/04/2026-13:02:15] [I] Note: The application clock rates do not reflect the actual clock rates that the GPU is currently running at.
+[12/04/2026-13:02:15] [I] 
+[12/04/2026-13:02:15] [I] TensorRT version: 10.3.0
+[12/04/2026-13:02:15] [I] Loading standard plugins
+[12/04/2026-13:02:15] [I] [TRT] [MemUsageChange] Init CUDA: CPU +2, GPU +0, now: CPU 31, GPU 2252 (MiB)
+[12/04/2026-13:02:17] [I] [TRT] [MemUsageChange] Init builder kernel library: CPU +928, GPU +966, now: CPU 1002, GPU 3260 (MiB)
+[12/04/2026-13:02:17] [I] Start parsing network model.
+[12/04/2026-13:02:17] [I] [TRT] ----------------------------------------------------------------
+[12/04/2026-13:02:17] [I] [TRT] Input filename:   models/yolox/yolox_nano.onnx
+[12/04/2026-13:02:17] [I] [TRT] ONNX IR version:  0.0.6
+[12/04/2026-13:02:17] [I] [TRT] Opset version:    11
+[12/04/2026-13:02:17] [I] [TRT] Producer name:    pytorch
+[12/04/2026-13:02:17] [I] [TRT] Producer version: 1.7
+[12/04/2026-13:02:17] [I] [TRT] Domain:           
+[12/04/2026-13:02:17] [I] [TRT] Model version:    0
+[12/04/2026-13:02:17] [I] [TRT] Doc string:       
+[12/04/2026-13:02:17] [I] [TRT] ----------------------------------------------------------------
+[12/04/2026-13:02:17] [I] Finished parsing network model. Parse time: 0.0406077
+[12/04/2026-13:02:17] [I] [TRT] Local timing cache in use. Profiling results in this builder pass will not be stored.
+[12/04/2026-13:09:15] [I] [TRT] Detected 1 inputs and 1 output network tensors.
+[12/04/2026-13:09:20] [I] [TRT] Total Host Persistent Memory: 601920
+[12/04/2026-13:09:20] [I] [TRT] Total Device Persistent Memory: 0
+[12/04/2026-13:09:20] [I] [TRT] Total Scratch Memory: 0
+[12/04/2026-13:09:20] [I] [TRT] [BlockAssignment] Started assigning block shifts. This will take 216 steps to complete.
+[12/04/2026-13:09:20] [I] [TRT] [BlockAssignment] Algorithm ShiftNTopDown took 19.63ms to assign 7 blocks to 216 nodes requiring 4096000 bytes.
+[12/04/2026-13:09:20] [I] [TRT] Total Activation Memory: 4095488
+[12/04/2026-13:09:20] [I] [TRT] Total Weights Memory: 1860608
+[12/04/2026-13:09:20] [I] [TRT] Engine generation completed in 422.669 seconds.
+[12/04/2026-13:09:20] [I] [TRT] [MemUsageStats] Peak memory usage of TRT CPU/GPU memory allocators: CPU 0 MiB, GPU 73 MiB
+[12/04/2026-13:09:20] [I] [TRT] [MemUsageStats] Peak memory usage during Engine building and serialization: CPU: 1768 MiB
+[12/04/2026-13:09:20] [I] Engine built in 422.839 sec.
+[12/04/2026-13:09:20] [I] Created engine with size: 3.53913 MiB
+[12/04/2026-13:09:21] [I] [TRT] Loaded engine size: 3 MiB
+[12/04/2026-13:09:21] [I] Engine deserialized in 0.0356425 sec.
+[12/04/2026-13:09:21] [I] [TRT] [MemUsageChange] TensorRT-managed allocation in IExecutionContext creation: CPU +0, GPU +4, now: CPU 0, GPU 5 (MiB)
+[12/04/2026-13:09:21] [I] Setting persistentCacheLimit to 0 bytes.
+[12/04/2026-13:09:21] [I] Created execution context with device memory size: 3.90576 MiB
+[12/04/2026-13:09:21] [I] Using random values for input images
+[12/04/2026-13:09:21] [I] Input binding for images with dimensions 1x3x416x416 is created.
+[12/04/2026-13:09:21] [I] Output binding for output with dimensions 1x3549x85 is created.
+[12/04/2026-13:09:21] [I] Starting inference
+[12/04/2026-13:09:24] [I] Warmup completed 43 queries over 200 ms
+[12/04/2026-13:09:24] [I] Timing trace has 911 queries over 3.01033 s
+[12/04/2026-13:09:24] [I] 
+[12/04/2026-13:09:24] [I] === Trace details ===
+[12/04/2026-13:09:24] [I] Trace averages of 10 runs:
+[12/04/2026-13:09:24] [I] Average on 10 runs - GPU latency: 3.29946 ms - Host latency: 3.50378 ms (enqueue 2.53706 ms)
+[12/04/2026-13:09:24] [I] Average on 10 runs - GPU latency: 3.298 ms - Host latency: 3.50078 ms (enqueue 2.441 ms)
+[12/04/2026-13:09:24] [I] Average on 10 runs - GPU latency: 3.29584 ms - Host latency: 3.50015 ms (enqueue 2.41983 ms)
+[12/04/2026-13:09:24] [I] Average on 10 runs - GPU latency: 3.29698 ms - Host latency: 3.50193 ms (enqueue 2.42463 ms)
+[12/04/2026-13:09:24] [I] Average on 10 runs - GPU latency: 3.29729 ms - Host latency: 3.50072 ms (enqueue 2.37678 ms)
+[12/04/2026-13:09:24] [I] Average on 10 runs - GPU latency: 3.29651 ms - Host latency: 3.49968 ms (enqueue 2.29587 ms)
+[12/04/2026-13:09:24] [I] Average on 10 runs - GPU latency: 3.29544 ms - Host latency: 3.50007 ms (enqueue 2.32339 ms)
+[12/04/2026-13:09:24] [I] Average on 10 runs - GPU latency: 3.29698 ms - Host latency: 3.50053 ms (enqueue 2.33228 ms)
+[12/04/2026-13:09:24] [I] Average on 10 runs - GPU latency: 3.29937 ms - Host latency: 3.5036 ms (enqueue 2.32406 ms)
+[12/04/2026-13:09:24] [I] Average on 10 runs - GPU latency: 3.3004 ms - Host latency: 3.51252 ms (enqueue 2.3292 ms)
+[12/04/2026-13:09:24] [I] Average on 10 runs - GPU latency: 3.29855 ms - Host latency: 3.5029 ms (enqueue 2.31166 ms)
+[12/04/2026-13:09:24] [I] Average on 10 runs - GPU latency: 3.29821 ms - Host latency: 3.50073 ms (enqueue 2.33 ms)
+[12/04/2026-13:09:24] [I] Average on 10 runs - GPU latency: 3.29919 ms - Host latency: 3.50161 ms (enqueue 2.32108 ms)
+[12/04/2026-13:09:24] [I] Average on 10 runs - GPU latency: 3.2995 ms - Host latency: 3.50158 ms (enqueue 2.31802 ms)
+[12/04/2026-13:09:24] [I] Average on 10 runs - GPU latency: 3.29933 ms - Host latency: 3.50302 ms (enqueue 2.31724 ms)
+[12/04/2026-13:09:24] [I] Average on 10 runs - GPU latency: 3.29796 ms - Host latency: 3.50284 ms (enqueue 2.33142 ms)
+[12/04/2026-13:09:24] [I] Average on 10 runs - GPU latency: 3.29485 ms - Host latency: 3.49799 ms (enqueue 2.28053 ms)
+[12/04/2026-13:09:24] [I] Average on 10 runs - GPU latency: 3.29983 ms - Host latency: 3.50422 ms (enqueue 2.29994 ms)
+[12/04/2026-13:09:24] [I] Average on 10 runs - GPU latency: 3.2951 ms - Host latency: 3.49794 ms (enqueue 2.30948 ms)
+[12/04/2026-13:09:24] [I] Average on 10 runs - GPU latency: 3.29687 ms - Host latency: 3.49957 ms (enqueue 2.31234 ms)
+[12/04/2026-13:09:24] [I] Average on 10 runs - GPU latency: 3.29738 ms - Host latency: 3.5015 ms (enqueue 2.30206 ms)
+[12/04/2026-13:09:24] [I] Average on 10 runs - GPU latency: 3.29947 ms - Host latency: 3.50377 ms (enqueue 2.30485 ms)
+[12/04/2026-13:09:24] [I] Average on 10 runs - GPU latency: 3.29769 ms - Host latency: 3.50034 ms (enqueue 2.31568 ms)
+[12/04/2026-13:09:24] [I] Average on 10 runs - GPU latency: 3.29715 ms - Host latency: 3.50014 ms (enqueue 2.30841 ms)
+[12/04/2026-13:09:24] [I] Average on 10 runs - GPU latency: 3.29874 ms - Host latency: 3.50071 ms (enqueue 2.28663 ms)
+[12/04/2026-13:09:24] [I] Average on 10 runs - GPU latency: 3.29697 ms - Host latency: 3.49972 ms (enqueue 2.31758 ms)
+[12/04/2026-13:09:24] [I] Average on 10 runs - GPU latency: 3.29644 ms - Host latency: 3.49907 ms (enqueue 2.31094 ms)
+[12/04/2026-13:09:24] [I] Average on 10 runs - GPU latency: 3.29741 ms - Host latency: 3.50067 ms (enqueue 2.29725 ms)
+[12/04/2026-13:09:24] [I] Average on 10 runs - GPU latency: 3.29792 ms - Host latency: 3.50067 ms (enqueue 2.30837 ms)
+[12/04/2026-13:09:24] [I] Average on 10 runs - GPU latency: 3.29706 ms - Host latency: 3.50037 ms (enqueue 2.31387 ms)
+[12/04/2026-13:09:24] [I] Average on 10 runs - GPU latency: 3.29568 ms - Host latency: 3.49802 ms (enqueue 2.30666 ms)
+[12/04/2026-13:09:24] [I] Average on 10 runs - GPU latency: 3.29495 ms - Host latency: 3.49772 ms (enqueue 2.31298 ms)
+[12/04/2026-13:09:24] [I] Average on 10 runs - GPU latency: 3.29802 ms - Host latency: 3.50078 ms (enqueue 2.28737 ms)
+[12/04/2026-13:09:24] [I] Average on 10 runs - GPU latency: 3.29619 ms - Host latency: 3.49878 ms (enqueue 2.3031 ms)
+[12/04/2026-13:09:24] [I] Average on 10 runs - GPU latency: 3.29705 ms - Host latency: 3.49983 ms (enqueue 2.30516 ms)
+[12/04/2026-13:09:24] [I] Average on 10 runs - GPU latency: 3.29614 ms - Host latency: 3.4993 ms (enqueue 2.30016 ms)
+[12/04/2026-13:09:24] [I] Average on 10 runs - GPU latency: 3.2984 ms - Host latency: 3.50458 ms (enqueue 2.30183 ms)
+[12/04/2026-13:09:24] [I] Average on 10 runs - GPU latency: 3.29602 ms - Host latency: 3.49755 ms (enqueue 2.30288 ms)
+[12/04/2026-13:09:24] [I] Average on 10 runs - GPU latency: 3.29806 ms - Host latency: 3.50056 ms (enqueue 2.31396 ms)
+[12/04/2026-13:09:24] [I] Average on 10 runs - GPU latency: 3.29768 ms - Host latency: 3.50166 ms (enqueue 2.32189 ms)
+[12/04/2026-13:09:24] [I] Average on 10 runs - GPU latency: 3.30006 ms - Host latency: 3.50377 ms (enqueue 2.30353 ms)
+[12/04/2026-13:09:24] [I] Average on 10 runs - GPU latency: 3.298 ms - Host latency: 3.50173 ms (enqueue 2.31542 ms)
+[12/04/2026-13:09:24] [I] Average on 10 runs - GPU latency: 3.29476 ms - Host latency: 3.49672 ms (enqueue 2.30875 ms)
+[12/04/2026-13:09:24] [I] Average on 10 runs - GPU latency: 3.29551 ms - Host latency: 3.49835 ms (enqueue 2.29226 ms)
+[12/04/2026-13:09:24] [I] Average on 10 runs - GPU latency: 3.29794 ms - Host latency: 3.50189 ms (enqueue 2.31989 ms)
+[12/04/2026-13:09:24] [I] Average on 10 runs - GPU latency: 3.29882 ms - Host latency: 3.50109 ms (enqueue 2.30696 ms)
+[12/04/2026-13:09:24] [I] Average on 10 runs - GPU latency: 3.29513 ms - Host latency: 3.49803 ms (enqueue 2.32252 ms)
+[12/04/2026-13:09:24] [I] Average on 10 runs - GPU latency: 3.29729 ms - Host latency: 3.50054 ms (enqueue 2.30593 ms)
+[12/04/2026-13:09:24] [I] Average on 10 runs - GPU latency: 3.297 ms - Host latency: 3.50287 ms (enqueue 2.29351 ms)
+[12/04/2026-13:09:24] [I] Average on 10 runs - GPU latency: 3.29547 ms - Host latency: 3.49821 ms (enqueue 2.31929 ms)
+[12/04/2026-13:09:24] [I] Average on 10 runs - GPU latency: 3.29719 ms - Host latency: 3.50056 ms (enqueue 2.30446 ms)
+[12/04/2026-13:09:24] [I] Average on 10 runs - GPU latency: 3.29735 ms - Host latency: 3.5009 ms (enqueue 2.30389 ms)
+[12/04/2026-13:09:24] [I] Average on 10 runs - GPU latency: 3.29719 ms - Host latency: 3.49957 ms (enqueue 2.3057 ms)
+[12/04/2026-13:09:24] [I] Average on 10 runs - GPU latency: 3.29414 ms - Host latency: 3.49686 ms (enqueue 2.31382 ms)
+[12/04/2026-13:09:24] [I] Average on 10 runs - GPU latency: 3.29576 ms - Host latency: 3.4981 ms (enqueue 2.30704 ms)
+[12/04/2026-13:09:24] [I] Average on 10 runs - GPU latency: 3.29701 ms - Host latency: 3.5001 ms (enqueue 2.32029 ms)
+[12/04/2026-13:09:24] [I] Average on 10 runs - GPU latency: 3.29771 ms - Host latency: 3.49956 ms (enqueue 2.29609 ms)
+[12/04/2026-13:09:24] [I] Average on 10 runs - GPU latency: 3.29656 ms - Host latency: 3.49937 ms (enqueue 2.31453 ms)
+[12/04/2026-13:09:24] [I] Average on 10 runs - GPU latency: 3.29846 ms - Host latency: 3.50034 ms (enqueue 2.30269 ms)
+[12/04/2026-13:09:24] [I] Average on 10 runs - GPU latency: 3.29663 ms - Host latency: 3.50002 ms (enqueue 2.29338 ms)
+[12/04/2026-13:09:24] [I] Average on 10 runs - GPU latency: 3.29597 ms - Host latency: 3.49844 ms (enqueue 2.30083 ms)
+[12/04/2026-13:09:24] [I] Average on 10 runs - GPU latency: 3.29834 ms - Host latency: 3.50198 ms (enqueue 2.33284 ms)
+[12/04/2026-13:09:24] [I] Average on 10 runs - GPU latency: 3.2969 ms - Host latency: 3.50056 ms (enqueue 2.30745 ms)
+[12/04/2026-13:09:24] [I] Average on 10 runs - GPU latency: 3.29614 ms - Host latency: 3.49973 ms (enqueue 2.30454 ms)
+[12/04/2026-13:09:24] [I] Average on 10 runs - GPU latency: 3.29663 ms - Host latency: 3.49836 ms (enqueue 2.29128 ms)
+[12/04/2026-13:09:24] [I] Average on 10 runs - GPU latency: 3.29692 ms - Host latency: 3.50042 ms (enqueue 2.31724 ms)
+[12/04/2026-13:09:24] [I] Average on 10 runs - GPU latency: 3.29678 ms - Host latency: 3.49919 ms (enqueue 2.2885 ms)
+[12/04/2026-13:09:24] [I] Average on 10 runs - GPU latency: 3.29817 ms - Host latency: 3.50044 ms (enqueue 2.29846 ms)
+[12/04/2026-13:09:24] [I] Average on 10 runs - GPU latency: 3.29531 ms - Host latency: 3.49888 ms (enqueue 2.30374 ms)
+[12/04/2026-13:09:24] [I] Average on 10 runs - GPU latency: 3.2967 ms - Host latency: 3.49951 ms (enqueue 2.30466 ms)
+[12/04/2026-13:09:24] [I] Average on 10 runs - GPU latency: 3.29817 ms - Host latency: 3.50146 ms (enqueue 2.30942 ms)
+[12/04/2026-13:09:24] [I] Average on 10 runs - GPU latency: 3.29895 ms - Host latency: 3.50132 ms (enqueue 2.30432 ms)
+[12/04/2026-13:09:24] [I] Average on 10 runs - GPU latency: 3.30037 ms - Host latency: 3.50503 ms (enqueue 2.29785 ms)
+[12/04/2026-13:09:24] [I] Average on 10 runs - GPU latency: 3.2981 ms - Host latency: 3.50356 ms (enqueue 2.31519 ms)
+[12/04/2026-13:09:24] [I] Average on 10 runs - GPU latency: 3.29692 ms - Host latency: 3.49941 ms (enqueue 2.30955 ms)
+[12/04/2026-13:09:24] [I] Average on 10 runs - GPU latency: 3.29663 ms - Host latency: 3.49807 ms (enqueue 2.3041 ms)
+[12/04/2026-13:09:24] [I] Average on 10 runs - GPU latency: 3.29761 ms - Host latency: 3.5023 ms (enqueue 2.2906 ms)
+[12/04/2026-13:09:24] [I] Average on 10 runs - GPU latency: 3.2969 ms - Host latency: 3.49929 ms (enqueue 2.33269 ms)
+[12/04/2026-13:09:24] [I] Average on 10 runs - GPU latency: 3.29417 ms - Host latency: 3.4958 ms (enqueue 2.29966 ms)
+[12/04/2026-13:09:24] [I] Average on 10 runs - GPU latency: 3.29736 ms - Host latency: 3.49961 ms (enqueue 2.31182 ms)
+[12/04/2026-13:09:24] [I] Average on 10 runs - GPU latency: 3.29646 ms - Host latency: 3.5002 ms (enqueue 2.30774 ms)
+[12/04/2026-13:09:24] [I] Average on 10 runs - GPU latency: 3.29592 ms - Host latency: 3.49976 ms (enqueue 2.32646 ms)
+[12/04/2026-13:09:24] [I] Average on 10 runs - GPU latency: 3.29763 ms - Host latency: 3.50068 ms (enqueue 2.30776 ms)
+[12/04/2026-13:09:24] [I] Average on 10 runs - GPU latency: 3.29739 ms - Host latency: 3.50039 ms (enqueue 2.3009 ms)
+[12/04/2026-13:09:24] [I] Average on 10 runs - GPU latency: 3.29709 ms - Host latency: 3.50024 ms (enqueue 2.30759 ms)
+[12/04/2026-13:09:24] [I] Average on 10 runs - GPU latency: 3.29727 ms - Host latency: 3.4988 ms (enqueue 2.30764 ms)
+[12/04/2026-13:09:24] [I] Average on 10 runs - GPU latency: 3.29626 ms - Host latency: 3.49824 ms (enqueue 2.28379 ms)
+[12/04/2026-13:09:24] [I] Average on 10 runs - GPU latency: 3.29871 ms - Host latency: 3.50317 ms (enqueue 2.31555 ms)
+[12/04/2026-13:09:24] [I] Average on 10 runs - GPU latency: 3.29688 ms - Host latency: 3.50066 ms (enqueue 2.31033 ms)
+[12/04/2026-13:09:24] [I] Average on 10 runs - GPU latency: 3.29656 ms - Host latency: 3.49885 ms (enqueue 2.31895 ms)
+[12/04/2026-13:09:24] [I] Average on 10 runs - GPU latency: 3.29702 ms - Host latency: 3.49956 ms (enqueue 2.30322 ms)
+[12/04/2026-13:09:24] [I] 
+[12/04/2026-13:09:24] [I] === Performance summary ===
+[12/04/2026-13:09:24] [I] Throughput: 302.624 qps
+[12/04/2026-13:09:24] [I] Latency: min = 3.44263 ms, max = 3.54309 ms, mean = 3.50042 ms, median = 3.5 ms, percentile(90%) = 3.50665 ms, percentile(95%) = 3.50977 ms, percentile(99%) = 3.51807 ms
+[12/04/2026-13:09:24] [I] Enqueue Time: min = 2.2301 ms, max = 2.60869 ms, mean = 2.3156 ms, median = 2.30518 ms, percentile(90%) = 2.39311 ms, percentile(95%) = 2.40918 ms, percentile(99%) = 2.4926 ms
+[12/04/2026-13:09:24] [I] H2D Latency: min = 0.104736 ms, max = 0.146149 ms, mean = 0.10868 ms, median = 0.108032 ms, percentile(90%) = 0.110352 ms, percentile(95%) = 0.111969 ms, percentile(99%) = 0.122803 ms
+[12/04/2026-13:09:24] [I] GPU Compute Time: min = 3.28369 ms, max = 3.31262 ms, mean = 3.29722 ms, median = 3.29712 ms, percentile(90%) = 3.3024 ms, percentile(95%) = 3.3042 ms, percentile(99%) = 3.30859 ms
+[12/04/2026-13:09:24] [I] D2H Latency: min = 0.0507812 ms, max = 0.0999451 ms, mean = 0.0945253 ms, median = 0.0947266 ms, percentile(90%) = 0.0961914 ms, percentile(95%) = 0.0966797 ms, percentile(99%) = 0.0985718 ms
+[12/04/2026-13:09:24] [I] Total Host Walltime: 3.01033 s
+[12/04/2026-13:09:24] [I] Total GPU Compute Time: 3.00377 s
+[12/04/2026-13:09:24] [I] Explanations of the performance metrics are printed in the verbose logs.
+[12/04/2026-13:09:24] [I] 
+&&&& PASSED TensorRT.trtexec [TensorRT v100300] # /usr/src/tensorrt/bin/trtexec --onnx=models/yolox/yolox_nano.onnx --saveEngine=models/yolox/yolox_nano_416_fp16.engine --fp16
