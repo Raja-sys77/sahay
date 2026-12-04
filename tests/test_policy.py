@@ -185,9 +185,12 @@ def test_all_rules_0_to_16(policy_cfg, zones_cfg):
     p6_no = decide(_evt("voice_command", "ask_temp"), ContextState(occupancy="present", command_slots={"no_reading": True}), policy_cfg, zones_cfg)
     assert p6_no is not None and p6_no.prompt_id == "no_reading"
 
-    # Rule 7: floor_hazard unknown/liquid with lamp_available=True -> T1 lamp_on
+    # Rule 7: floor_hazard unknown -> floor_ask, liquid -> spill_ask (lamp_available=True -> T1 lamp_on)
     p7 = decide(_evt("floor_hazard", "unknown", "near_door", 250.0), ContextState(occupancy="present", current_time_s=100.0), policy_cfg, zones_cfg)
-    assert p7 is not None and p7.tier == 1 and p7.action == "lamp_on" and p7.prompt_id == "spill_ask"
+    assert p7 is not None and p7.tier == 1 and p7.action == "lamp_on" and p7.prompt_id == "floor_ask"
+    assert p7.prompt_text == "Something is on the floor near the door. Please be careful. Shall I turn on the light?"
+    p7_liq = decide(_evt("floor_hazard", "liquid", "near_door", 250.0), ContextState(occupancy="present", current_time_s=100.0), policy_cfg, zones_cfg)
+    assert p7_liq is not None and p7_liq.tier == 1 and p7_liq.action == "lamp_on" and p7_liq.prompt_id == "spill_ask"
 
     # Rule 8: large floor_hazard (>= 2000 cm2) -> T3 announce only
     p8 = decide(_evt("floor_hazard", "liquid", "near_door", 2200.0), ContextState(occupancy="present", current_time_s=100.0), policy_cfg, zones_cfg)
@@ -247,3 +250,22 @@ def test_all_rules_0_to_16(policy_cfg, zones_cfg):
 
     # Rule 16: unknown event -> None
     assert decide(_evt("say_done"), ContextState(occupancy="present"), policy_cfg, zones_cfg) is None
+
+
+def test_rule7_floor_hazard_prompts_liquid_vs_unknown(policy_cfg, zones_cfg):
+    """Rule 7 emits spill_ask only for liquid subtypes and floor_ask for unknown."""
+    ctx = ContextState(occupancy="present", current_time_s=100.0)
+
+    p_unk = decide(_evt("floor_hazard", "unknown", "near_door", 250.0), ctx, policy_cfg, zones_cfg)
+    assert p_unk is not None
+    assert p_unk.tier == 1
+    assert p_unk.action == "lamp_on"
+    assert p_unk.prompt_id == "floor_ask"
+    assert p_unk.prompt_text == "Something is on the floor near the door. Please be careful. Shall I turn on the light?"
+
+    for subtype in ("liquid", "water", "spill", "wet"):
+        p_liq = decide(_evt("floor_hazard", subtype, "near_door", 250.0), ctx, policy_cfg, zones_cfg)
+        assert p_liq is not None
+        assert p_liq.tier == 1
+        assert p_liq.action == "lamp_on"
+        assert p_liq.prompt_id == "spill_ask"

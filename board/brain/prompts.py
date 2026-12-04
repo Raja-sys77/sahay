@@ -6,6 +6,7 @@ from common.config import PromptsConfig, ZonesConfig
 
 DEFAULT_PROMPTS: Dict[str, str] = {
     "spill_ask": "There may be water {zone}. Shall I turn the light on?",
+    "floor_ask": "Something is on the floor {zone}. Please be careful. Shall I turn on the light?",
     "spill_announce": "There looks like a spill {zone}. Please be careful.",
     "object_announce": "There's an object {zone}.",
     "obstacle_announce": "There's something {zone}.",
