@@ -723,12 +723,12 @@ class BrainAdapter:
         etype = msg["type"]
         data = msg["data"]
 
-        if etype == "heartbeat":
+        if etype in {"heartbeat", "self_test"}:
             return None
 
         if etype == "fault":
             what = str(data.get("what", ""))
-            if what in {"no_frames", "esp32_disconnect", "fatal"}:
+            if what in {"no_frames", "esp32_disconnect", "fatal", "init_failed"}:
                 self.enter_safe_idle(f"fault:{data.get('proc')}:{what}", now=t)
             return None
 
