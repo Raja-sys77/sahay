@@ -530,6 +530,8 @@ def load_vision_yaml(path_or_str: str, is_content: bool = False) -> VisionConfig
             raise ConfigValidationError(f"vision.yaml person missing '{k}'")
 
     f_raw = data["face"]
+    if "DET_MIN_INPUT_PX" in f_raw and int(f_raw["DET_MIN_INPUT_PX"]) < 1:
+        raise ConfigValidationError("vision.yaml face.DET_MIN_INPUT_PX must be >= 1")
     for k in (
         "detector",
         "recognizer",
