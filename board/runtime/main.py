@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 import argparse
+import dataclasses
 import logging
 import multiprocessing as mp
 import os
@@ -38,6 +39,9 @@ def launch_runtime(
     no_esp32: bool = False,
     source: str = "camera",
     source_path: Optional[str] = None,
+    audio_path: Optional[str] = None,
+    loop_file: bool = False,
+    person_backend: Optional[str] = None,
     lock_path: str = DEFAULT_LOCK_PATH,
     shm_name: str = DEFAULT_SHM_NAME,
     self_test_only: bool = False,
@@ -48,6 +52,14 @@ def launch_runtime(
     except ConfigValidationError as exc:
         print(f"[CONFIG ERROR] {exc}", file=sys.stderr)
         return 2
+
+    if person_backend and person_backend != cfg.vision.person.backend:
+        # Explicit operator choice (e.g. a lab PC without TensorRT), never a silent fallback.
+        logger.warning("person detector backend overridden on the command line: %s -> %s",
+                       cfg.vision.person.backend, person_backend)
+        cfg = dataclasses.replace(
+            cfg, vision=dataclasses.replace(cfg.vision, person=dataclasses.replace(cfg.vision.person, backend=person_backend))
+        )
 
     if self_test_only:
         print(f"Configs validated cleanly for profile={profile}")
@@ -88,7 +100,7 @@ def launch_runtime(
         (
             "p_capture",
             run_capture,
-            (cfg, events_q, audio_q, stop_event, source, source_path, shm_name),
+            (cfg, events_q, audio_q, stop_event, source, source_path, shm_name, audio_path, loop_file),
         ),
         (
             "p_audio",
@@ -168,6 +180,10 @@ def main(argv: Optional[List[str]] = None) -> int:
                         help="run without the ESP32 hub (Phase 2): lamp/IR commands are logged as not executed")
     parser.add_argument("--source", choices=["camera", "file"], default="camera")
     parser.add_argument("--path", default=None)
+    parser.add_argument("--audio-path", default=None, help="16 kHz mono WAV used instead of the microphone (lab tests)")
+    parser.add_argument("--loop-file", action="store_true", help="replay --path from the start when it ends (lab tests)")
+    parser.add_argument("--person-backend", choices=["tensorrt", "onnxruntime"], default=None,
+                        help="override config/vision.yaml person.backend (logged); onnxruntime on a PC without TensorRT")
     parser.add_argument("--self-test-only", action="store_true")
     args = parser.parse_args(argv)
 
@@ -183,6 +199,9 @@ def main(argv: Optional[List[str]] = None) -> int:
         no_esp32=args.no_esp32,
         source=args.source,
         source_path=args.path,
+        audio_path=args.audio_path,
+        loop_file=args.loop_file,
+        person_backend=args.person_backend,
         self_test_only=args.self_test_only,
     )
 

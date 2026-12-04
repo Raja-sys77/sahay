@@ -1,0 +1,72 @@
+{
+  "check": "lab_check_voice",
+  "platform": "lab-pc",
+  "utc": "2026-12-04T18:07:29Z",
+  "host": "magiclab3",
+  "machine": "x86_64",
+  "git_commit": "60ed041",
+  "asr_min_conf": 0.6,
+  "note": "Piper inputs are machine speech: they check the code path, not accuracy on human voices.",
+  "inputs": [
+    {
+      "input": "Piper TTS: 'yes'",
+      "mode": "confirm",
+      "events": [
+        {
+          "channel": "voice",
+          "value": "yes",
+          "conf": 1.0
+        }
+      ],
+      "ignored": 0
+    },
+    {
+      "input": "Piper TTS: 'yeah'",
+      "mode": "confirm",
+      "events": [
+        {
+          "channel": "voice",
+          "value": "yes",
+          "conf": 1.0
+        }
+      ],
+      "ignored": 0
+    },
+    {
+      "input": "Piper TTS: 'no'",
+      "mode": "confirm",
+      "events": [
+        {
+          "channel": "voice",
+          "value": "no",
+          "conf": 1.0
+        }
+      ],
+      "ignored": 0
+    },
+    {
+      "input": "Piper TTS: 'nah'",
+      "mode": "confirm",
+      "events": [
+        {
+          "channel": "voice",
+          "value": "no",
+          "conf": 0.7145
+        }
+      ],
+      "ignored": 0
+    },
+    {
+      "input": "Piper TTS: 'okay'",
+      "mode": "confirm",
+      "events": [],
+      "ignored": 1
+    },
+    {
+      "input": "Piper TTS: 'maybe later'",
+      "mode": "confirm",
+      "events": [],
+      "ignored": 1
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "check": "lab_check_person",
+  "platform": "lab-pc",
+  "utc": "2026-12-04T18:04:17Z",
+  "host": "magiclab3",
+  "machine": "x86_64",
+  "git_commit": "60ed041",
+  "backend": null,
+  "conf_threshold": 0.45,
+  "inputs": [
+    {
+      "file": "docs/private/test_media/vtest.avi",
+      "frames": 200,
+      "people_per_frame": null,
+      "frames_with_people": 200,
+      "max_people": 10,
+      "ms_per_frame_p50": 8.78
+    },
+    {
+      "file": "docs/private/test_media/messi5.jpg",
+      "frames": 1,
+      "people_per_frame": [
+        4
+      ],
+      "frames_with_people": 1,
+      "max_people": 4,
+      "ms_per_frame_p50": 8.77
+    }
+  ]
+}

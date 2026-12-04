@@ -1,0 +1,63 @@
+{
+  "check": "lab_check_voice",
+  "platform": "lab-pc",
+  "utc": "2026-12-04T18:07:18Z",
+  "host": "magiclab3",
+  "machine": "x86_64",
+  "git_commit": "60ed041",
+  "asr_min_conf": 0.6,
+  "note": "Piper inputs are machine speech: they check the code path, not accuracy on human voices.",
+  "inputs": [
+    {
+      "input": "Piper TTS: 'sa hay set AC to twenty four'",
+      "mode": "wake",
+      "events": [
+        {
+          "intent": "ac_set",
+          "slots": {
+            "temp": 24
+          },
+          "text": "sa hay set a c to twenty four",
+          "conf": 0.8325
+        }
+      ],
+      "ignored": 0
+    },
+    {
+      "input": "Piper TTS: 'sa hay lights off'",
+      "mode": "wake",
+      "events": [
+        {
+          "intent": "lamp",
+          "slots": {
+            "on": false
+          },
+          "text": "sa hay lights off",
+          "conf": 1.0
+        }
+      ],
+      "ignored": 0
+    },
+    {
+      "input": "Piper TTS: 'sa hay. Lights off.'",
+      "mode": "wake",
+      "events": [
+        {
+          "intent": "lamp",
+          "slots": {
+            "on": false
+          },
+          "text": "sa hay lights off",
+          "conf": 1.0
+        }
+      ],
+      "ignored": 0
+    },
+    {
+      "input": "Piper TTS: 'sa hay'",
+      "mode": "wake",
+      "events": [],
+      "ignored": 0
+    }
+  ]
+}

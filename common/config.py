@@ -186,6 +186,9 @@ class FaceVisionConfig:
     FACE_RECHECK_S: float
     FACE_MAX_CHECKS: int
     UNKNOWN_CONFIRM_N: int
+    # Tried in order after `detector` if it cannot run a detection on this OpenCV build
+    # (2022mar runs on the Jetson's OpenCV 4.5.4, 2023mar on OpenCV >= 4.8). Choice is logged.
+    detector_alternatives: tuple = ()
 
 
 @dataclass(frozen=True)
@@ -589,6 +592,7 @@ def load_vision_yaml(path_or_str: str, is_content: bool = False) -> VisionConfig
             FACE_MAX_CHECKS=int(f_raw["FACE_MAX_CHECKS"]),
             UNKNOWN_CONFIRM_N=int(f_raw["UNKNOWN_CONFIRM_N"]),
             DET_MIN_INPUT_PX=int(f_raw["DET_MIN_INPUT_PX"]),
+            detector_alternatives=tuple(str(x) for x in (f_raw.get("detector_alternatives") or [])),
         ),
     )
 
