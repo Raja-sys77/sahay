@@ -52,7 +52,7 @@ def _spill_dataclass_to_dict(spill_obj: Any, policy_obj: Any = None) -> Dict[str
             out["classifier"] = dict(cls_obj)
         else:
             cls_d: Dict[str, Any] = {}
-            for ckey in ("enabled", "engine", "onnx", "input", "CLS_MIN_CONF", "classes"):
+            for ckey in ("enabled", "backend", "engine", "onnx", "input", "CLS_MIN_CONF", "classes"):
                 if hasattr(cls_obj, ckey):
                     val = getattr(cls_obj, ckey)
                     if ckey == "onnx" and not val:
@@ -314,8 +314,10 @@ def main(argv: Optional[List[str]] = None) -> int:
 
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(levelname)s %(message)s")
     zones_arg = args.zones if args.zones and os.path.exists(args.zones) else None
+    if not os.path.exists(args.config):
+        parser.error(f"spill config not found: {args.config}")
     det = SpillDetector(
-        cfg=args.config if os.path.exists(args.config) else {},
+        cfg=args.config,
         zones_cfg=zones_arg,
         source_mode=args.source,
         source_path=args.path,

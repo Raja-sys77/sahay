@@ -33,6 +33,7 @@ from tools.delete_person import delete_person
 def _base_vision_cfg() -> dict:
     return {
         "person": {
+            "backend": "onnxruntime",
             "engine": "/nonexistent/yolox_nano.engine",
             "onnx": "models/yolox/yolox_nano.onnx",
             "PERSON_FPS": 10,

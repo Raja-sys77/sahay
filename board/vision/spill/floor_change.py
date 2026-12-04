@@ -376,7 +376,7 @@ def _coerce_floor_change_cfg(cfg: Any) -> Tuple[Dict[str, Any], Optional[Any]]:
                 out["classifier"] = dict(cls_obj)
             else:
                 cls_d: Dict[str, Any] = {}
-                for ckey in ("enabled", "engine", "onnx", "input", "CLS_MIN_CONF", "classes"):
+                for ckey in ("enabled", "backend", "engine", "onnx", "input", "CLS_MIN_CONF", "classes"):
                     if hasattr(cls_obj, ckey):
                         val = getattr(cls_obj, ckey)
                         cls_d[ckey] = list(val) if ckey == "classes" else val

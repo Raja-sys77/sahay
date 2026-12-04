@@ -121,6 +121,7 @@ def test_stage3_ipc_envelopes():
         "io_ack": {"cmd": "lamp", "ok": True, "cmd_id": 1},
         "heartbeat": {"proc": "p_vision", "loop_hz": 10.0},
         "fault": {"proc": "p_capture", "what": "no_frames", "detail": "5.0s"},
+        "self_test": {"proc": "p_io", "check": "esp32_pong", "ok": True, "detail": "ESP32 answered ping"},
     }
     assert set(sample_events.keys()) == EVENT_TYPES
     for idx, (etype, data) in enumerate(sample_events.items()):
@@ -244,6 +245,7 @@ PERSIST_S: 3
 PERSON_MASK_EXPAND: 0.15
 classifier:
   enabled: true
+  backend: tensorrt
   engine: models/spill/spill_cls_fp16.engine
   onnx: models/spill/spill_cls.onnx
   input: 128
@@ -255,6 +257,7 @@ classifier:
     (tmp_path / "vision.yaml").write_text(
         """
 person:
+  backend: tensorrt
   engine: models/yolox/yolox_nano_416_fp16.engine
   PERSON_FPS: 10
   PERSON_CONF: 0.45
