@@ -2,7 +2,7 @@
 
 Implements Stage 3 Section 6 F1, Section 10.2, Section 12.3, Section 18.3:
 - Searches upper 60% of each person box padded by 20%
-- YuNet (face_detection_yunet_2023mar.onnx, DET_SCORE=0.8, FACE_MIN_PX=60)
+- YuNet (face_detection_yunet_2022mar.onnx, DET_SCORE=0.8, FACE_MIN_PX=60)
 - SFace (face_recognition_sface_2021dec.onnx, 112x112 alignCrop, 1x128 L2-normalized embedding)
 - Cosine similarity vs enrolled.yaml + config/emb/<id>.npy vectors (FACE_THRESH=0.363)
 - Runs on new person (count increases) or every FACE_RECHECK_S (1 s) while unknown up to
@@ -207,7 +207,7 @@ class FaceRecognizer:
         face_cfg = _cfg_get(vision_cfg, "face", vision_cfg)
 
         self.detector_path: str = str(
-            _cfg_get(face_cfg, "detector", "models/face/face_detection_yunet_2023mar.onnx")
+            _cfg_get(face_cfg, "detector", "models/face/face_detection_yunet_2022mar.onnx")
         )
         self.recognizer_path: str = str(
             _cfg_get(face_cfg, "recognizer", "models/face/face_recognition_sface_2021dec.onnx")
@@ -215,6 +215,8 @@ class FaceRecognizer:
         self.backend: str = str(_cfg_get(face_cfg, "backend", "cpu")).lower()
         self.det_score: float = float(_cfg_get(face_cfg, "DET_SCORE", 0.8))
         self.face_min_px: int = int(_cfg_get(face_cfg, "FACE_MIN_PX", 60))
+        self.det_min_input_px: int = int(_cfg_get(face_cfg, "DET_MIN_INPUT_PX", 64))
+        self._detect_fault_sent: bool = False
         self.face_thresh: float = float(_cfg_get(face_cfg, "FACE_THRESH", 0.363))
         self.face_recheck_s: float = float(_cfg_get(face_cfg, "FACE_RECHECK_S", 1.0))
         self.face_max_checks: int = int(_cfg_get(face_cfg, "FACE_MAX_CHECKS", 10))
@@ -319,13 +321,26 @@ class FaceRecognizer:
 
     def _extract_face_embedding(self, crop: np.ndarray) -> Optional[np.ndarray]:
         """Detect largest qualifying face in BGR crop and return L2-normalized 128-d embedding."""
-        if crop is None or crop.size == 0 or crop.shape[0] < 16 or crop.shape[1] < 16:
+        # Crops below DET_MIN_INPUT_PX make YuNet 2022mar raise on OpenCV 4.5.4; such a crop
+        # cannot hold a face of FACE_MIN_PX anyway.
+        min_side = max(self.det_min_input_px, self.face_min_px)
+        if crop is None or crop.size == 0 or crop.shape[0] < min_side or crop.shape[1] < min_side:
             return None
 
         self._init_models()
+        import cv2  # type: ignore
+
         ch, cw = crop.shape[:2]
-        self._detector.setInputSize((cw, ch))
-        _, faces = self._detector.detect(crop)
+        try:
+            self._detector.setInputSize((cw, ch))
+            _, faces = self._detector.detect(crop)
+        except cv2.error as exc:
+            # Report the first failure per run (later ones would repeat every frame); this crop
+            # gets no face result rather than crashing p_vision.
+            if not self._detect_fault_sent:
+                self._detect_fault_sent = True
+                self._emit_fault("face_detect_failed", f"crop {cw}x{ch}: {str(exc).strip()[:200]}")
+            return None
         if faces is None or len(faces) == 0:
             return None
 
@@ -345,8 +360,14 @@ class FaceRecognizer:
         if best_face is None:
             return None
 
-        aligned = self._recognizer.alignCrop(crop, best_face)
-        feat = self._recognizer.feature(aligned)
+        try:
+            aligned = self._recognizer.alignCrop(crop, best_face)
+            feat = self._recognizer.feature(aligned)
+        except cv2.error as exc:
+            if not self._detect_fault_sent:
+                self._detect_fault_sent = True
+                self._emit_fault("face_embed_failed", f"crop {cw}x{ch}: {str(exc).strip()[:200]}")
+            return None
         return l2_normalize(feat)
 
     def reset_state(self) -> None:
