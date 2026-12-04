@@ -201,11 +201,13 @@ def test_asr_self_hearing_mute_window_discards_audio():
     asr.set_mode("confirm")
     resets_before = fake_rec.reset_calls
 
-    # Start TTS playback -> recognizer reset and incoming chunks discarded
+    # Start TTS playback (hook runs on the TTS thread: no recognizer call there), then the
+    # main loop's next chunk is discarded and the recognizer is reset on the main thread.
     asr.on_tts_playing(True)
-    assert fake_rec.reset_calls == resets_before + 1
+    assert fake_rec.reset_calls == resets_before
     chunk = np.ones(512, dtype=np.int16) * 500
     assert asr.process(chunk, ts=100.0) == []
+    assert fake_rec.reset_calls == resets_before + 1
     assert fake_rec.accepted_chunks == 0
 
     # Stop TTS at ts=101.0 -> muted for MUTE_TAIL_MS=300 ms (until 101.300)
