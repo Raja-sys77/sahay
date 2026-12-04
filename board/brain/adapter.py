@@ -3,7 +3,7 @@
 Connects validated Section 10 IPC events to:
 - ContextTracker
 - Pure policy engine (`decide`)
-- Tier 1 ConfirmFSM (500 ms conflict-to-no, max-1 pending Tier 1 queue)
+- Tier 1 ConfirmFSM (CONFLICT_WINDOW_S conflict-to-no, max-1 pending Tier 1 queue)
 - TokenAuthority (single-use HMAC tokens)
 - Output command queues (`audio_cmd_q`, `io_cmd_q`, `gesture_cmd_q`)
 - Append-only AuditLogger (no images/audio/embeddings; exclusion events omitted)
@@ -68,7 +68,7 @@ class BrainAdapter:
         audio_cmd_q: Optional[Any] = None,
         io_cmd_q: Optional[Any] = None,
         gesture_cmd_q: Optional[Any] = None,
-        conflict_window_s: float = 0.5,
+        conflict_window_s: Optional[float] = None,
         boot_stable: bool = False,
     ):
         import time as _time
@@ -98,7 +98,9 @@ class BrainAdapter:
             clock_fn=self._clock,
             on_prompt=self._on_fsm_prompt,
             on_led_state=self._on_fsm_led,
-            conflict_window_s=conflict_window_s,
+            conflict_window_s=(
+                policy_cfg.timings.CONFLICT_WINDOW_S if conflict_window_s is None else conflict_window_s
+            ),
             defer_timer_until_say_done=True,
             token_clock_fn=self._wall_clock,
         )
