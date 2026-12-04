@@ -7,7 +7,7 @@ check:
 	python3 -m pytest -q
 	@dirs=$$(for d in board tools firmware training; do [ -d "$$d" ] && printf "%s " "$$d"; done); \
 	if [ -n "$$dirs" ]; then \
-		if grep -rnE --exclude-dir=__pycache__ --exclude='*.pyc' '\b(fake|mock|simulate|simulated|synthetic|placeholder|dummy)\b|time\.sleep|from tests|import tests' $$dirs; then \
+		if grep -rnE --exclude-dir=__pycache__ --exclude-dir=.pio --exclude='*.pyc' '\b(fake|mock|simulate|simulated|synthetic|placeholder|dummy)\b|time\.sleep|from tests|import tests' $$dirs; then \
 			echo "FAIL: banned pattern found in $$dirs"; exit 1; \
 		fi; \
 	fi

@@ -16,14 +16,18 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 import wave
 from pathlib import Path
-from typing import Any, Callable, Dict, List, Optional, Union
+from typing import Any, Callable, Dict, List, Optional, Tuple, Union
 
 import yaml
 
 logger = logging.getLogger("board.audio.tts")
+
+class _PlaybackCancelled(Exception):
+    """Internal signal raised when active TTS synthesis/playback is cancelled."""
 
 _TEMPLATE_FIELD_RE = re.compile(r"\{(\w+)\}")
 
@@ -143,17 +147,23 @@ class TTSEngine:
         self._events: List[Dict[str, Any]] = []
         self._pending_cmds: List[Dict[str, Any]] = []
         self._running: bool = False
+        self._lock = threading.RLock()
+        self._cancel_event = threading.Event()
+        self._worker_thread: Optional[threading.Thread] = None
+        self._active_proc: Optional[subprocess.Popen[bytes]] = None
+        self._playing_sd: bool = False
 
     def _emit_event(self, event_type: str, data: Dict[str, Any]) -> Dict[str, Any]:
-        env = {
-            "type": event_type,
-            "ts": time.time(),
-            "source": "audio.tts",
-            "seq": self._seq,
-            "data": data,
-        }
-        self._seq += 1
-        self._events.append(env)
+        with self._lock:
+            env = {
+                "type": event_type,
+                "ts": time.time(),
+                "source": "audio.tts",
+                "seq": self._seq,
+                "data": data,
+            }
+            self._seq += 1
+            self._events.append(env)
         return env
 
     def _emit_fault(self, what: str, detail: str) -> Dict[str, Any]:
@@ -171,19 +181,72 @@ class TTSEngine:
             return [piper_bin]
         return [sys.executable, "-m", "piper"]
 
+    def _run_cancellable_popen(
+        self,
+        cmd: List[str],
+        timeout_s: float,
+        stdin_bytes: Optional[bytes] = None,
+        label: str = "subprocess",
+    ) -> subprocess.CompletedProcess[bytes]:
+        if self._cancel_event.is_set():
+            raise _PlaybackCancelled(f"{label} cancelled before start")
+
+        proc = subprocess.Popen(
+            cmd,
+            stdin=subprocess.PIPE if stdin_bytes is not None else None,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+        )
+        with self._lock:
+            if self._cancel_event.is_set():
+                try:
+                    proc.terminate()
+                except OSError:
+                    pass
+                try:
+                    proc.wait(timeout=0.2)
+                except subprocess.TimeoutExpired:
+                    try:
+                        proc.kill()
+                    except OSError:
+                        pass
+                raise _PlaybackCancelled(f"{label} cancelled")
+            self._active_proc = proc
+
+        try:
+            try:
+                stdout, stderr = proc.communicate(input=stdin_bytes, timeout=timeout_s)
+            except subprocess.TimeoutExpired as exc:
+                try:
+                    proc.kill()
+                except OSError:
+                    pass
+                proc.communicate()
+                raise RuntimeError(f"{label} timed out after {timeout_s}s") from exc
+            except OSError as exc:
+                if self._cancel_event.is_set():
+                    raise _PlaybackCancelled(f"{label} cancelled") from exc
+                raise
+        finally:
+            with self._lock:
+                if self._active_proc is proc:
+                    self._active_proc = None
+
+        if self._cancel_event.is_set():
+            raise _PlaybackCancelled(f"{label} cancelled")
+        return subprocess.CompletedProcess(cmd, int(proc.returncode or 0), stdout or b"", stderr or b"")
+
     def _synthesize_to_wav(self, text: str, output_wav: Path) -> None:
         voice = self._resolve_voice_path()
         if not voice.exists():
             raise FileNotFoundError(f"Piper voice ONNX not found: {voice}")
         output_wav.parent.mkdir(parents=True, exist_ok=True)
         cmd = [*self._resolve_piper_cmd(), "--model", str(voice), "--output_file", str(output_wav)]
-        proc = subprocess.run(
+        proc = self._run_cancellable_popen(
             cmd,
-            input=text.encode("utf-8"),
-            stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE,
-            timeout=self.synth_timeout_s,
-            check=False,
+            timeout_s=self.synth_timeout_s,
+            stdin_bytes=text.encode("utf-8"),
+            label="Piper",
         )
         if proc.returncode != 0:
             err_msg = proc.stderr.decode("utf-8", errors="replace").strip()
@@ -201,12 +264,10 @@ class TTSEngine:
             if self.audio_out_device and not self.audio_out_device.startswith("<"):
                 cmd.extend(["-D", str(self.audio_out_device)])
             cmd.append(str(wav_path))
-            proc = subprocess.run(
+            proc = self._run_cancellable_popen(
                 cmd,
-                stdout=subprocess.PIPE,
-                stderr=subprocess.PIPE,
-                timeout=self.play_timeout_s,
-                check=False,
+                timeout_s=self.play_timeout_s,
+                label="aplay",
             )
             if proc.returncode != 0:
                 err_msg = proc.stderr.decode("utf-8", errors="replace").strip()
@@ -223,12 +284,29 @@ class TTSEngine:
         with wave.open(str(wav_path), "rb") as wf:
             sr = wf.getframerate()
             ch = wf.getnchannels()
-            frames = wf.readframes(wf.getnframes())
+            n_frames = wf.getnframes()
+            frames = wf.readframes(n_frames)
         audio = np.frombuffer(frames, dtype=np.int16).astype(np.float32) / 32768.0
         if ch > 1:
             audio = audio.reshape(-1, ch)
         audio = np.clip(audio * self.volume, -1.0, 1.0)
-        sd.play(audio, sr, blocking=True)
+        duration_s = float(n_frames) / float(max(1, sr))
+        if self._cancel_event.is_set():
+            raise _PlaybackCancelled("Playback cancelled")
+        with self._lock:
+            self._playing_sd = True
+        try:
+            sd.play(audio, sr, blocking=False)
+            if self._cancel_event.wait(timeout=max(0.0, duration_s)):
+                try:
+                    sd.stop()
+                except Exception as exc:
+                    logger.warning("sounddevice stop on cancel failed: %s", exc)
+                raise _PlaybackCancelled("Playback cancelled")
+            sd.wait()
+        finally:
+            with self._lock:
+                self._playing_sd = False
 
     def resolve_cached_wav(self, prompt_id: Optional[str], params: Optional[Dict[str, Any]] = None) -> Optional[Path]:
         """Return pre-rendered WAV path if it exists in prompts_dir."""
@@ -330,21 +408,25 @@ class TTSEngine:
 
         return rendered
 
-    def say(
+    def _run_say_sequence(
         self,
         text: str,
-        prompt_id: Optional[str] = None,
-        params: Optional[Dict[str, Any]] = None,
-    ) -> Dict[str, Any]:
-        """Play a pre-rendered prompt WAV if available, else synthesize via Piper subprocess."""
-        t0 = time.perf_counter()
+        prompt_id: Optional[str],
+        params: Optional[Dict[str, Any]],
+        t0: float,
+        playback_notified: bool = False,
+    ) -> Tuple[bool, bool, float]:
+        """Run synthesis and WAV playback; returns (ok, cancelled, duration_ms)."""
         ok = False
+        cancelled = False
         temp_wav: Optional[Path] = None
 
-        if self._on_playback is not None:
+        if not playback_notified and self._on_playback is not None:
             self._on_playback(True, None)
 
         try:
+            if self._cancel_event.is_set():
+                raise _PlaybackCancelled("Playback cancelled")
             cached = self.resolve_cached_wav(prompt_id, params=params)
             if cached is not None:
                 wav_to_play = cached
@@ -355,8 +437,15 @@ class TTSEngine:
                 self._synthesize_to_wav(text, temp_wav)
                 wav_to_play = temp_wav
 
+            if self._cancel_event.is_set():
+                raise _PlaybackCancelled("Playback cancelled")
             self._play_wav(wav_to_play)
+            if self._cancel_event.is_set():
+                raise _PlaybackCancelled("Playback cancelled")
             ok = True
+        except _PlaybackCancelled:
+            cancelled = True
+            ok = False
         except Exception as exc:
             logger.error("TTS say failed (prompt_id=%s): %s", prompt_id, exc)
             self._emit_fault("tts_failed", str(exc))
@@ -372,55 +461,197 @@ class TTSEngine:
                     pass
 
         duration_ms = round((time.perf_counter() - t0) * 1000.0, 2)
+        return ok, cancelled, duration_ms
+
+    def say(
+        self,
+        text: str,
+        prompt_id: Optional[str] = None,
+        params: Optional[Dict[str, Any]] = None,
+    ) -> Dict[str, Any]:
+        """Play a pre-rendered prompt WAV if available, else synthesize via Piper subprocess."""
+        self._cancel_event.clear()
+        t0 = time.perf_counter()
+        ok, _cancelled, duration_ms = self._run_say_sequence(
+            text=text,
+            prompt_id=prompt_id,
+            params=params,
+            t0=t0,
+            playback_notified=False,
+        )
         return self._emit_event(
             "say_done",
             {"prompt_id": prompt_id, "ok": ok, "duration_ms": duration_ms},
         )
 
+    def _cancel_active_playback(self, wait_timeout_s: float = 0.5) -> None:
+        with self._lock:
+            self._pending_cmds.clear()
+            self._cancel_event.set()
+            proc = self._active_proc
+            playing_sd = self._playing_sd
+            worker = self._worker_thread
+
+        if proc is not None and proc.poll() is None:
+            try:
+                proc.terminate()
+            except OSError:
+                pass
+            try:
+                proc.wait(timeout=min(0.25, wait_timeout_s))
+            except subprocess.TimeoutExpired:
+                try:
+                    proc.kill()
+                except OSError:
+                    pass
+                try:
+                    proc.wait(timeout=0.25)
+                except subprocess.TimeoutExpired:
+                    pass
+
+        if playing_sd:
+            try:
+                import sounddevice as sd  # type: ignore
+
+                sd.stop()
+            except Exception as exc:
+                logger.warning("sounddevice stop on cancel failed: %s", exc)
+
+        if worker is not None and worker.is_alive() and threading.current_thread() is not worker:
+            worker.join(timeout=wait_timeout_s)
+            if worker.is_alive():
+                with self._lock:
+                    proc2 = self._active_proc
+                if proc2 is not None and proc2.poll() is None:
+                    try:
+                        proc2.kill()
+                    except OSError:
+                        pass
+                    worker.join(timeout=0.25)
+
+        with self._lock:
+            if self._worker_thread is worker and worker is not None and not worker.is_alive():
+                self._worker_thread = None
+
+    def is_playing(self) -> bool:
+        with self._lock:
+            worker = self._worker_thread
+            has_pending = bool(self._pending_cmds)
+        return bool((worker is not None and worker.is_alive()) or has_pending)
+
     def set_safe_idle(self, active: bool) -> None:
         self._safe_idle = bool(active)
+        if self._safe_idle:
+            self._cancel_active_playback(wait_timeout_s=0.5)
 
     def start(self) -> None:
         self._running = True
 
     def stop(self) -> None:
         self._running = False
-        self._pending_cmds.clear()
+        self._cancel_active_playback(wait_timeout_s=1.0)
 
-    def process(self, cmd: Dict[str, Any]) -> List[Dict[str, Any]]:
-        """Handle a brain command dict (expects type='say')."""
+    def _validate_say_cmd(
+        self, cmd: Dict[str, Any]
+    ) -> Optional[Tuple[str, Optional[str], Optional[Dict[str, Any]]]]:
         if not isinstance(cmd, dict) or cmd.get("type") != "say":
-            return []
+            return None
         if self._safe_idle:
             self._emit_fault("safe_idle_reject", "Rejected say command while in safe_idle")
-            return self.events()
+            return None
         if self._authz is not None:
             token = cmd.get("token")
             if not token or not self._authz.verify_token_dict(token, expected_action="say"):
                 self._emit_fault("token_rejected", "Invalid or replayed token for say command")
-                return self.events()
+                return None
 
         data = cmd.get("data", {}) or {}
         text = str(data.get("text", "")).strip()
         prompt_id = data.get("prompt_id")
         if not text and prompt_id and prompt_id in self.templates:
             text = self.templates[prompt_id]
-        self.say(text=text, prompt_id=prompt_id, params=data.get("params"))
+        return text, prompt_id, data.get("params")
+
+    def _say_worker(
+        self,
+        text: str,
+        prompt_id: Optional[str],
+        params: Optional[Dict[str, Any]],
+        t0: float,
+    ) -> None:
+        ok, cancelled, duration_ms = self._run_say_sequence(
+            text=text,
+            prompt_id=prompt_id,
+            params=params,
+            t0=t0,
+            playback_notified=True,
+        )
+        if not cancelled:
+            self._emit_event(
+                "say_done",
+                {"prompt_id": prompt_id, "ok": ok, "duration_ms": duration_ms},
+            )
+
+    def _start_async_say(
+        self,
+        text: str,
+        prompt_id: Optional[str],
+        params: Optional[Dict[str, Any]],
+    ) -> None:
+        t0 = time.perf_counter()
+        self._cancel_event.clear()
+        if self._on_playback is not None:
+            self._on_playback(True, None)
+        worker = threading.Thread(
+            target=self._say_worker,
+            args=(text, prompt_id, params, t0),
+            daemon=True,
+            name="tts-playback",
+        )
+        with self._lock:
+            self._worker_thread = worker
+        worker.start()
+
+    def process(self, cmd: Dict[str, Any]) -> List[Dict[str, Any]]:
+        """Handle a brain command dict synchronously (expects type='say')."""
+        parsed = self._validate_say_cmd(cmd)
+        if parsed is None:
+            return self.events()
+        text, prompt_id, params = parsed
+        self.say(text=text, prompt_id=prompt_id, params=params)
         return self.events()
 
     def enqueue(self, cmd: Dict[str, Any]) -> None:
-        self._pending_cmds.append(cmd)
+        with self._lock:
+            self._pending_cmds.append(cmd)
 
     def step(self) -> None:
         if not self._running:
             self.start()
-        if self._pending_cmds:
-            cmd = self._pending_cmds.pop(0)
-            self.process(cmd)
+        with self._lock:
+            worker = self._worker_thread
+        if worker is not None:
+            if worker.is_alive():
+                return
+            worker.join(timeout=0.0)
+            with self._lock:
+                if self._worker_thread is worker:
+                    self._worker_thread = None
+
+        with self._lock:
+            cmd = self._pending_cmds.pop(0) if self._pending_cmds else None
+        if cmd is None:
+            return
+        parsed = self._validate_say_cmd(cmd)
+        if parsed is None:
+            return
+        text, prompt_id, params = parsed
+        self._start_async_say(text=text, prompt_id=prompt_id, params=params)
 
     def events(self) -> List[Dict[str, Any]]:
-        out = list(self._events)
-        self._events.clear()
+        with self._lock:
+            out = list(self._events)
+            self._events.clear()
         return out
 
 

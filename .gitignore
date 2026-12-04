@@ -19,6 +19,7 @@ __pycache__/
 .pytest_cache/
 .venv/
 venv/
+.pio/
 output.json
 pytest_html_report.html
 
@@ -46,3 +47,6 @@ id_rsa*
 
 # Spec and template PDFs: kept local only, never pushed (public repo)
 docs/private/
+
+# runtime lock file
+BOARD_LOCK

@@ -32,7 +32,8 @@ from board.audit.log import AuditLogger, daily_log_path
 from board.brain.adapter import BrainAdapter
 from board.capture.frame_source import DEFAULT_SHM_NAME, FrameSource
 from board.capture.service import CaptureService
-from board.runtime.selftest import BootSelfTest
+from board.runtime.livestate import LiveState, brain_view
+from board.runtime.selftest import BOOT_CHECKS, BootSelfTest
 from board.runtime.watchdog import Watchdog
 
 logger = logging.getLogger("sahay.runtime.procs")
@@ -84,6 +85,10 @@ def emit_self_test(events_q: Any, proc_name: str, seq: int, check: str, ok: bool
     )
     _put_event(events_q, msg)
     return seq + 1
+
+
+class _NoEsp32(Exception):
+    """p_io was started with --no-esp32."""
 
 
 def forward_module_faults(events_q: Any, modules: List[Any]) -> None:
@@ -222,6 +227,11 @@ def run_capture(
                 ticks = 0
                 last_hb = now
             stop_event.wait(step_dt)
+    except Exception as exc:
+        logger.exception("%s crashed: %s", proc_name, exc)
+        seq = emit_fault(events_q, proc_name, seq, "capture_exception", str(exc))
+        if not frame_reported:
+            emit_self_test(events_q, proc_name, seq, "frame", False, f"{type(exc).__name__}: {exc}")
     finally:
         svc.stop()
 
@@ -365,7 +375,7 @@ def run_gesture(
 
     try:
         from board.interaction.gesture_live import GestureLive
-        gesture_mod = GestureLive(cfg)
+        gesture_mod = GestureLive(cfg, source_mode="none")  # frames read by this loop
         gesture_mod.start()
         if hasattr(gesture_mod, "set_safe_idle"):
             gesture_mod.set_safe_idle(in_safe_idle)
@@ -456,7 +466,7 @@ def run_audio(
     try:
         from board.audio.asr import ASREngine
         from board.audio.tts import TTSEngine
-        asr_mod = ASREngine(cfg)
+        asr_mod = ASREngine(cfg, source_mode="none")  # audio arrives on audio_q
         tts_mod = TTSEngine(cfg, on_playback=asr_mod.on_tts_playing)
         for mod in (asr_mod, tts_mod):
             started.append(mod)
@@ -499,7 +509,9 @@ def run_audio(
                 if cmd["type"] == "asr_mode" and asr_mod is not None and hasattr(asr_mod, "set_mode"):
                     asr_mod.set_mode(cmd["data"]["mode"])
                 elif cmd["type"] == "say" and tts_mod is not None:
-                    if hasattr(tts_mod, "process"):
+                    if hasattr(tts_mod, "enqueue") and hasattr(tts_mod, "step"):
+                        tts_mod.enqueue(cmd)
+                    elif hasattr(tts_mod, "process"):
                         for ev in tts_mod.process(cmd):
                             _put_event(events_q, ev)
                     elif hasattr(tts_mod, "speak"):
@@ -507,9 +519,18 @@ def run_audio(
                         if isinstance(res, dict):
                             _put_event(events_q, res)
 
+            if tts_mod is not None:
+                if hasattr(tts_mod, "step"):
+                    tts_mod.step()
+                for ev in tts_mod.events():
+                    _put_event(events_q, ev)
+
+            tts_busy = bool(tts_mod is not None and hasattr(tts_mod, "is_playing") and tts_mod.is_playing())
+            q_timeout = 0.02 if tts_busy else 0.05
+
             if asr_mod is not None:
                 try:
-                    ts, raw = audio_q.get(timeout=0.05)
+                    ts, raw = audio_q.get(timeout=q_timeout)
                 except queue.Empty:
                     raw = None
                     ts = 0.0
@@ -525,9 +546,11 @@ def run_audio(
                         _put_event(events_q, ev)
                     ticks += 1
             else:
-                stop_event.wait(0.05)
+                stop_event.wait(q_timeout)
 
             if tts_mod is not None:
+                if hasattr(tts_mod, "step"):
+                    tts_mod.step()
                 for ev in tts_mod.events():
                     _put_event(events_q, ev)
 
@@ -551,8 +574,13 @@ def run_io(
     hmac_secret: bytes,
     stop_event: Any,
     enable_lidar: bool = True,
+    enable_esp32: bool = True,
 ) -> None:
-    """Process p_io main loop (ESP32 serial link + LiDAR) with TokenAuthority."""
+    """Process p_io main loop (ESP32 serial link + LiDAR) with TokenAuthority.
+
+    enable_esp32=False (--no-esp32): no ESP32 is opened. Every verified lamp / ir_send command
+    is answered with io_ack ok=False, err "device not connected", so the brain never records
+    it as done."""
     proc_name = "p_io"
     hb_s = cfg.policy.timings.HEARTBEAT_S
     auth = TokenAuthority(secret_key=hmac_secret, default_ttl_s=cfg.policy.timings.TOKEN_TTL_S)
@@ -562,12 +590,16 @@ def run_io(
     esp_mod = None
     lidar_mod = None
     try:
+        if not enable_esp32:
+            raise _NoEsp32()
         from board.io.esp32_link import ESP32Link
         esp_mod = ESP32Link(cfg)
         esp_mod.start()
         if not esp_mod.is_open:
             raise RuntimeError(f"ESP32 serial port not open: {cfg.io.esp32.get('port')}")
         esp_mod.safe_idle = in_safe_idle  # flag only; no redundant serial write at startup
+    except _NoEsp32:
+        logger.warning("%s running without the ESP32 (--no-esp32): lamp/IR commands are not executed", proc_name)
     except Exception as exc:
         forward_module_faults(events_q, [esp_mod])  # esp32_open_failed detail
         report_init_failure(events_q, proc_name, seq, exc, ["esp32_pong"])
@@ -586,7 +618,8 @@ def run_io(
             report_init_failure(events_q, proc_name, seq, exc, [])
             if lidar_mod is not None:
                 lidar_mod.stop()
-            esp_mod.stop()
+            if esp_mod is not None:
+                esp_mod.stop()
             return
     pong_reported = False
 
@@ -605,6 +638,16 @@ def run_io(
                 if not allowed:
                     logger.warning("%s rejected command %s: %s", proc_name, cmd.get("type"), reason)
                     continue
+                if esp_mod is None and cmd.get("type") in {"lamp", "ir_send"}:
+                    logger.info("%s: %s not executed, device not connected", proc_name, cmd.get("type"))
+                    _put_event(events_q, make_event(
+                        "io_ack",
+                        {"cmd": cmd["type"], "ok": False, "cmd_id": int(cmd.get("cmd_id", 0)),
+                         "err": "device not connected"},
+                        source=proc_name,
+                        seq=seq,
+                    ))
+                    seq += 1
                 if esp_mod is not None:
                     if in_safe_idle != prev_safe_idle and hasattr(esp_mod, "set_safe_idle"):
                         esp_mod.set_safe_idle(in_safe_idle)
@@ -650,8 +693,12 @@ def run_brain(
     stop_event: Any,
     expected_procs: Optional[List[str]] = None,
     log_dir: str = "logs",
+    esp32_connected: bool = True,
 ) -> None:
-    """Process p_brain main loop running BrainAdapter + Watchdog."""
+    """Process p_brain main loop running BrainAdapter + Watchdog.
+
+    esp32_connected=False (--no-esp32): the esp32_pong boot check is not required (logged as
+    skipped) and no ESP32 event can clear an ESP32 fault."""
     auth = TokenAuthority(secret_key=hmac_secret, default_ttl_s=cfg.policy.timings.TOKEN_TTL_S)
     audit = AuditLogger(daily_log_path(log_dir))
     audit.rotate_old_logs(retention_days=30)
@@ -667,6 +714,7 @@ def run_brain(
         gesture_cmd_q=gesture_cmd_q,
         conflict_window_s=cfg.policy.timings.CONFLICT_WINDOW_S,
         boot_stable=False,
+        esp32_connected=esp32_connected,
     )
 
     orig_send_ring = adapter._send_ring
@@ -690,17 +738,31 @@ def run_brain(
 
     adapter._send_ring = _broadcast_ring  # type: ignore[method-assign]
 
+    # Local picture for tools/dashboard.py; it only observes.
+    live = LiveState(log_dir, cfg.policy.profile)
+    orig_enqueue = adapter._enqueue
+
+    def _observed_enqueue(target_q: Any, cmd: Any) -> None:
+        orig_enqueue(target_q, cmd)
+        live.on_command(cmd)
+
+    adapter._enqueue = _observed_enqueue  # type: ignore[method-assign]
+
+    t_boot = time.monotonic()
     watched = expected_procs or ["p_capture", "p_vision", "p_audio", "p_io", "p_gesture"]
-    wd = Watchdog(watched, dead_after_s=cfg.policy.timings.DEAD_AFTER_S, start_time=time.monotonic())
+    wd = Watchdog(watched, dead_after_s=cfg.policy.timings.DEAD_AFTER_S, start_time=t_boot)
 
     # Boot in SAFE-IDLE until every self-test check passed and T_BOOT_STABLE passes with
     # all processes alive (§9.4-9.5).
-    boot = BootSelfTest()
+    boot = BootSelfTest(required=[c for c in BOOT_CHECKS if esp32_connected or c != "esp32_pong"])
+    if not esp32_connected:
+        audit.log_dict({"ts": time.time(), "event": "boot_check_skipped", "check": "esp32_pong",
+                        "reason": "device not connected (--no-esp32)"})
     boot_waiting_logged = False
     heartbeat_seen: set = set()
-    adapter.context.enter_safe_idle("booting")
+    adapter.context.enter_safe_idle("booting", now=t_boot)
     adapter._send_ring("safe_idle")
-    last_wd_check = time.monotonic()
+    last_wd_check = t_boot
     announced_ready = False
 
     try:
@@ -738,41 +800,49 @@ def run_brain(
                             logger.error("Boot self-test failed: %s (%s)", data["check"], data["detail"])
                             adapter.enter_safe_idle(f"self_test_failed:{data['check']}", now=now_mono)
                 adapter.handle_event(msg, now=now_mono)
+                live.on_event(msg)
 
             if (now_mono - last_wd_check) >= 0.5:
                 last_wd_check = now_mono
-                dead = wd.dead_procs(current_time=now_mono)
+                # Before the boot self-test passes, a process that has never sent a heartbeat is
+                # still loading its models (TensorRT, Vosk take longer than DEAD_AFTER_S); boot
+                # SAFE-IDLE already holds and boot_waiting is logged. It is not declared dead yet.
+                dead = [
+                    p for p in wd.dead_procs(current_time=now_mono)
+                    if boot.passed or p in heartbeat_seen
+                ]
                 if dead:
                     cause = f"watchdog_dead:{','.join(dead)}"
                     if not adapter.context.safe_idle or adapter.context.safe_idle_cause != cause:
                         logger.error("Watchdog declared dead processes: %s", dead)
                         adapter.enter_safe_idle(cause, now=now_mono)
-                elif adapter.context.safe_idle and adapter.context.safe_idle_cause == "booting":
-                    if not boot.passed:
-                        stable_s = cfg.policy.timings.T_BOOT_STABLE
-                        if not boot_waiting_logged and (now_mono - adapter.context.boot_start_s) >= stable_s:
-                            boot_waiting_logged = True
-                            logger.warning("Still in boot SAFE-IDLE; self-test pending: %s", boot.pending)
-                            audit.log_dict({"ts": time.time(), "event": "boot_waiting", "pending": boot.pending})
-                    elif (
-                        # T_BOOT_STABLE counts from the moment the last check passed (§9.5 step 5),
-                        # and every watched process must have sent a real heartbeat by then.
-                        (now_mono - boot.passed_at) >= cfg.policy.timings.T_BOOT_STABLE
-                        and all(p in heartbeat_seen for p in watched)
-                        and adapter.context.try_clear_safe_idle(now_mono, all_procs_alive=True)
-                    ):
-                        adapter._send_ring("idle")
-                        if not announced_ready and cfg.policy.features.boot_announce:
-                            announced_ready = True
-                            adapter._send_say(
-                                adapter.prompts.render("ready"),
-                                prompt_id="ready",
-                                plan_id="pln_boot_ready",
-                                tier=3,
-                                now=now_mono,
-                            )
+                elif adapter.context.safe_idle and adapter.context.safe_idle_cause == "booting" and not boot.passed:
+                    stable_s = cfg.policy.timings.T_BOOT_STABLE
+                    if not boot_waiting_logged and (now_mono - adapter.context.boot_start_s) >= stable_s:
+                        boot_waiting_logged = True
+                        logger.warning("Still in boot SAFE-IDLE; self-test pending: %s", boot.pending)
+                        audit.log_dict({"ts": time.time(), "event": "boot_waiting", "pending": boot.pending})
 
-            adapter.tick(now=now_mono)
+            # SAFE-IDLE may only clear once the boot self-test passed and every watched process
+            # has sent a real heartbeat (§9.5); the T_BOOT_STABLE window is timed in BrainContext.
+            all_alive = (
+                wd.all_alive(current_time=now_mono)
+                and boot.passed
+                and all(p in heartbeat_seen for p in watched)
+            )
+            was_safe_idle = adapter.context.safe_idle
+            adapter.tick(now=now_mono, all_procs_alive=all_alive)
+            live.write(lambda: brain_view(adapter, boot))
+            if was_safe_idle and not adapter.context.safe_idle:
+                if not announced_ready and cfg.policy.features.boot_announce:
+                    announced_ready = True
+                    adapter._send_say(
+                        adapter.prompts.render("ready"),
+                        prompt_id="ready",
+                        plan_id="pln_boot_ready",
+                        tier=3,
+                        now=now_mono,
+                    )
     finally:
         # Clean shutdown (§9.6): lamp off, ring idle
         now_mono = time.monotonic()
@@ -784,3 +854,4 @@ def run_brain(
             "event": "shutdown",
             "profile": cfg.policy.profile,
         })
+        live.write(lambda: brain_view(adapter, boot), running=False, force=True)

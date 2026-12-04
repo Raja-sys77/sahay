@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SAHAY Live</title>
+<style>
+  :root { --bg:#0f1318; --card:#1a2129; --line:#2b3540; --text:#e8edf2; --dim:#93a1b0;
+          --ok:#2fbf71; --ask:#f2a93b; --stop:#e5484d; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:15px/1.4 system-ui, sans-serif; padding:14px; }
+  header { display:flex; gap:14px; align-items:center; flex-wrap:wrap; margin-bottom:12px; }
+  h1 { font-size:22px; margin:0; letter-spacing:.06em; }
+  #status { padding:6px 16px; border-radius:20px; font-weight:700; background:var(--line); }
+  #meta { color:var(--dim); margin-left:auto; }
+  main { display:grid; grid-template-columns:minmax(0,3fr) minmax(0,2fr); gap:12px; }
+  @media (max-width:900px) { main { grid-template-columns:minmax(0,1fr); } }
+  section { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:10px 12px; margin-bottom:12px; }
+  h2 { font-size:12px; text-transform:uppercase; letter-spacing:.1em; color:var(--dim); margin:0 0 6px; }
+  img { width:100%; display:block; border-radius:6px; background:#000; }
+  .big { font-size:24px; font-weight:600; min-height:34px; }
+  ul { list-style:none; margin:0; padding:0; }
+  li { padding:3px 0; border-top:1px solid var(--line); overflow-wrap:anywhere; }
+  li:first-child { border-top:0; }
+  .dim { color:var(--dim); } .bad { color:var(--stop); } .good { color:var(--ok); }
+</style>
+</head>
+<body>
+<header><h1>SAHAY</h1><span id="status">connecting</span><span id="meta"></span></header>
+<main>
+  <div>
+    <section><h2>Camera (on-device)</h2><img src="/video" alt="live camera with detections"></section>
+    <section><h2>SAHAY is saying</h2><div class="big" id="saying"></div><ul id="said"></ul></section>
+    <section><h2>Audit log: what it did and why</h2><ul id="audit"></ul></section>
+  </div>
+  <div>
+    <section><h2>Waiting for an answer</h2><div class="big" id="prompt"></div><div class="dim" id="promptinfo"></div></section>
+    <section><h2>People and faces</h2><ul id="people"></ul></section>
+    <section><h2>Floor hazards</h2><ul id="hazards"></ul></section>
+    <section><h2>Heard and seen answers</h2><ul id="heard"></ul></section>
+    <section><h2>Commands and faults</h2><ul id="commands"></ul></section>
+    <section><h2>Processes and start-up checks</h2><ul id="procs"></ul></section>
+  </div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+function list(id, rows, empty) {
+  const el = $(id); el.replaceChildren();
+  if (!rows.length) rows = [[empty, "dim"]];
+  for (const [text, cls] of rows) {
+    const li = document.createElement("li"); li.textContent = text; if (cls) li.className = cls; el.appendChild(li);
+  }
+}
+const ago = (s, at) => Math.max(0, Math.round(s.now - at)) + " s ago";
+const clock = ts => typeof ts === "number" ? new Date(ts * 1000).toLocaleTimeString() : String(ts || "").slice(11, 19);
+
+function render(s) {
+  const b = s.brain || {};
+  let label = "NOT RUNNING: " + (s.reason || ""), color = "var(--line)";
+  if (s.live) {
+    if (b.safe_idle) { label = "SAFE-IDLE: " + b.safe_idle_cause; color = "var(--stop)"; }
+    else if (b.prompt && b.fsm !== "IDLE") { label = "ASKING"; color = "var(--ask)"; }
+    else { label = "ACTIVE"; color = "var(--ok)"; }
+  }
+  $("status").textContent = label; $("status").style.background = color;
+  const bd = s.board || {};
+  $("meta").textContent = [s.profile && "profile " + s.profile, bd.temp_c_max && bd.temp_c_max + " °C",
+    bd.ram_total_mb && "RAM " + bd.ram_used_mb + " / " + bd.ram_total_mb + " MB"].filter(Boolean).join("  ·  ");
+
+  const said = (s.said || []).slice().reverse();
+  $("saying").textContent = said.length ? said[0].text : "—";
+  list("said", said.slice(1, 5).map(i => [i.text + "  (" + ago(s, i.at) + ")", "dim"]), "nothing earlier");
+
+  const asking = s.live && b.prompt && b.fsm !== "IDLE";
+  $("prompt").textContent = asking ? b.prompt : "—";
+  $("promptinfo").textContent = asking ? "tier " + b.tier + " · state " + b.fsm + " · re-prompts " + b.reprompts : "";
+
+  const people = [];
+  if (s.persons) people.push([s.persons.count + " person(s)" + (s.persons.zone ? " in " + s.persons.zone : "") + " · " + ago(s, s.persons.at)]);
+  if (s.face) people.push([(s.face.label === "unknown" ? "Unknown face" : s.face.name + " (" + s.face.label + ")") +
+    " · score " + s.face.score + " · " + ago(s, s.face.at), s.face.label === "unknown" ? "bad" : "good"]);
+  list("people", people, "no report yet");
+
+  list("hazards", (s.hazards || []).map(h => [(h.zone || "no zone") + " · " + Math.round(h.area_cm2) + " cm² · " + h.kind + " · there " + Math.round(h.persist_s) + " s", "bad"]), "floor matches the reference");
+
+  list("heard", (s.heard || []).slice().reverse().slice(0, 6).map(i => [
+    (i.type === "voice_command" ? "voice command: " + i.intent + " “" + i.text + "”" : i.channel + ": " + i.value) +
+    " · conf " + i.conf + " · " + ago(s, i.at)]), "nothing accepted yet");
+
+  const cmds = (s.faults || []).map(f => [f.at, [f.proc + ": " + f.what + " — " + (f.detail || "") , "bad"]])
+    .concat((s.commands || []).map(c => [c.at, [c.type + " " + JSON.stringify(Object.fromEntries(Object.entries(c).filter(([k]) => k !== "at" && k !== "type"))), "dim"]]));
+  list("commands", cmds.sort((a, z) => z[0] - a[0]).slice(0, 7).map(r => r[1]), "none");
+
+  const procs = Object.entries(s.processes || {}).sort().map(([n, p]) => [n + " · " + p.loop_hz + " Hz · heartbeat " + ago(s, p.at), s.now - p.at > 3 ? "bad" : "good"]);
+  for (const [n, c] of Object.entries(b.boot_checks || {})) procs.push([n + ": " + (c.ok ? "passed" : "FAILED " + c.detail), c.ok ? "dim" : "bad"]);
+  for (const n of b.boot_pending || []) procs.push([n + ": waiting", "dim"]);
+  list("procs", procs, "no processes seen");
+
+  list("audit", (s.audit || []).slice().reverse().map(a => [clock(a.ts) + "  " + (a.action
+    ? a.action + " · " + a.outcome + " · executed " + a.executed + " · " + (a.result || "") + (a.zone ? " · " + a.zone : "")
+    : a.event + " " + (a.check || a.cmd || "") + (a.ok === false ? " FAILED" : "")), a.executed === false ? "dim" : ""]), "empty");
+}
+
+async function poll() {
+  try { render(await (await fetch("/state", {cache: "no-store"})).json()); }
+  catch (e) { $("status").textContent = "dashboard server not reachable"; $("status").style.background = "var(--line)"; }
+  setTimeout(poll, 500);
+}
+poll();
+</script>
+</body>
+</html>

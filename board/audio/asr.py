@@ -308,7 +308,12 @@ def parse_command_intent(text: str, commands_cfg: Any) -> Optional[Tuple[str, Di
 class ASREngine:
     """Offline constrained-grammar Vosk ASR engine with wake/command/confirm FSM."""
 
-    def __init__(self, cfg: Optional[Any] = None, on_wake: Optional[Callable[[str], None]] = None):
+    def __init__(
+        self,
+        cfg: Optional[Any] = None,
+        on_wake: Optional[Callable[[str], None]] = None,
+        source_mode: Optional[str] = None,
+    ):
         root = _repo_root()
 
         audio_section = _extract_attr_or_key(cfg, "audio", cfg)
@@ -336,7 +341,8 @@ class ASREngine:
         self.mute_tail_s: float = float(self.asr_cfg["MUTE_TAIL_MS"]) / 1000.0
         self.sample_rate: int = int(_extract_attr_or_key(audio_in_cfg, "rate", 16000) or 16000)
 
-        self.source_mode: str = str(_extract_attr_or_key(cfg, "source_mode", "shared") or "shared")
+        # "none": the caller feeds audio to process() itself (the p_audio runtime loop does this)
+        self.source_mode: str = str(source_mode or _extract_attr_or_key(cfg, "source_mode", "shared") or "shared")
         self.source_path: Optional[str] = _extract_attr_or_key(cfg, "source_path", None)
 
         self.phrases: List[str] = build_grammar_phrases(self.commands_cfg)
@@ -407,12 +413,16 @@ class ASREngine:
         self._reset_recognizer()
 
     def on_tts_playing(self, active: bool, end_ts: Optional[float] = None) -> None:
-        """Self-hearing guard hook called when TTS playback starts/stops."""
-        self._tts_active = bool(active)
-        self._reset_recognizer()
+        """Self-hearing guard hook called when TTS playback starts/stops.
+
+        Called from the TTS worker thread, so it only sets flags and never touches the Vosk
+        recognizer (not thread-safe). process() runs on the p_audio main loop and resets the
+        recognizer itself while muted. The mute tail is set before _tts_active is cleared so
+        is_muted() never has a gap."""
         if not active:
             ref_ts = time.time() if end_ts is None else float(end_ts)
             self._muted_until_ts = max(self._muted_until_ts, ref_ts + self.mute_tail_s)
+        self._tts_active = bool(active)
 
     def is_muted(self, ts: Optional[float] = None) -> bool:
         if self._tts_active:

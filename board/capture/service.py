@@ -79,6 +79,7 @@ class CaptureService:
         self._last_frame_mono = 0.0
         self._no_frame_fault_sent = False
         self._started = False
+        self._resize_logged = False
         self.frames_written = 0
 
     def start(self) -> None:
@@ -141,7 +142,7 @@ class CaptureService:
         if self._frame_src is not None and self._shm_writer is not None:
             frame, ts, _ = self._frame_src.read()
             if frame is not None:
-                self._shm_writer.write(frame, ts=ts)
+                self._shm_writer.write(self._fit_frame(frame), ts=ts)
                 self.frames_written += 1
                 self._last_frame_mono = now_mono
                 self._no_frame_fault_sent = False
@@ -156,6 +157,20 @@ class CaptureService:
             chunk, ts = self._audio_src.read()
             if chunk is not None:
                 push_audio_chunk(self.audio_q, ts, chunk)
+
+    def _fit_frame(self, frame):
+        """Scale a frame to the configured size. A camera may ignore the requested mode."""
+        if frame.shape[:2] == (self._height, self._width):
+            return frame
+        import cv2  # lazy import so pure-Python hosts do not fail on import
+
+        if not self._resize_logged:
+            self._resize_logged = True
+            logger.warning(
+                "frame is %dx%d, scaling to the configured %dx%d",
+                frame.shape[1], frame.shape[0], self._width, self._height,
+            )
+        return cv2.resize(frame, (self._width, self._height), interpolation=cv2.INTER_AREA)
 
     def events(self) -> List[Dict[str, Any]]:
         out = list(self._events)
