@@ -230,6 +230,7 @@ def test_prompts_yaml_completeness_and_tts_wav_lookup(tmp_path: Path, monkeypatc
         "greet_evening",
         "unknown_person",
         "spill_ask",
+        "floor_ask",
         "spill_announce",
         "object_announce",
         "obstacle_announce",
@@ -250,6 +251,10 @@ def test_prompts_yaml_completeness_and_tts_wav_lookup(tmp_path: Path, monkeypatc
     assert (
         render_prompt("spill_ask", templates, zone="near the door")
         == "Water on the floor near the door. Please be careful. Shall I turn on the light?"
+    )
+    assert (
+        render_prompt("floor_ask", templates, zone="near the door")
+        == "Something is on the floor near the door. Please be careful. Shall I turn on the light?"
     )
     assert render_prompt("climate_ask", templates, t=31, target=25) == "It's 31 degrees. Shall I set the AC to 25?"
     assert render_prompt("ac_set_done", templates, n=24) == "Setting the AC to 24."
@@ -317,6 +322,7 @@ def test_tts_subprocess_error_handling_and_prerender(tmp_path: Path, monkeypatch
     assert "ok.wav" in rendered
     assert "ac_set_done__n_24.wav" in rendered
     assert any(name.startswith("spill_ask__") for name in rendered)
+    assert any(name.startswith("floor_ask__") for name in rendered)
     assert (prompts_dir / "ready.wav").exists()
 
 

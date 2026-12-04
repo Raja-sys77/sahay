@@ -10,7 +10,7 @@ PERSIST_S: 3
 PERSON_MASK_EXPAND: 0.15
 AREA_MIN: 100
 classifier:
-  enabled: true
+  enabled: false
   engine: models/spill/spill_cls_fp16.engine
   onnx: models/spill/spill_cls.onnx
   input: 128
