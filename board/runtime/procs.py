@@ -755,7 +755,7 @@ def run_brain(
 
     adapter._send_ring = _broadcast_ring  # type: ignore[method-assign]
 
-    # Local picture for tools/dashboard.py; it only observes.
+    # Local picture for webapp/server.py; it only observes.
     live = LiveState(log_dir, cfg.policy.profile)
     orig_enqueue = adapter._enqueue
 

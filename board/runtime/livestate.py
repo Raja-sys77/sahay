@@ -1,7 +1,7 @@
 """board/runtime/livestate.py - what the brain currently sees, written to a local file.
 
 p_brain feeds every event it receives and every command it sends into LiveState, which
-rewrites logs/live_state.json a few times a second. tools/dashboard.py only reads that file.
+rewrites logs/live_state.json a few times a second. webapp/server.py only reads that file.
 Nothing here changes a decision, and nothing here uses the network. A write failure is logged
 and ignored.
 """
@@ -62,7 +62,7 @@ class LiveState:
             else:
                 self.hazards[str(data["hazard_id"])] = item
         elif etype in ("voice_command", "confirm_input"):
-            self.heard.append({"type": etype, **item})
+            self.heard.append({"type": etype, "source": msg.get("source"), **item})
         elif etype == "fault":
             self.faults.append(item)
         elif etype == "io_ack":

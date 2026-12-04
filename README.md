@@ -89,11 +89,18 @@ tools/bringup/sync_to_board.sh HEAD                      # from this PC: copy th
 bash tools/bringup/build_engines.sh                      # on the board: TensorRT engine + parity
 .venv/bin/python tools/bringup/boot_check.py             # boot self-test with camera and mic
 .venv/bin/python -m board.runtime.main --profile demo --no-esp32 --no-lidar
-.venv/bin/python tools/dashboard.py                      # live dashboard on http://127.0.0.1:8765
+.venv/bin/python -m webapp.server                        # web app on http://127.0.0.1:8765
 ```
 
 Model files are not in git; each `models/*/download.sh` fetches them and checks a pinned SHA-256.
 Licences are quoted in `models/*/LICENSES.md` and `docs/REFERENCES.md`.
+
+Web app (`webapp/`): live camera with detections, LiDAR floor map, conversation, the pending
+question, every audited decision, process health and boot checks. It can start and stop the
+runtime, send STOP / resume (same as the physical override) and typed commands, which use the
+speech grammar and the same rules; it cannot answer a Tier 1 question for the resident.
+Loopback only by default (use an SSH tunnel: `ssh -L 8765:127.0.0.1:8765 orin@<jetson-ip>`);
+`--lan` needs the access key it prints.
 
 Setup and trials, in order: `tools/calibrate_floor.py` (4 tape markers plus a check point),
 `tools/tune_spill.py`, `tools/enroll_face.py` (signed consent required; no images kept),
@@ -107,7 +114,8 @@ board/      runtime code (runtime, vision, audio, interaction, brain, policy, io
 common/     config loading and validation, event schemas
 config/     every threshold and setting (YAML)
 tests/      unit and integration tests (fakes live only here)
-tools/      bring-up, calibration, enrolment, tuning, trials, dashboard, deck images
+tools/      bring-up, calibration, enrolment, tuning, trials, deck images
+webapp/     web app: monitor and operate SAHAY from a browser
 models/     download scripts and licences (weights are not committed)
 results/    raw measurement files
 hardware/   KiCad schematic, BOM, wiring
