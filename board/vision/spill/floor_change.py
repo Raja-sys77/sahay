@@ -441,6 +441,9 @@ class FloorChangeDetector:
         self._tracked: Dict[str, _TrackedBlob] = {}
         self._hazard_seq: int = 0
         self.last_global_change_frac: float = 0.0
+        # Last difference map and cleaned mask, shown by tools/tune_spill.py
+        self.last_delta: Optional[np.ndarray] = None
+        self.last_mask: Optional[np.ndarray] = None
 
     def _to_bgr(self, frame: np.ndarray) -> np.ndarray:
         if self.input_format == "rgb":
@@ -656,6 +659,8 @@ class FloorChangeDetector:
         non_person = self._mask_person_boxes(h, w, boxes)
         eval_mask = floor_mask & non_person
         raw_changed = (delta > self.diff_t) & eval_mask
+        self.last_delta = delta
+        self.last_mask = None
 
         denom = max(1, int(np.sum(eval_mask)))
         changed_frac = float(np.sum(raw_changed)) / float(denom)
@@ -674,6 +679,7 @@ class FloorChangeDetector:
             return [], gone_ids
 
         clean_mask = morph_open_close(raw_changed, open_k=5, close_k=9) & eval_mask
+        self.last_mask = clean_mask
 
         num_labels, labels, stats = connected_components(clean_mask)
 
