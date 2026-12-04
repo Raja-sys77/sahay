@@ -101,62 +101,19 @@ def _collect_repo_facts(root: Path) -> Dict[str, Any]:
         p = root / "deck" / name
         facts[name] = p.read_text(encoding="utf-8") if p.exists() else ""
 
-    # Parse BOM.csv flexibly across Stage 2 and Stage 3 schemas
+    # BOM.csv: totals per section; rows without a verified price are counted, never estimated
     bom_path = root / "hardware" / "BOM.csv"
     bom_rows: List[Dict[str, str]] = []
-    bom_total_inr = 0.0
-    bom_to_buy_inr = 0.0
-    bom_owned_inr = 0.0
-    bom_to_buy_lines = 0
-    bom_owned_lines = 0
-    priced_lines = 0
-    unpriced_lines = 0
     if bom_path.exists():
         with bom_path.open("r", encoding="utf-8", newline="") as fh:
-            reader = csv.DictReader(fh)
-            for row in reader:
-                clean_row = {k.strip(): (v or "").strip() for k, v in row.items() if k}
-                bom_rows.append(clean_row)
-                total_str = (
-                    row.get("total ₹")
-                    or row.get("total_inr")
-                    or row.get("Total (INR)")
-                    or ""
-                ).strip()
-                unit_str = (
-                    row.get("unit price ₹")
-                    or row.get("Unit Cost (INR)")
-                    or row.get("unit_inr")
-                    or ""
-                ).strip()
-                qty_str = (row.get("qty") or row.get("Quantity") or "1").strip()
-                status_str = (row.get("status") or "").strip().lower()
-                val_str = total_str or unit_str
-                num_m = re.search(r"([0-9]+(?:\.[0-9]+)?)", val_str.replace(",", ""))
-                if not num_m:
-                    unpriced_lines += 1
-                if num_m:
-                    val = float(num_m.group(1))
-                    if not total_str and unit_str:
-                        q_m = re.search(r"([0-9]+(?:\.[0-9]+)?)", qty_str)
-                        q = float(q_m.group(1)) if q_m else 1.0
-                        val *= q
-                    bom_total_inr += val
-                    priced_lines += 1
-                    if status_str == "owned":
-                        bom_owned_inr += val
-                        bom_owned_lines += 1
-                    else:
-                        bom_to_buy_inr += val
-                        bom_to_buy_lines += 1
+            bom_rows = [{k: (v or "").strip() for k, v in row.items() if k} for row in csv.DictReader(fh)]
     facts["bom_rows"] = bom_rows
-    facts["bom_total_inr"] = bom_total_inr
-    facts["bom_to_buy_inr"] = bom_to_buy_inr
-    facts["bom_owned_inr"] = bom_owned_inr
-    facts["bom_to_buy_lines"] = bom_to_buy_lines
-    facts["bom_owned_lines"] = bom_owned_lines
-    facts["bom_priced_lines"] = priced_lines
-    facts["bom_unpriced_lines"] = unpriced_lines
+    for key, section in (("proto", "PROTOTYPE"), ("optional", "OPTIONAL"), ("phase2", "PHASE 2"), ("owned", "OWNED")):
+        rows = [r for r in bom_rows if r.get("section") == section]
+        priced = [r for r in rows if r.get("total ₹")]
+        facts[f"bom_{key}_inr"] = sum(float(r["total ₹"]) for r in priced)
+        facts[f"bom_{key}_priced"] = len(priced)
+        facts[f"bom_{key}_unpriced"] = len(rows) - len(priced)
 
     # ERC report discovery (prefer dated erc_*.txt over legacy erc_report.rpt)
     erc_files = sorted((root / "hardware").glob("erc_*.txt")) or sorted(
@@ -1121,10 +1078,10 @@ def build_deck(
         s9 = prs.slides.add_slide(blank)
         _add_bg_and_chrome(s9, prs, "Slide 7: Technical Obstacles & Iterations", "ENGINEERING ITERATIONS", 9)
 
-        if facts["bom_to_buy_inr"] > 0 and facts["bom_owned_inr"] > 0:
-            bom_short = f"INR BOM (₹{facts['bom_to_buy_inr']:,.0f} buy / ₹{facts['bom_total_inr']:,.0f} total)"
+        if facts["bom_proto_priced"]:
+            bom_short = f"INR BOM (₹{facts['bom_proto_inr']:,.0f} priced prototype buy)"
         else:
-            bom_short = "verified live INR BOM"
+            bom_short = "sectioned INR BOM"
 
         _add_card(
             s9,
@@ -1253,13 +1210,14 @@ def build_deck(
         s11 = prs.slides.add_slide(blank)
         _add_bg_and_chrome(s11, prs, "Slide 9: Scalability & Post-Competition", "COMMERCIAL & ECO-DESIGN", 11)
 
-        if facts["bom_priced_lines"] > 0 and facts["bom_total_inr"] > 0:
-            to_buy_line = f"₹{facts['bom_to_buy_inr']:,.0f} across {facts['bom_to_buy_lines']} lines" + (
-                f" + {facts['bom_unpriced_lines']} UNPRICED" if facts.get("bom_unpriced_lines") else ""
-            ) + " (hardware/BOM.csv)."
+        if facts["bom_proto_priced"]:
+            to_buy_line = (
+                f"₹{facts['bom_proto_inr']:,.0f} priced + {facts['bom_proto_unpriced']} UNVERIFIED; "
+                f"add-ons ₹{facts['bom_optional_inr']:,.0f} + {facts['bom_optional_unpriced']} UNVERIFIED."
+            )
             owned_total_line = (
-                f"₹{facts['bom_owned_inr']:,.0f} owned ({facts['bom_owned_lines']} assets) -> "
-                f"₹{facts['bom_total_inr']:,.0f} total replacement (BOM_NOTES.md)."
+                f"₹{facts['bom_owned_inr']:,.0f} for {facts['bom_owned_priced']} priced, "
+                f"{facts['bom_owned_unpriced']} UNVERIFIED."
             )
         else:
             to_buy_line = f"Pending pricing ({len(facts['bom_rows'])} BOM rows)."
@@ -1290,7 +1248,7 @@ def build_deck(
             "Cost, Business & IP Strategy",
             [
                 ("To-Buy BOM", to_buy_line),
-                ("Owned & Total", owned_total_line),
+                ("Owned Parts", owned_total_line),
                 ("100-Unit Target", "Sub-₹15,000 via compact SOM + single carrier PCB."),
                 ("Model & Sales", "One-time purchase (0 subscription); home installers."),
                 ("IP Focus", "Method patent: risk tiers + located prompt + dual confirm."),
