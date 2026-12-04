@@ -368,3 +368,69 @@ def test_self_test_from_wrong_process_is_ignored(tmp_path):
     cmds, audit = _run_brain(tmp_path, feed)
     assert "idle" not in _rings(cmds)
     assert [r["check"] for r in audit if r.get("event") == "bad_self_test"] == ["esp32_pong"]
+
+
+def _vision_running_stubs(monkeypatch, spill_process):
+    """p_vision with stub detectors (no engines on the host) and a fake shared-memory frame source."""
+    import numpy as np
+
+    def _backend_as_configured(self):
+        self._backend = self.backend_choice
+
+    monkeypatch.setattr("board.vision.person.PersonDetector._init_backend", _backend_as_configured)
+    monkeypatch.setattr("board.vision.person.PersonDetector._init_source", lambda self: None)
+    monkeypatch.setattr("board.vision.person.PersonDetector.process", lambda self, frame, ts: ([], []))
+    monkeypatch.setattr("board.vision.face.FaceRecognizer.start", lambda self: None)
+    monkeypatch.setattr("board.vision.spill.detector.SpillDetector.process", spill_process)
+
+    class _Frames:
+        def __init__(self, mode, shm_name):
+            self.n = 0
+
+        def read(self):
+            self.n += 1
+            return np.zeros((48, 64, 3), np.uint8), time.time(), self.n
+
+        def close(self):
+            pass
+
+    monkeypatch.setattr(procs, "FrameSource", _Frames)
+    cfg = _fast_cfg()
+    cls_cfg = dataclasses.replace(cfg.spill.classifier, enabled=False)
+    return dataclasses.replace(cfg, spill=dataclasses.replace(cfg.spill, classifier=cls_cfg))
+
+
+def _spill_fault(self, what):
+    self._pending_events.append(
+        make_event("fault", {"proc": "p_vision", "what": what, "detail": "test"}, source="p_vision", seq=0)
+    )
+
+
+def test_vision_forwards_module_faults_while_running(monkeypatch):
+    def _process(self, frame, person_boxes, ts):
+        _spill_fault(self, "spill_classifier_infer_failed")
+        return []
+
+    cfg = _vision_running_stubs(monkeypatch, _process)
+    events_q: "queue.Queue[Dict[str, Any]]" = queue.Queue()
+    stop = threading.Event()
+    t = threading.Thread(target=procs.run_vision, args=(cfg, events_q, stop), daemon=True)
+    t.start()
+    t.join(timeout=1.0)
+    stop.set()
+    t.join(timeout=3.0)
+    out = _drain(events_q)
+    assert "heartbeat" in _types(out)
+    assert "spill_classifier_infer_failed" in [e["data"]["what"] for e in out if e["type"] == "fault"]
+
+
+def test_vision_crash_forwards_faults_queued_before_it(monkeypatch):
+    def _process(self, frame, person_boxes, ts):
+        _spill_fault(self, "spill_classifier_infer_failed")
+        raise RuntimeError("boom")
+
+    cfg = _vision_running_stubs(monkeypatch, _process)
+    events_q: "queue.Queue[Dict[str, Any]]" = queue.Queue()
+    out = _collect_until_done(procs.run_vision, (cfg, events_q, threading.Event()))
+    faults = [e["data"]["what"] for e in out if e["type"] == "fault"]
+    assert faults[-2:] == ["spill_classifier_infer_failed", "vision_exception"]
