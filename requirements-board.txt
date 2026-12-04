@@ -1,10 +1,32 @@
-numpy>=1.24,<3.0
+# Python packages for the Jetson Orin Nano (JetPack 6.2, L4T R36.5, Python 3.10).
+#
+# Install in two steps:
+#   pip3 install --user -r requirements-board.txt
+#   pip3 install --user --no-deps -r requirements-board-nodeps.txt
+#
+# OpenCV is NOT installed by pip, on purpose. The board uses JetPack's system package
+# python3-opencv 4.5.4+dfsg-9ubuntu4 (/usr/lib/python3/dist-packages/cv2). A pip OpenCV
+# (opencv-python / opencv-contrib-python) would shadow it. mediapipe declares
+# opencv-contrib-python as a dependency, so it lives in requirements-board-nodeps.txt
+# and its other dependencies are listed here.
+#
+# TensorRT 10.3 comes from JetPack (/usr/lib/python3.10/dist-packages). GPU buffers use
+# cuda-python's driver API (cuda.bindings.driver): cuda-python 13.3.1 is what the board
+# runs and its driver API works with JetPack's CUDA 12.6 driver (its runtime API does not,
+# cudaErrorInsufficientDriver; it is not used). Pinned to the version checked on the board.
+# The code that uses it (board/vision/trt_runner.py) arrives with fix/trt-cuda-python.
+numpy>=1.24,<2.0
 PyYAML>=5.4
-opencv-python>=4.8
-mediapipe>=0.10
-vosk>=0.3.45
-sounddevice>=0.4.6
-pyserial>=3.5
+cuda-python==13.3.1
 onnxruntime>=1.16
+sounddevice>=0.5,<1
+pyserial>=3.5
+vosk>=0.3.45
 piper-tts>=1.2
 pytest>=7.4
+# mediapipe 1.1.0 dependencies except opencv-contrib-python (from its METADATA Requires-Dist;
+# versions installed on the board; sounddevice~=0.5 and numpy are listed above)
+absl-py==2.5.1
+flatbuffers==25.12.19
+matplotlib==3.10.9
+certifi>=2020.6.20
