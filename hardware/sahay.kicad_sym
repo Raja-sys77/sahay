@@ -1,664 +1,1616 @@
 (kicad_symbol_lib
-	(version 20251024)
+	(version 20241209)
 	(generator "kicad_symbol_editor")
-	(generator_version "10.0")
-	(symbol "USB_Jetson_Link"
-		(pin_names
-			(offset 1.016)
-		)
-		(exclude_from_sim no)
+	(generator_version "9.0")
+	(symbol "USB_Device"
+		(pin_names (offset 1.016))
+		(exclude_from_sim yes)
 		(in_bom yes)
 		(on_board yes)
-		(in_pos_files yes)
-		(duplicate_pin_numbers_are_jumpers no)
-		(property "Reference" "J"
-			(at 0 7.62 0)
-			(effects (font (size 1.27 1.27)))
-		)
-		(property "Value" "USB_Jetson_5V_UART"
-			(at 0 -8.89 0)
-			(effects (font (size 1.27 1.27)))
-		)
-		(property "Footprint" "Connector_USB:USB_Micro-B_Amphenol_10118194-0001LF_Horizontal"
-			(at 0 0 0) (hide yes) (effects (font (size 1.27 1.27)))
-		)
-		(property "Datasheet" "" (at 0 0 0) (hide yes) (effects (font (size 1.27 1.27))))
-		(property "Description" "USB link to Jetson Orin Nano (/dev/ttyUSB0)" (at 0 0 0) (hide yes) (effects (font (size 1.27 1.27))))
-		(symbol "USB_Jetson_Link_0_1"
-			(rectangle (start -7.62 -6.35) (end 6.35 6.35) (stroke (width 0.254) (type default)) (fill (type background)))
-		)
-		(symbol "USB_Jetson_Link_1_1"
-			(pin passive line (at 8.89 3.81 180) (length 2.54) (name "VBUS_5V" (effects (font (size 1.27 1.27)))) (number "1" (effects (font (size 1.27 1.27)))))
-			(pin bidirectional line (at 8.89 1.27 180) (length 2.54) (name "USB_D+" (effects (font (size 1.27 1.27)))) (number "2" (effects (font (size 1.27 1.27)))))
-			(pin bidirectional line (at 8.89 -1.27 180) (length 2.54) (name "USB_D-" (effects (font (size 1.27 1.27)))) (number "3" (effects (font (size 1.27 1.27)))))
-			(pin passive line (at 8.89 -3.81 180) (length 2.54) (name "GND" (effects (font (size 1.27 1.27)))) (number "4" (effects (font (size 1.27 1.27)))))
-		)
-		(embedded_fonts no)
-	)
-	(symbol "TSOP38238"
-		(pin_names (offset 1.016))
-		(exclude_from_sim no) (in_bom yes) (on_board yes) (in_pos_files yes) (duplicate_pin_numbers_are_jumpers no)
-		(property "Reference" "U" (at -6.35 7.62 0) (effects (font (size 1.27 1.27))))
-		(property "Value" "TSOP38238" (at 0 -11.43 0) (effects (font (size 1.27 1.27))))
-		(property "Footprint" "OptoDevice:Vishay_MOLD-3Pin" (at 0 0 0) (hide yes) (effects (font (size 1.27 1.27))))
-		(property "Datasheet" "" (at 0 0 0) (hide yes) (effects (font (size 1.27 1.27))))
-		(property "Description" "38 kHz IR Receiver Module (3.3 V)" (at 0 0 0) (hide yes) (effects (font (size 1.27 1.27))))
-		(symbol "TSOP38238_0_1"
-			(rectangle (start -7.62 -6.35) (end 6.35 6.35) (stroke (width 0.254) (type default)) (fill (type background)))
-		)
-		(symbol "TSOP38238_1_1"
-			(pin power_in line (at 0 8.89 270) (length 2.54) (name "VS" (effects (font (size 1.27 1.27)))) (number "3" (effects (font (size 1.27 1.27)))))
-			(pin power_in line (at 0 -8.89 90) (length 2.54) (name "GND" (effects (font (size 1.27 1.27)))) (number "2" (effects (font (size 1.27 1.27)))))
-			(pin output line (at -10.16 0 0) (length 2.54) (name "OUT" (effects (font (size 1.27 1.27)))) (number "1" (effects (font (size 1.27 1.27)))))
-		)
-		(embedded_fonts no)
-	)
-	(symbol "BME280_Breakout"
-		(pin_names (offset 1.016))
-		(exclude_from_sim no) (in_bom yes) (on_board yes) (in_pos_files yes) (duplicate_pin_numbers_are_jumpers no)
-		(property "Reference" "U" (at -7.62 8.89 0) (effects (font (size 1.27 1.27))))
-		(property "Value" "BME280_I2C_Breakout" (at 0 -12.7 0) (effects (font (size 1.27 1.27))))
-		(property "Footprint" "Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical" (at 0 0 0) (hide yes) (effects (font (size 1.27 1.27))))
-		(property "Datasheet" "" (at 0 0 0) (hide yes) (effects (font (size 1.27 1.27))))
-		(property "Description" "BME280 I2C Breakout (0x76/0x77, 3.3 V)" (at 0 0 0) (hide yes) (effects (font (size 1.27 1.27))))
-		(symbol "BME280_Breakout_0_1"
-			(rectangle (start -8.89 -7.62) (end 7.62 7.62) (stroke (width 0.254) (type default)) (fill (type background)))
-		)
-		(symbol "BME280_Breakout_1_1"
-			(pin power_in line (at 0 10.16 270) (length 2.54) (name "VCC_3V3" (effects (font (size 1.27 1.27)))) (number "1" (effects (font (size 1.27 1.27)))))
-			(pin power_in line (at 0 -10.16 90) (length 2.54) (name "GND" (effects (font (size 1.27 1.27)))) (number "2" (effects (font (size 1.27 1.27)))))
-			(pin bidirectional line (at -11.43 2.54 0) (length 2.54) (name "SDA" (effects (font (size 1.27 1.27)))) (number "3" (effects (font (size 1.27 1.27)))))
-			(pin input line (at -11.43 -2.54 0) (length 2.54) (name "SCL" (effects (font (size 1.27 1.27)))) (number "4" (effects (font (size 1.27 1.27)))))
-		)
-		(embedded_fonts no)
-	)
-	(symbol "WS2812B_Ring_12"
-		(pin_names (offset 1.016))
-		(exclude_from_sim no) (in_bom yes) (on_board yes) (in_pos_files yes) (duplicate_pin_numbers_are_jumpers no)
-		(property "Reference" "LED" (at -7.62 8.89 0) (effects (font (size 1.27 1.27))))
-		(property "Value" "WS2812B_12LED_Ring" (at 0 -12.7 0) (effects (font (size 1.27 1.27))))
-		(property "Footprint" "Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical" (at 0 0 0) (hide yes) (effects (font (size 1.27 1.27))))
-		(property "Datasheet" "" (at 0 0 0) (hide yes) (effects (font (size 1.27 1.27))))
-		(property "Description" "WS2812B 12-LED Addressable Ring (5 V, 30% brightness cap)" (at 0 0 0) (hide yes) (effects (font (size 1.27 1.27))))
-		(symbol "WS2812B_Ring_12_0_1"
-			(rectangle (start -8.89 -7.62) (end 8.89 7.62) (stroke (width 0.254) (type default)) (fill (type background)))
-		)
-		(symbol "WS2812B_Ring_12_1_1"
-			(pin power_in line (at 0 10.16 270) (length 2.54) (name "VDD_5V" (effects (font (size 1.27 1.27)))) (number "1" (effects (font (size 1.27 1.27)))))
-			(pin power_in line (at 0 -10.16 90) (length 2.54) (name "GND" (effects (font (size 1.27 1.27)))) (number "2" (effects (font (size 1.27 1.27)))))
-			(pin input line (at -11.43 0 0) (length 2.54) (name "DIN" (effects (font (size 1.27 1.27)))) (number "3" (effects (font (size 1.27 1.27)))))
-			(pin output line (at 11.43 0 180) (length 2.54) (name "DOUT" (effects (font (size 1.27 1.27)))) (number "4" (effects (font (size 1.27 1.27)))))
-		)
-		(embedded_fonts no)
-	)
-	(symbol "ESP32_WROOM_32_DevKit"
-		(pin_names (offset 1.016))
-		(exclude_from_sim no) (in_bom yes) (on_board yes) (in_pos_files yes) (duplicate_pin_numbers_are_jumpers no)
-		(property "Reference" "U" (at -15.24 19.05 0) (effects (font (size 1.27 1.27))))
-		(property "Value" "ESP32-WROOM-32_DevKit" (at 0 -20.32 0) (effects (font (size 1.27 1.27))))
-		(property "Footprint" "RF_Module:ESP32-WROOM-32" (at 0 0 0) (hide yes) (effects (font (size 1.27 1.27))))
-		(property "Datasheet" "" (at 0 0 0) (hide yes) (effects (font (size 1.27 1.27))))
-		(property "Description" "ESP32-WROOM-32 DevKit Peripheral Hub (Spec Sec 15.3)" (at 0 0 0) (hide yes) (effects (font (size 1.27 1.27))))
-		(symbol "ESP32_WROOM_32_DevKit_0_1"
-			(rectangle (start -17.78 -17.78) (end 17.78 17.78) (stroke (width 0.254) (type default)) (fill (type background)))
-		)
-		(symbol "ESP32_WROOM_32_DevKit_1_1"
-			(pin power_out line (at -20.32 15.24 0) (length 2.54) (name "3V3" (effects (font (size 1.27 1.27)))) (number "1" (effects (font (size 1.27 1.27)))))
-			(pin power_in line (at -20.32 12.7 0) (length 2.54) (name "5V_VIN" (effects (font (size 1.27 1.27)))) (number "2" (effects (font (size 1.27 1.27)))))
-			(pin power_in line (at -20.32 10.16 0) (length 2.54) (name "GND" (effects (font (size 1.27 1.27)))) (number "3" (effects (font (size 1.27 1.27)))))
-			(pin bidirectional line (at -20.32 5.08 0) (length 2.54) (name "USB_D+" (effects (font (size 1.27 1.27)))) (number "4" (effects (font (size 1.27 1.27)))))
-			(pin bidirectional line (at -20.32 2.54 0) (length 2.54) (name "USB_D-" (effects (font (size 1.27 1.27)))) (number "5" (effects (font (size 1.27 1.27)))))
-			(pin bidirectional line (at -20.32 -2.54 0) (length 2.54) (name "GPIO0_STRAP" (effects (font (size 1.27 1.27)))) (number "6" (effects (font (size 1.27 1.27)))))
-			(pin bidirectional line (at -20.32 -5.08 0) (length 2.54) (name "GPIO12_STRAP" (effects (font (size 1.27 1.27)))) (number "7" (effects (font (size 1.27 1.27)))))
-			(pin bidirectional line (at -20.32 -7.62 0) (length 2.54) (name "GPIO15_STRAP" (effects (font (size 1.27 1.27)))) (number "8" (effects (font (size 1.27 1.27)))))
-			(pin output line (at -20.32 -12.7 0) (length 2.54) (name "GPIO2_LED" (effects (font (size 1.27 1.27)))) (number "9" (effects (font (size 1.27 1.27)))))
-			(pin output line (at 20.32 15.24 180) (length 2.54) (name "GPIO4_IR_TX" (effects (font (size 1.27 1.27)))) (number "10" (effects (font (size 1.27 1.27)))))
-			(pin input line (at 20.32 10.16 180) (length 2.54) (name "GPIO34_IR_RX" (effects (font (size 1.27 1.27)))) (number "11" (effects (font (size 1.27 1.27)))))
-			(pin bidirectional line (at 20.32 5.08 180) (length 2.54) (name "GPIO21_SDA" (effects (font (size 1.27 1.27)))) (number "12" (effects (font (size 1.27 1.27)))))
-			(pin output line (at 20.32 0 180) (length 2.54) (name "GPIO22_SCL" (effects (font (size 1.27 1.27)))) (number "13" (effects (font (size 1.27 1.27)))))
-			(pin output line (at 20.32 -5.08 180) (length 2.54) (name "GPIO18_RING" (effects (font (size 1.27 1.27)))) (number "14" (effects (font (size 1.27 1.27)))))
-			(pin output line (at 20.32 -10.16 180) (length 2.54) (name "GPIO26_LAMP" (effects (font (size 1.27 1.27)))) (number "15" (effects (font (size 1.27 1.27)))))
-			(pin input line (at 20.32 -15.24 180) (length 2.54) (name "GPIO27_BTN" (effects (font (size 1.27 1.27)))) (number "16" (effects (font (size 1.27 1.27)))))
-		)
-		(embedded_fonts no)
-	)
-	(symbol "2N2222"
-		(pin_names
-			(offset 0)
-			(hide yes)
-		)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(duplicate_pin_numbers_are_jumpers no)
-		(property "Reference" "Q"
-			(at 5.08 1.27 0)
-			(show_name no)
-			(do_not_autoplace no)
+		(property "Reference" "U"
+			(at -2.54 5.08 0)
 			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
+				(font (size 1.27 1.27))
 			)
 		)
-		(property "Value" "2N2222"
-			(at 5.08 -1.27 0)
-			(show_name no)
-			(do_not_autoplace no)
+		(property "Value" "USB_Device"
+			(at -2.54 -5.08 0)
 			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
+				(font (size 1.27 1.27))
 			)
 		)
-		(property "Footprint" "Package_TO_SOT_THT:TO-92_Inline"
-			(at 5.08 2.54 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(hide yes)
+		(property "Footprint" ""
+			(at 0 0 0)
 			(effects
-				(font
-					(size 1.27 1.27)
-				)
+				(font (size 1.27 1.27))
+				(hide yes)
 			)
 		)
 		(property "Datasheet" ""
 			(at 0 0 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(hide yes)
 			(effects
-				(font
-					(size 1.27 1.27)
-				)
+				(font (size 1.27 1.27))
+				(hide yes)
 			)
 		)
-		(property "Description" "NPN transistor, emitter/base/collector"
+		(property "Description" "Off-board USB peripheral, drawn as a block. The single pin is the whole USB cable (VBUS, D+, D-, GND, shield), not one wire."
 			(at 0 0 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(hide yes)
 			(effects
-				(font
-					(size 1.27 1.27)
-				)
+				(font (size 1.27 1.27))
+				(hide yes)
 			)
 		)
-		(property "Sim.Device" "NPN"
+		(property "ki_keywords" "USB module block"
 			(at 0 0 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(hide yes)
 			(effects
-				(font
-					(size 1.27 1.27)
-				)
+				(font (size 1.27 1.27))
+				(hide yes)
 			)
 		)
-		(property "Sim.Pins" "1=E 2=B 3=C"
-			(at 0 0 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
+		(symbol "USB_Device_0_1"
+			(rectangle
+				(start -12.7 3.81)
+				(end 7.62 -3.81)
+				(stroke (width 0.254) (type default))
+				(fill (type background))
 			)
 		)
-		(property "ki_keywords" "BJT"
-			(at 0 0 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(symbol "2N2222_0_1"
-			(polyline
-				(pts
-					(xy -2.54 0) (xy 0.635 0)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0.635 1.905) (xy 0.635 -1.905)
-				)
-				(stroke
-					(width 0.508)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center 1.27 0)
-				(radius 2.8194)
-				(stroke
-					(width 0.254)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-		)
-		(symbol "2N2222_1_1"
-			(polyline
-				(pts
-					(xy 0.635 0.635) (xy 2.54 2.54)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0.635 -0.635) (xy 2.54 -2.54)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.27 -1.778) (xy 1.778 -1.27) (xy 2.286 -2.286) (xy 1.27 -1.778)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type outline)
-				)
-			)
+		(symbol "USB_Device_1_1"
 			(pin passive line
-				(at 2.54 -5.08 90)
+				(at 10.16 0 180)
 				(length 2.54)
-				(name "E"
+				(name "USB"
 					(effects
-						(font
-							(size 1.27 1.27)
-						)
+						(font (size 1.27 1.27))
 					)
 				)
 				(number "1"
 					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin input line
-				(at -5.08 0 0)
-				(length 2.54)
-				(name "B"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin passive line
-				(at 2.54 5.08 270)
-				(length 2.54)
-				(name "C"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
+						(font (size 1.27 1.27))
 					)
 				)
 			)
 		)
 		(embedded_fonts no)
 	)
-	(symbol "IRLZ44N"
-		(pin_names
-			(hide yes)
-		)
-		(exclude_from_sim no)
+	(symbol "USB_Cable"
+		(pin_numbers (hide yes))
+		(pin_names (offset 1.016) (hide yes))
+		(exclude_from_sim yes)
 		(in_bom yes)
 		(on_board yes)
-		(in_pos_files yes)
-		(duplicate_pin_numbers_are_jumpers no)
-		(property "Reference" "Q"
-			(at 5.08 1.905 0)
-			(show_name no)
-			(do_not_autoplace no)
+		(property "Reference" "W"
+			(at 0 2.54 0)
 			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
+				(font (size 1.27 1.27))
 			)
 		)
-		(property "Value" "IRLZ44N"
-			(at 5.08 0 0)
-			(show_name no)
-			(do_not_autoplace no)
+		(property "Value" "USB_Cable"
+			(at 0 -2.54 0)
 			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
+				(font (size 1.27 1.27))
 			)
 		)
-		(property "Footprint" "Package_TO_SOT_THT:TO-220-3_Vertical"
-			(at 5.08 -1.905 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-					(italic yes)
-				)
-				(justify left)
-			)
-		)
-		(property "Datasheet" "https://media.digikey.com/pdf/Data%20Sheets/Fairchild%20PDFs/BUZ11.pdf"
-			(at 5.08 -3.81 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Description" "30A Id, 50V Vds, N-Channel Power MOSFET, TO-220"
+		(property "Footprint" ""
 			(at 0 0 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(hide yes)
 			(effects
-				(font
-					(size 1.27 1.27)
-				)
+				(font (size 1.27 1.27))
+				(hide yes)
 			)
 		)
-		(property "ki_keywords" "N-Channel Power MOSFET"
+		(property "Datasheet" ""
 			(at 0 0 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(hide yes)
 			(effects
-				(font
-					(size 1.27 1.27)
-				)
+				(font (size 1.27 1.27))
+				(hide yes)
 			)
 		)
-		(property "ki_fp_filters" "TO?220*"
+		(property "Description" "USB cable or extension lead. Each pin is one cable end (all USB conductors)."
 			(at 0 0 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(hide yes)
 			(effects
-				(font
-					(size 1.27 1.27)
-				)
+				(font (size 1.27 1.27))
+				(hide yes)
 			)
 		)
-		(symbol "IRLZ44N_0_1"
-			(polyline
-				(pts
-					(xy 0.254 1.905) (xy 0.254 -1.905)
-				)
-				(stroke
-					(width 0.254)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0.254 0) (xy -2.54 0)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0.762 2.286) (xy 0.762 1.27)
-				)
-				(stroke
-					(width 0.254)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0.762 0.508) (xy 0.762 -0.508)
-				)
-				(stroke
-					(width 0.254)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0.762 -1.27) (xy 0.762 -2.286)
-				)
-				(stroke
-					(width 0.254)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 0.762 -1.778) (xy 3.302 -1.778) (xy 3.302 1.778) (xy 0.762 1.778)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.016 0) (xy 2.032 0.381) (xy 2.032 -0.381) (xy 1.016 0)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type outline)
-				)
-			)
-			(circle
-				(center 1.651 0)
-				(radius 2.794)
-				(stroke
-					(width 0.254)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 2.54 2.54) (xy 2.54 1.778)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(circle
-				(center 2.54 1.778)
-				(radius 0.254)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type outline)
-				)
-			)
-			(circle
-				(center 2.54 -1.778)
-				(radius 0.254)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type outline)
-				)
-			)
-			(polyline
-				(pts
-					(xy 2.54 -2.54) (xy 2.54 0) (xy 0.762 0)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 2.794 0.508) (xy 2.921 0.381) (xy 3.683 0.381) (xy 3.81 0.254)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 3.302 0.381) (xy 2.921 -0.254) (xy 3.683 -0.254) (xy 3.302 0.381)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
+		(property "ki_keywords" "USB cable extension"
+			(at 0 0 0)
+			(effects
+				(font (size 1.27 1.27))
+				(hide yes)
 			)
 		)
-		(symbol "IRLZ44N_1_1"
-			(pin input line
-				(at -5.08 0 0)
+		(symbol "USB_Cable_0_1"
+			(rectangle
+				(start -5.08 1.27)
+				(end -3.81 -1.27)
+				(stroke (width 0.254) (type default))
+				(fill (type outline))
+			)
+			(rectangle
+				(start 3.81 1.27)
+				(end 5.08 -1.27)
+				(stroke (width 0.254) (type default))
+				(fill (type outline))
+			)
+			(polyline
+				(pts (xy -3.81 0) (xy 3.81 0))
+				(stroke (width 0.508) (type default))
+				(fill (type none))
+			)
+		)
+		(symbol "USB_Cable_1_1"
+			(pin passive line
+				(at -7.62 0 0)
 				(length 2.54)
-				(name "G"
+				(name "A"
 					(effects
-						(font
-							(size 1.27 1.27)
-						)
+						(font (size 1.27 1.27))
 					)
 				)
 				(number "1"
 					(effects
-						(font
-							(size 1.27 1.27)
-						)
+						(font (size 1.27 1.27))
 					)
 				)
 			)
 			(pin passive line
-				(at 2.54 5.08 270)
+				(at 7.62 0 180)
 				(length 2.54)
-				(name "D"
+				(name "B"
 					(effects
-						(font
-							(size 1.27 1.27)
-						)
+						(font (size 1.27 1.27))
 					)
 				)
 				(number "2"
 					(effects
-						(font
-							(size 1.27 1.27)
-						)
+						(font (size 1.27 1.27))
+					)
+				)
+			)
+		)
+		(embedded_fonts no)
+	)
+	(symbol "DC_Adapter"
+		(pin_names (offset 1.016))
+		(exclude_from_sim yes)
+		(in_bom yes)
+		(on_board yes)
+		(property "Reference" "PS"
+			(at 0 6.35 0)
+			(effects
+				(font (size 1.27 1.27))
+			)
+		)
+		(property "Value" "DC_Adapter"
+			(at 0 -6.35 0)
+			(effects
+				(font (size 1.27 1.27))
+			)
+		)
+		(property "Footprint" ""
+			(at 0 0 0)
+			(effects
+				(font (size 1.27 1.27))
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 0 0 0)
+			(effects
+				(font (size 1.27 1.27))
+				(hide yes)
+			)
+		)
+		(property "Description" "Sealed commercial AC/DC wall adapter. Only the low-voltage DC output is drawn; no mains wiring in this design."
+			(at 0 0 0)
+			(effects
+				(font (size 1.27 1.27))
+				(hide yes)
+			)
+		)
+		(property "ki_keywords" "power supply adapter"
+			(at 0 0 0)
+			(effects
+				(font (size 1.27 1.27))
+				(hide yes)
+			)
+		)
+		(symbol "DC_Adapter_0_1"
+			(rectangle
+				(start -7.62 5.08)
+				(end 7.62 -5.08)
+				(stroke (width 0.254) (type default))
+				(fill (type background))
+			)
+			(text "AC/DC"
+				(at 1.27 0 0)
+				(effects
+					(font (size 1.27 1.27) (bold yes))
+				)
+			)
+		)
+		(symbol "DC_Adapter_1_1"
+			(pin power_out line
+				(at -10.16 2.54 0)
+				(length 2.54)
+				(name "+"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+				(number "1"
+					(effects
+						(font (size 1.27 1.27))
 					)
 				)
 			)
 			(pin passive line
-				(at 2.54 -5.08 90)
+				(at -10.16 -2.54 0)
 				(length 2.54)
-				(name "S"
+				(name "-"
 					(effects
-						(font
-							(size 1.27 1.27)
-						)
+						(font (size 1.27 1.27))
+					)
+				)
+				(number "2"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+			)
+		)
+		(embedded_fonts no)
+	)
+	(symbol "Jetson_Orin_Nano_DevKit"
+		(pin_names (offset 1.016))
+		(exclude_from_sim yes)
+		(in_bom yes)
+		(on_board yes)
+		(property "Reference" "U"
+			(at 0 0 0)
+			(effects
+				(font (size 1.27 1.27))
+			)
+		)
+		(property "Value" "Jetson_Orin_Nano_DevKit"
+			(at 0 0 0)
+			(effects
+				(font (size 1.27 1.27))
+			)
+		)
+		(property "Footprint" ""
+			(at 0 0 0)
+			(effects
+				(font (size 1.27 1.27))
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "https://github.com/NVIDIA/jetson-gpio/blob/master/lib/python/Jetson/GPIO/gpio_pin_data.py"
+			(at 0 0 0)
+			(effects
+				(font (size 1.27 1.27))
+				(hide yes)
+			)
+		)
+		(property "Description" "NVIDIA Jetson Orin Nano Developer Kit (P3768 carrier). Unit A: USB-A ports and DC input. Unit B: J12 40-pin header (3.3 V logic), pin names per NVIDIA jetson-gpio gpio_pin_data.py (JETSON_ORIN_NANO) and the J12 pinout."
+			(at 0 0 0)
+			(effects
+				(font (size 1.27 1.27))
+				(hide yes)
+			)
+		)
+		(property "ki_keywords" "Jetson Orin Nano devkit"
+			(at 0 0 0)
+			(effects
+				(font (size 1.27 1.27))
+				(hide yes)
+			)
+		)
+		(symbol "Jetson_Orin_Nano_DevKit_1_1"
+			(rectangle
+				(start -20.32 12.7)
+				(end 20.32 -12.7)
+				(stroke (width 0.254) (type default))
+				(fill (type background))
+			)
+			(text "JETSON ORIN NANO"
+				(at 0 6.35 0)
+				(effects
+					(font (size 1.524 1.524) (bold yes))
+				)
+			)
+			(text "DEVELOPER KIT"
+				(at 0 3.81 0)
+				(effects
+					(font (size 1.524 1.524) (bold yes))
+				)
+			)
+			(text "4x USB 3.2 Type-A"
+				(at 0 0 0)
+				(effects
+					(font (size 1.27 1.27))
+				)
+			)
+			(text "USB-C: recovery only"
+				(at 0 -2.54 0)
+				(effects
+					(font (size 1.27 1.27))
+				)
+			)
+			(pin passive line
+				(at -25.4 7.62 0)
+				(length 5.08)
+				(name "USB-A"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+				(number "USB1"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+			)
+			(pin passive line
+				(at -25.4 2.54 0)
+				(length 5.08)
+				(name "USB-A"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+				(number "USB2"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+			)
+			(pin passive line
+				(at -25.4 -2.54 0)
+				(length 5.08)
+				(name "USB-A"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+				(number "USB3"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+			)
+			(pin passive line
+				(at -25.4 -7.62 0)
+				(length 5.08)
+				(name "USB-A"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+				(number "USB4"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+			)
+			(pin power_in line
+				(at 25.4 2.54 180)
+				(length 5.08)
+				(name "DC_IN"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+				(number "DC+"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+			)
+			(pin passive line
+				(at 25.4 -2.54 180)
+				(length 5.08)
+				(name "GND"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+				(number "DC-"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+			)
+		)
+		(symbol "Jetson_Orin_Nano_DevKit_2_1"
+			(rectangle
+				(start -15.24 26.67)
+				(end 15.24 -26.67)
+				(stroke (width 0.254) (type default))
+				(fill (type background))
+			)
+			(text "J12 (40-pin)"
+				(at 0 27.94 0)
+				(effects
+					(font (size 1.27 1.27) (bold yes))
+				)
+			)
+			(pin power_out line
+				(at -17.78 24.13 0)
+				(length 2.54)
+				(name "3.3V"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+				(number "1"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+			)
+			(pin power_out line
+				(at 17.78 24.13 180)
+				(length 2.54)
+				(name "5.0V"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+				(number "2"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -17.78 21.59 0)
+				(length 2.54)
+				(name "I2C1_SDA"
+					(effects
+						(font (size 1.27 1.27))
 					)
 				)
 				(number "3"
 					(effects
-						(font
-							(size 1.27 1.27)
-						)
+						(font (size 1.27 1.27))
+					)
+				)
+			)
+			(pin power_out line
+				(at 17.78 21.59 180)
+				(length 2.54)
+				(name "5.0V"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+				(number "4"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -17.78 19.05 0)
+				(length 2.54)
+				(name "I2C1_SCL"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+				(number "5"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+			)
+			(pin passive line
+				(at 17.78 19.05 180)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+				(number "6"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -17.78 16.51 0)
+				(length 2.54)
+				(name "GPIO09"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+				(number "7"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 17.78 16.51 180)
+				(length 2.54)
+				(name "UART1_TX"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+				(number "8"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+			)
+			(pin passive line
+				(at -17.78 13.97 0)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+				(number "9"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 17.78 13.97 180)
+				(length 2.54)
+				(name "UART1_RX"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+				(number "10"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -17.78 11.43 0)
+				(length 2.54)
+				(name "UART1_RTS"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+				(number "11"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 17.78 11.43 180)
+				(length 2.54)
+				(name "I2S0_SCLK"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+				(number "12"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -17.78 8.89 0)
+				(length 2.54)
+				(name "SPI1_SCK"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+				(number "13"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+			)
+			(pin passive line
+				(at 17.78 8.89 180)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+				(number "14"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -17.78 6.35 0)
+				(length 2.54)
+				(name "GPIO12"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+				(number "15"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 17.78 6.35 180)
+				(length 2.54)
+				(name "SPI1_CS1"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+				(number "16"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+			)
+			(pin power_out line
+				(at -17.78 3.81 0)
+				(length 2.54)
+				(name "3.3V"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+				(number "17"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 17.78 3.81 180)
+				(length 2.54)
+				(name "SPI1_CS0"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+				(number "18"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -17.78 1.27 0)
+				(length 2.54)
+				(name "SPI0_MOSI"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+				(number "19"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+			)
+			(pin passive line
+				(at 17.78 1.27 180)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+				(number "20"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -17.78 -1.27 0)
+				(length 2.54)
+				(name "SPI0_MISO"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+				(number "21"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 17.78 -1.27 180)
+				(length 2.54)
+				(name "SPI1_MISO"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+				(number "22"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -17.78 -3.81 0)
+				(length 2.54)
+				(name "SPI0_SCK"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+				(number "23"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 17.78 -3.81 180)
+				(length 2.54)
+				(name "SPI0_CS0"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+				(number "24"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+			)
+			(pin passive line
+				(at -17.78 -6.35 0)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+				(number "25"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 17.78 -6.35 180)
+				(length 2.54)
+				(name "SPI0_CS1"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+				(number "26"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -17.78 -8.89 0)
+				(length 2.54)
+				(name "I2C0_SDA"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+				(number "27"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 17.78 -8.89 180)
+				(length 2.54)
+				(name "I2C0_SCL"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+				(number "28"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -17.78 -11.43 0)
+				(length 2.54)
+				(name "GPIO01"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+				(number "29"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+			)
+			(pin passive line
+				(at 17.78 -11.43 180)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+				(number "30"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -17.78 -13.97 0)
+				(length 2.54)
+				(name "GPIO11"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+				(number "31"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 17.78 -13.97 180)
+				(length 2.54)
+				(name "GPIO07"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+				(number "32"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -17.78 -16.51 0)
+				(length 2.54)
+				(name "GPIO13"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+				(number "33"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+			)
+			(pin passive line
+				(at 17.78 -16.51 180)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+				(number "34"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -17.78 -19.05 0)
+				(length 2.54)
+				(name "I2S0_FS"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+				(number "35"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 17.78 -19.05 180)
+				(length 2.54)
+				(name "UART1_CTS"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+				(number "36"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -17.78 -21.59 0)
+				(length 2.54)
+				(name "SPI1_MOSI"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+				(number "37"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 17.78 -21.59 180)
+				(length 2.54)
+				(name "I2S0_SDIN"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+				(number "38"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+			)
+			(pin passive line
+				(at -17.78 -24.13 0)
+				(length 2.54)
+				(name "GND"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+				(number "39"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 17.78 -24.13 180)
+				(length 2.54)
+				(name "I2S0_SDOUT"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+				(number "40"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+			)
+		)
+		(embedded_fonts no)
+	)
+	(symbol "ESP32_DevKitC_V4"
+		(pin_names (offset 1.016))
+		(exclude_from_sim yes)
+		(in_bom yes)
+		(on_board yes)
+		(property "Reference" "U"
+			(at 0 0 0)
+			(effects
+				(font (size 1.27 1.27))
+			)
+		)
+		(property "Value" "ESP32-DevKitC-V4"
+			(at 0 0 0)
+			(effects
+				(font (size 1.27 1.27))
+			)
+		)
+		(property "Footprint" ""
+			(at 0 0 0)
+			(effects
+				(font (size 1.27 1.27))
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32/esp32-devkitc/user_guide.html"
+			(at 0 0 0)
+			(effects
+				(font (size 1.27 1.27))
+				(hide yes)
+			)
+		)
+		(property "Description" "Espressif ESP32-DevKitC V4 board (38 pins). Pin numbers J2.n / J3.n and names follow the Espressif user guide Header Block tables. USB pin = the on-board micro-USB connector (whole cable)."
+			(at 0 0 0)
+			(effects
+				(font (size 1.27 1.27))
+				(hide yes)
+			)
+		)
+		(property "ki_keywords" "ESP32 devkit module"
+			(at 0 0 0)
+			(effects
+				(font (size 1.27 1.27))
+				(hide yes)
+			)
+		)
+		(symbol "ESP32_DevKitC_V4_1_1"
+			(rectangle
+				(start -17.78 26.67)
+				(end 17.78 -26.67)
+				(stroke (width 0.254) (type default))
+				(fill (type background))
+			)
+			(text "ESP32-DevKitC V4"
+				(at 0 2.54 0)
+				(effects
+					(font (size 1.27 1.27) (bold yes))
+				)
+			)
+			(text "(ESP32-WROOM-32)"
+				(at 0 0 0)
+				(effects
+					(font (size 1.27 1.27))
+				)
+			)
+			(text "micro-USB: UART + 5 V"
+				(at 0 -2.54 0)
+				(effects
+					(font (size 1.27 1.27))
+				)
+			)
+			(pin power_out line
+				(at -22.86 24.13 0)
+				(length 5.08)
+				(name "3V3"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+				(number "J2.1"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+			)
+			(pin input line
+				(at -22.86 21.59 0)
+				(length 5.08)
+				(name "EN"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+				(number "J2.2"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+			)
+			(pin input line
+				(at -22.86 19.05 0)
+				(length 5.08)
+				(name "VP"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+				(number "J2.3"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+			)
+			(pin input line
+				(at -22.86 16.51 0)
+				(length 5.08)
+				(name "VN"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+				(number "J2.4"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+			)
+			(pin input line
+				(at -22.86 13.97 0)
+				(length 5.08)
+				(name "IO34"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+				(number "J2.5"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+			)
+			(pin input line
+				(at -22.86 11.43 0)
+				(length 5.08)
+				(name "IO35"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+				(number "J2.6"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -22.86 8.89 0)
+				(length 5.08)
+				(name "IO32"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+				(number "J2.7"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -22.86 6.35 0)
+				(length 5.08)
+				(name "IO33"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+				(number "J2.8"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -22.86 3.81 0)
+				(length 5.08)
+				(name "IO25"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+				(number "J2.9"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -22.86 1.27 0)
+				(length 5.08)
+				(name "IO26"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+				(number "J2.10"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -22.86 -1.27 0)
+				(length 5.08)
+				(name "IO27"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+				(number "J2.11"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -22.86 -3.81 0)
+				(length 5.08)
+				(name "IO14"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+				(number "J2.12"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -22.86 -6.35 0)
+				(length 5.08)
+				(name "IO12"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+				(number "J2.13"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+			)
+			(pin passive line
+				(at -22.86 -8.89 0)
+				(length 5.08)
+				(name "GND"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+				(number "J2.14"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -22.86 -11.43 0)
+				(length 5.08)
+				(name "IO13"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+				(number "J2.15"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -22.86 -13.97 0)
+				(length 5.08)
+				(name "D2"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+				(number "J2.16"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -22.86 -16.51 0)
+				(length 5.08)
+				(name "D3"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+				(number "J2.17"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+			)
+			(pin bidirectional line
+				(at -22.86 -19.05 0)
+				(length 5.08)
+				(name "CMD"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+				(number "J2.18"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+			)
+			(pin power_out line
+				(at -22.86 -21.59 0)
+				(length 5.08)
+				(name "5V"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+				(number "J2.19"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+			)
+			(pin passive line
+				(at 22.86 24.13 180)
+				(length 5.08)
+				(name "GND"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+				(number "J3.1"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 22.86 21.59 180)
+				(length 5.08)
+				(name "IO23"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+				(number "J3.2"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 22.86 19.05 180)
+				(length 5.08)
+				(name "IO22"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+				(number "J3.3"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 22.86 16.51 180)
+				(length 5.08)
+				(name "TX"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+				(number "J3.4"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 22.86 13.97 180)
+				(length 5.08)
+				(name "RX"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+				(number "J3.5"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 22.86 11.43 180)
+				(length 5.08)
+				(name "IO21"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+				(number "J3.6"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+			)
+			(pin passive line
+				(at 22.86 8.89 180)
+				(length 5.08)
+				(name "GND"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+				(number "J3.7"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 22.86 6.35 180)
+				(length 5.08)
+				(name "IO19"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+				(number "J3.8"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 22.86 3.81 180)
+				(length 5.08)
+				(name "IO18"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+				(number "J3.9"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 22.86 1.27 180)
+				(length 5.08)
+				(name "IO5"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+				(number "J3.10"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 22.86 -1.27 180)
+				(length 5.08)
+				(name "IO17"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+				(number "J3.11"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 22.86 -3.81 180)
+				(length 5.08)
+				(name "IO16"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+				(number "J3.12"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 22.86 -6.35 180)
+				(length 5.08)
+				(name "IO4"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+				(number "J3.13"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 22.86 -8.89 180)
+				(length 5.08)
+				(name "IO0"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+				(number "J3.14"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 22.86 -11.43 180)
+				(length 5.08)
+				(name "IO2"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+				(number "J3.15"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 22.86 -13.97 180)
+				(length 5.08)
+				(name "IO15"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+				(number "J3.16"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 22.86 -16.51 180)
+				(length 5.08)
+				(name "D1"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+				(number "J3.17"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 22.86 -19.05 180)
+				(length 5.08)
+				(name "D0"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+				(number "J3.18"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+			)
+			(pin bidirectional line
+				(at 22.86 -21.59 180)
+				(length 5.08)
+				(name "CLK"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+				(number "J3.19"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+			)
+			(pin passive line
+				(at 0 29.21 270)
+				(length 2.54)
+				(name "USB"
+					(effects
+						(font (size 1.27 1.27))
+					)
+				)
+				(number "USB"
+					(effects
+						(font (size 1.27 1.27))
 					)
 				)
 			)
