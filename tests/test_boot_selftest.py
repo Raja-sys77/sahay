@@ -94,11 +94,20 @@ def _rings(cmds: List[Dict[str, Any]]) -> List[str]:
 def test_boot_selftest_unit():
     b = BootSelfTest()
     assert not b.passed and b.pending == list(BOOT_CHECKS)
-    for check in BOOT_CHECKS:
-        assert b.record({"proc": BOOT_CHECKS[check], "check": check, "ok": True, "detail": ""})
-    assert b.passed
-    assert b.record({"proc": "p_io", "check": "esp32_pong", "ok": False, "detail": "x"})
+    for i, check in enumerate(BOOT_CHECKS):
+        assert b.record({"proc": BOOT_CHECKS[check], "check": check, "ok": True, "detail": ""}, now=10.0 + i)
+    assert b.passed and b.passed_at == 10.0 + len(BOOT_CHECKS) - 1
+    assert b.record({"proc": "p_io", "check": "esp32_pong", "ok": False, "detail": "x"}, now=20.0)
     assert b.failed == ["esp32_pong"] and not b.passed
+    # A failure is sticky: a later pass is ignored until restart.
+    assert not b.record({"proc": "p_io", "check": "esp32_pong", "ok": True, "detail": ""}, now=21.0)
+    assert b.failed == ["esp32_pong"]
+
+
+def test_boot_selftest_accepts_only_owner_process():
+    assert BootSelfTest.accepts({"proc": "p_io", "check": "esp32_pong"})
+    assert not BootSelfTest.accepts({"proc": "p_audio", "check": "esp32_pong"})
+    assert not BootSelfTest.accepts({"proc": "p_io", "check": "made_up"})
 
 
 def test_self_test_event_schema():
@@ -216,3 +225,146 @@ def test_brain_enters_safe_idle_on_init_failed_fault(tmp_path):
         now=1.0,
     )
     assert adapter.context.safe_idle and adapter.context.safe_idle_cause == "fault:p_vision:init_failed"
+
+
+def _types(out: List[Dict[str, Any]]) -> List[str]:
+    return [e["type"] for e in out]
+
+
+def test_io_without_esp32_port_fails_loudly_and_stops():
+    cfg = _fast_cfg()
+    esp = dict(cfg.io.esp32, port="/dev/sahay-no-such-port")
+    cfg = dataclasses.replace(cfg, io=dataclasses.replace(cfg.io, esp32=esp))
+    events_q: "queue.Queue[Dict[str, Any]]" = queue.Queue()
+    out = _collect_until_done(procs.run_io, (cfg, events_q, queue.Queue(), SECRET, threading.Event(), False))
+    assert "heartbeat" not in _types(out)
+    faults = [e["data"]["what"] for e in out if e["type"] == "fault"]
+    assert faults == ["esp32_open_failed", "init_failed"]
+    st = [e["data"] for e in out if e["type"] == "self_test"]
+    assert st == [{"proc": "p_io", "check": "esp32_pong", "ok": False, "detail": st[0]["detail"]}]
+    assert "not open" in st[0]["detail"]
+
+
+def test_io_with_lidar_enabled_but_not_open_fails_loudly(monkeypatch):
+    class _Serial:
+        in_waiting = 0
+
+        def write(self, data):
+            return len(data)
+
+        def flush(self):
+            pass
+
+        def close(self):
+            pass
+
+    from board.io.esp32_link import ESP32Link
+
+    orig_init = ESP32Link.__init__
+    monkeypatch.setattr(
+        ESP32Link, "__init__", lambda self, c=None, serial_port=None, authz=None, clock=None: orig_init(
+            self, c, serial_port=_Serial(), authz=authz, clock=clock
+        )
+    )
+    cfg = _fast_cfg()
+    lidar = dict(cfg.io.lidar, enabled=True, port="/dev/sahay-no-such-lidar")
+    cfg = dataclasses.replace(cfg, io=dataclasses.replace(cfg.io, lidar=lidar))
+    events_q: "queue.Queue[Dict[str, Any]]" = queue.Queue()
+    out = _collect_until_done(procs.run_io, (cfg, events_q, queue.Queue(), SECRET, threading.Event(), True))
+    assert "heartbeat" not in _types(out)
+    assert "init_failed" in [e["data"]["what"] for e in out if e["type"] == "fault"]
+
+
+def test_gesture_init_failure_is_loud_and_stops_heartbeats(monkeypatch):
+    def _boom(self):
+        raise RuntimeError("mediapipe gesture model not found")
+
+    monkeypatch.setattr("board.interaction.gesture_live.GestureLive.start", _boom)
+    events_q: "queue.Queue[Dict[str, Any]]" = queue.Queue()
+    out = _collect_until_done(procs.run_gesture, (_fast_cfg(), events_q, queue.Queue(), SECRET, threading.Event()))
+    assert _types(out) == ["fault"] and out[0]["data"]["what"] == "init_failed"
+
+
+def test_capture_mic_failure_is_loud_and_stops_heartbeats(monkeypatch):
+    monkeypatch.setattr("board.capture.service.CaptureService.start", lambda self: None)
+    monkeypatch.setattr("board.capture.service.CaptureService.audio_failed", property(lambda self: True))
+    events_q: "queue.Queue[Dict[str, Any]]" = queue.Queue()
+    out = _collect_until_done(
+        procs.run_capture, (_fast_cfg(), events_q, queue.Queue(), threading.Event(), "camera", None, "sahay_test_shm")
+    )
+    assert "heartbeat" not in _types(out)
+    st = next(e["data"] for e in out if e["type"] == "self_test")
+    assert st["check"] == "frame" and st["ok"] is False and "microphone" in st["detail"]
+
+
+def test_vision_spill_classifier_load_failure_fails_engines_loaded(monkeypatch):
+    def _backend_as_configured(self):
+        self._backend = self.backend_choice
+
+    monkeypatch.setattr("board.vision.person.PersonDetector._init_backend", _backend_as_configured)
+    monkeypatch.setattr("board.vision.person.PersonDetector._init_source", lambda self: None)
+    monkeypatch.setattr("board.vision.face.FaceRecognizer.start", lambda self: None)
+    cfg = _fast_cfg()
+    cls_cfg = dataclasses.replace(
+        cfg.spill.classifier, enabled=True, backend="tensorrt", engine="/nonexistent/spill_cls_fp16.engine"
+    )
+    cfg = dataclasses.replace(cfg, spill=dataclasses.replace(cfg.spill, classifier=cls_cfg))
+    events_q: "queue.Queue[Dict[str, Any]]" = queue.Queue()
+    out = _collect_until_done(procs.run_vision, (cfg, events_q, threading.Event()))
+    assert "heartbeat" not in _types(out)
+    faults = [e["data"]["what"] for e in out if e["type"] == "fault"]
+    assert faults == ["spill_classifier_load_failed", "init_failed"]
+    st = next(e["data"] for e in out if e["type"] == "self_test")
+    assert st["check"] == "engines_loaded" and st["ok"] is False
+
+
+def test_boot_stable_window_counts_from_last_passing_check(tmp_path):
+    cfg = load_all_configs("demo", "config")
+    timings = dataclasses.replace(cfg.policy.timings, T_BOOT_STABLE=0.8, DEAD_AFTER_S=5.0, HEARTBEAT_S=0.1)
+    cfg = dataclasses.replace(cfg, policy=dataclasses.replace(cfg.policy, timings=timings))
+    events_q: "queue.Queue[Dict[str, Any]]" = queue.Queue()
+    audio_q: "queue.Queue[Dict[str, Any]]" = queue.Queue()
+    stop = threading.Event()
+    watched = ["p_io", "p_audio"]
+    t = threading.Thread(
+        target=procs.run_brain,
+        args=(cfg, events_q, audio_q, queue.Queue(), queue.Queue(), SECRET, stop, watched, str(tmp_path)),
+        daemon=True,
+    )
+    t.start()
+    t_start = time.monotonic()
+    sent_at = None
+    idle_at = None
+    tick = threading.Event()
+    try:
+        while time.monotonic() - t_start < 3.5 and idle_at is None:
+            for p in watched:
+                events_q.put(make_event("heartbeat", {"proc": p, "loop_hz": 20.0}, source=p, seq=1))
+            if sent_at is None and time.monotonic() - t_start >= 1.0:  # after T_BOOT_STABLE from start
+                sent_at = time.monotonic()
+                for check in BOOT_CHECKS:
+                    events_q.put(_self_test(check, True))
+            if any(c["type"] == "ring" and c["data"]["state"] == "idle" for c in _drain(audio_q)):
+                idle_at = time.monotonic()
+            tick.wait(0.05)
+    finally:
+        stop.set()
+        t.join(timeout=3.0)
+    assert sent_at is not None and idle_at is not None
+    assert idle_at - sent_at >= 0.8
+
+
+def test_self_test_from_wrong_process_is_ignored(tmp_path):
+    sent = {"done": False}
+
+    def feed(q):
+        if not sent["done"]:
+            sent["done"] = True
+            for check in BOOT_CHECKS:
+                proc = "p_gesture" if check == "esp32_pong" else BOOT_CHECKS[check]
+                q.put(make_event("self_test", {"proc": proc, "check": check, "ok": True, "detail": ""},
+                                 source=proc, seq=0))
+
+    cmds, audit = _run_brain(tmp_path, feed)
+    assert "idle" not in _rings(cmds)
+    assert [r["check"] for r in audit if r.get("event") == "bad_self_test"] == ["esp32_pong"]

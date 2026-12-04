@@ -168,6 +168,11 @@ class LidarProcessor:
                 self._lidar_drv = None
                 self._scan_iter = None
 
+    @property
+    def is_open(self) -> bool:
+        """True when a LiDAR driver (real or injected) is attached."""
+        return self._lidar_drv is not None
+
     def stop(self) -> None:
         """Stop LiDAR motor and close serial connection if open."""
         if self._lidar_drv is not None:

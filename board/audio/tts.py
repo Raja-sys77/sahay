@@ -244,13 +244,18 @@ class TTSEngine:
         return None
 
     def missing_static_prompts(self) -> List[str]:
-        """Prompt ids with fixed text (no {fields}) that have no pre-rendered WAV in prompts_dir."""
-        return sorted(
-            pid
-            for pid, tmpl in self.templates.items()
-            if not _TEMPLATE_FIELD_RE.findall(tmpl)
-            and not (self.prompts_dir / prompt_cache_filename(pid)).exists()
-        )
+        """Prompt ids with fixed text (no {fields}) whose pre-rendered WAV is missing or empty.
+
+        Templated prompts (zone, temperature, names) are not covered: the ones prerender_all
+        does not render are synthesised live by Piper when spoken."""
+        missing = []
+        for pid, tmpl in self.templates.items():
+            if _TEMPLATE_FIELD_RE.findall(tmpl):
+                continue
+            wav = self.prompts_dir / prompt_cache_filename(pid)
+            if not wav.is_file() or wav.stat().st_size <= 44:  # 44 bytes = WAV header only
+                missing.append(pid)
+        return sorted(missing)
 
     def prerender_all(
         self,
