@@ -11,6 +11,8 @@ PERSON_MASK_EXPAND: 0.15
 AREA_MIN: 100
 classifier:
   enabled: true
+  # tensorrt on the board. onnxruntime only as a deliberate choice; it is logged.
+  backend: tensorrt
   engine: models/spill/spill_cls_fp16.engine
   onnx: models/spill/spill_cls.onnx
   input: 128
