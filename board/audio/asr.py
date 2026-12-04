@@ -407,12 +407,16 @@ class ASREngine:
         self._reset_recognizer()
 
     def on_tts_playing(self, active: bool, end_ts: Optional[float] = None) -> None:
-        """Self-hearing guard hook called when TTS playback starts/stops."""
-        self._tts_active = bool(active)
-        self._reset_recognizer()
+        """Self-hearing guard hook called when TTS playback starts/stops.
+
+        Called from the TTS worker thread, so it only sets flags and never touches the Vosk
+        recognizer (not thread-safe). process() runs on the p_audio main loop and resets the
+        recognizer itself while muted. The mute tail is set before _tts_active is cleared so
+        is_muted() never has a gap."""
         if not active:
             ref_ts = time.time() if end_ts is None else float(end_ts)
             self._muted_until_ts = max(self._muted_until_ts, ref_ts + self.mute_tail_s)
+        self._tts_active = bool(active)
 
     def is_muted(self, ts: Optional[float] = None) -> bool:
         if self._tts_active:

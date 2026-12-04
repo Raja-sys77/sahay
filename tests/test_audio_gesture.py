@@ -298,10 +298,10 @@ def test_tts_subprocess_error_handling_and_prerender(tmp_path: Path, monkeypatch
     )
 
     # Subprocess non-zero exit produces fault + say_done(ok=False)
-    def _fail_run(*args, **kwargs):
-        return subprocess.CompletedProcess(args[0], 1, b"", b"piper failure")
+    def _fail_run(cmd, timeout_s, stdin_bytes=None, label="subprocess"):
+        return subprocess.CompletedProcess(cmd, 1, b"", b"piper failure")
 
-    monkeypatch.setattr(subprocess, "run", _fail_run)
+    monkeypatch.setattr(tts, "_run_cancellable_popen", _fail_run)
     ev = tts.say("Hello", prompt_id="missing_id")
     events = tts.events()
     assert ev["data"]["ok"] is False

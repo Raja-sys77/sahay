@@ -491,3 +491,33 @@ def test_run_audio_cancels_active_playback_on_safe_idle_and_stop(
     finally:
         stop_event.set()
         t.join(timeout=2.0)
+
+
+def test_tts_playback_hook_never_touches_vosk_from_the_worker_thread():
+    """on_tts_playing runs on the TTS worker thread: it must not call into the recognizer
+    (Vosk is not thread-safe), and is_muted() must hold through the end of playback."""
+    from board.audio.asr import ASREngine
+
+    class _Rec:
+        def __init__(self):
+            self.calls = []
+
+        def Reset(self):
+            self.calls.append("Reset")
+
+        def AcceptWaveform(self, data):
+            self.calls.append("AcceptWaveform")
+            return False
+
+    asr = ASREngine()
+    rec = _Rec()
+    asr._rec = rec
+    asr.on_tts_playing(True, None)
+    asr.on_tts_playing(False, 100.0)
+    assert rec.calls == []
+    assert asr.is_muted(100.0 + asr.mute_tail_s / 2)
+    # The main loop resets the recognizer itself while muted, and feeds it once unmuted.
+    asr.process(b"\x00\x00" * 512, ts=100.0 + asr.mute_tail_s / 2)
+    assert rec.calls == ["Reset"]
+    asr.process(b"\x00\x00" * 512, ts=100.0 + asr.mute_tail_s + 1.0)
+    assert rec.calls == ["Reset", "AcceptWaveform"]

@@ -26,9 +26,6 @@ import yaml
 
 logger = logging.getLogger("board.audio.tts")
 
-_ORIG_SUBPROCESS_RUN = subprocess.run
-
-
 class _PlaybackCancelled(Exception):
     """Internal signal raised when active TTS synthesis/playback is cancelled."""
 
@@ -191,16 +188,6 @@ class TTSEngine:
         stdin_bytes: Optional[bytes] = None,
         label: str = "subprocess",
     ) -> subprocess.CompletedProcess[bytes]:
-        if subprocess.run is not _ORIG_SUBPROCESS_RUN:
-            return subprocess.run(
-                cmd,
-                input=stdin_bytes,
-                stdout=subprocess.PIPE,
-                stderr=subprocess.PIPE,
-                timeout=timeout_s,
-                check=False,
-            )
-
         if self._cancel_event.is_set():
             raise _PlaybackCancelled(f"{label} cancelled before start")
 
@@ -313,8 +300,8 @@ class TTSEngine:
             if self._cancel_event.wait(timeout=max(0.0, duration_s)):
                 try:
                     sd.stop()
-                except Exception:
-                    pass
+                except Exception as exc:
+                    logger.warning("sounddevice stop on cancel failed: %s", exc)
                 raise _PlaybackCancelled("Playback cancelled")
             sd.wait()
         finally:
@@ -527,8 +514,8 @@ class TTSEngine:
                 import sounddevice as sd  # type: ignore
 
                 sd.stop()
-            except Exception:
-                pass
+            except Exception as exc:
+                logger.warning("sounddevice stop on cancel failed: %s", exc)
 
         if worker is not None and worker.is_alive() and threading.current_thread() is not worker:
             worker.join(timeout=wait_timeout_s)
