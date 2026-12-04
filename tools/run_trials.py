@@ -18,6 +18,11 @@ def _git_commit() -> str:
         return "unknown"
 
 
+def _platform() -> str:
+    """'jetson' only when run on the board (JetPack writes /etc/nv_tegra_release)."""
+    return "jetson" if os.path.exists("/etc/nv_tegra_release") else "lab-pc"
+
+
 def create_trial_document(
     test_name: str,
     owner: str,
@@ -31,6 +36,7 @@ def create_trial_document(
     invalid = sum(1 for t in trials if not t.get("valid", True))
     return {
         "test": test_name,
+        "platform": _platform(),
         "owner": owner,
         "ts_start": now_iso,
         "git_commit": _git_commit(),
