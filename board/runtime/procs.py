@@ -32,7 +32,7 @@ from board.audit.log import AuditLogger, daily_log_path
 from board.brain.adapter import BrainAdapter
 from board.capture.frame_source import DEFAULT_SHM_NAME, FrameSource
 from board.capture.service import CaptureService
-from board.runtime.selftest import BootSelfTest
+from board.runtime.selftest import BOOT_CHECKS, BootSelfTest
 from board.runtime.watchdog import Watchdog
 
 logger = logging.getLogger("sahay.runtime.procs")
@@ -84,6 +84,10 @@ def emit_self_test(events_q: Any, proc_name: str, seq: int, check: str, ok: bool
     )
     _put_event(events_q, msg)
     return seq + 1
+
+
+class _NoEsp32(Exception):
+    """p_io was started with --no-esp32."""
 
 
 def forward_module_faults(events_q: Any, modules: List[Any]) -> None:
@@ -564,8 +568,13 @@ def run_io(
     hmac_secret: bytes,
     stop_event: Any,
     enable_lidar: bool = True,
+    enable_esp32: bool = True,
 ) -> None:
-    """Process p_io main loop (ESP32 serial link + LiDAR) with TokenAuthority."""
+    """Process p_io main loop (ESP32 serial link + LiDAR) with TokenAuthority.
+
+    enable_esp32=False (--no-esp32): no ESP32 is opened. Every verified lamp / ir_send command
+    is answered with io_ack ok=False, err "device not connected", so the brain never records
+    it as done."""
     proc_name = "p_io"
     hb_s = cfg.policy.timings.HEARTBEAT_S
     auth = TokenAuthority(secret_key=hmac_secret, default_ttl_s=cfg.policy.timings.TOKEN_TTL_S)
@@ -575,12 +584,16 @@ def run_io(
     esp_mod = None
     lidar_mod = None
     try:
+        if not enable_esp32:
+            raise _NoEsp32()
         from board.io.esp32_link import ESP32Link
         esp_mod = ESP32Link(cfg)
         esp_mod.start()
         if not esp_mod.is_open:
             raise RuntimeError(f"ESP32 serial port not open: {cfg.io.esp32.get('port')}")
         esp_mod.safe_idle = in_safe_idle  # flag only; no redundant serial write at startup
+    except _NoEsp32:
+        logger.warning("%s running without the ESP32 (--no-esp32): lamp/IR commands are not executed", proc_name)
     except Exception as exc:
         forward_module_faults(events_q, [esp_mod])  # esp32_open_failed detail
         report_init_failure(events_q, proc_name, seq, exc, ["esp32_pong"])
@@ -599,7 +612,8 @@ def run_io(
             report_init_failure(events_q, proc_name, seq, exc, [])
             if lidar_mod is not None:
                 lidar_mod.stop()
-            esp_mod.stop()
+            if esp_mod is not None:
+                esp_mod.stop()
             return
     pong_reported = False
 
@@ -618,6 +632,16 @@ def run_io(
                 if not allowed:
                     logger.warning("%s rejected command %s: %s", proc_name, cmd.get("type"), reason)
                     continue
+                if esp_mod is None and cmd.get("type") in {"lamp", "ir_send"}:
+                    logger.info("%s: %s not executed, device not connected", proc_name, cmd.get("type"))
+                    _put_event(events_q, make_event(
+                        "io_ack",
+                        {"cmd": cmd["type"], "ok": False, "cmd_id": int(cmd.get("cmd_id", 0)),
+                         "err": "device not connected"},
+                        source=proc_name,
+                        seq=seq,
+                    ))
+                    seq += 1
                 if esp_mod is not None:
                     if in_safe_idle != prev_safe_idle and hasattr(esp_mod, "set_safe_idle"):
                         esp_mod.set_safe_idle(in_safe_idle)
@@ -663,8 +687,12 @@ def run_brain(
     stop_event: Any,
     expected_procs: Optional[List[str]] = None,
     log_dir: str = "logs",
+    esp32_connected: bool = True,
 ) -> None:
-    """Process p_brain main loop running BrainAdapter + Watchdog."""
+    """Process p_brain main loop running BrainAdapter + Watchdog.
+
+    esp32_connected=False (--no-esp32): the esp32_pong boot check is not required (logged as
+    skipped) and no ESP32 event can clear an ESP32 fault."""
     auth = TokenAuthority(secret_key=hmac_secret, default_ttl_s=cfg.policy.timings.TOKEN_TTL_S)
     audit = AuditLogger(daily_log_path(log_dir))
     audit.rotate_old_logs(retention_days=30)
@@ -680,6 +708,7 @@ def run_brain(
         gesture_cmd_q=gesture_cmd_q,
         conflict_window_s=cfg.policy.timings.CONFLICT_WINDOW_S,
         boot_stable=False,
+        esp32_connected=esp32_connected,
     )
 
     orig_send_ring = adapter._send_ring
@@ -709,7 +738,10 @@ def run_brain(
 
     # Boot in SAFE-IDLE until every self-test check passed and T_BOOT_STABLE passes with
     # all processes alive (§9.4-9.5).
-    boot = BootSelfTest()
+    boot = BootSelfTest(required=[c for c in BOOT_CHECKS if esp32_connected or c != "esp32_pong"])
+    if not esp32_connected:
+        audit.log_dict({"ts": time.time(), "event": "boot_check_skipped", "check": "esp32_pong",
+                        "reason": "device not connected (--no-esp32)"})
     boot_waiting_logged = False
     heartbeat_seen: set = set()
     adapter.context.enter_safe_idle("booting", now=t_boot)

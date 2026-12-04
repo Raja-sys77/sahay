@@ -777,6 +777,17 @@ class BrainAdapter:
 
         if etype == "io_ack":
             self.context.update_from_event(msg, now=t)
+            if not bool(data.get("ok", False)):
+                # Never record a failed or undeliverable command as done (e.g. --no-esp32).
+                self.audit.log_dict({
+                    "ts": self._wall_clock(),
+                    "event": "io_not_executed",
+                    "cmd": data.get("cmd"),
+                    "cmd_id": data.get("cmd_id"),
+                    "result": str(data.get("err") or "ack_failed"),
+                })
+                if data.get("cmd") == "lamp":
+                    self.context.lamp_state = False
             if self.fsm.state == FSMState.ACTUATING and data.get("cmd_id") == self._actuating_cmd_id:
                 ack_ok = bool(data.get("ok", False))
                 if not ack_ok and self.fsm.current_plan:

@@ -28,6 +28,7 @@ def launch_runtime(
     config_dir: str = "config",
     no_gesture: bool = False,
     no_lidar: bool = False,
+    no_esp32: bool = False,
     source: str = "camera",
     source_path: Optional[str] = None,
     lock_path: str = DEFAULT_LOCK_PATH,
@@ -69,12 +70,13 @@ def launch_runtime(
         (
             "p_brain",
             run_brain,
-            (cfg, events_q, audio_cmd_q, io_cmd_q, gesture_cmd_q, hmac_secret, stop_event, expected_procs),
+            (cfg, events_q, audio_cmd_q, io_cmd_q, gesture_cmd_q, hmac_secret, stop_event, expected_procs,
+             "logs", not no_esp32),
         ),
         (
             "p_io",
             run_io,
-            (cfg, events_q, io_cmd_q, hmac_secret, stop_event, not no_lidar),
+            (cfg, events_q, io_cmd_q, hmac_secret, stop_event, not no_lidar, not no_esp32),
         ),
         (
             "p_capture",
@@ -149,6 +151,8 @@ def main(argv: Optional[List[str]] = None) -> int:
     parser.add_argument("--config-dir", default="config")
     parser.add_argument("--no-gesture", action="store_true")
     parser.add_argument("--no-lidar", action="store_true")
+    parser.add_argument("--no-esp32", action="store_true",
+                        help="run without the ESP32 hub (Phase 2): lamp/IR commands are logged as not executed")
     parser.add_argument("--source", choices=["camera", "file"], default="camera")
     parser.add_argument("--path", default=None)
     parser.add_argument("--self-test-only", action="store_true")
@@ -163,6 +167,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         config_dir=args.config_dir,
         no_gesture=args.no_gesture,
         no_lidar=args.no_lidar,
+        no_esp32=args.no_esp32,
         source=args.source,
         source_path=args.path,
         self_test_only=args.self_test_only,
