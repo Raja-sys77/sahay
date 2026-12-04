@@ -766,6 +766,13 @@ def run_brain(
     adapter.context.enter_safe_idle("booting", now=t_boot)
     adapter._send_ring("safe_idle")
     last_wd_check = t_boot
+    # Heartbeats are timestamped when the brain receives them. If the brain loop itself stalls
+    # (slow disk on the audit fsync, CPU starvation), healthy processes' heartbeats wait in the
+    # queue and would look stale. After a brain gap longer than half of DEAD_AFTER_S, the
+    # watchdog waits that long again so the backlog is read before anyone is declared dead.
+    stall_s = cfg.policy.timings.DEAD_AFTER_S / 2.0
+    last_loop_mono = t_boot
+    wd_grace_until = t_boot
     announced_ready = False
 
     try:
@@ -776,6 +783,12 @@ def run_brain(
                 msg = None
 
             now_mono = time.monotonic()
+            loop_gap = now_mono - last_loop_mono
+            last_loop_mono = now_mono
+            if loop_gap > stall_s:
+                wd_grace_until = now_mono + stall_s
+                logger.warning("brain loop stalled %.2f s; watchdog waits for the queued heartbeats", loop_gap)
+                audit.log_dict({"ts": time.time(), "event": "brain_stall", "seconds": round(loop_gap, 3)})
             if msg is not None:
                 if msg.get("type") == "heartbeat" and isinstance(msg.get("data"), dict):
                     proc = msg["data"].get("proc", "")
@@ -805,7 +818,7 @@ def run_brain(
                 adapter.handle_event(msg, now=now_mono)
                 live.on_event(msg)
 
-            if (now_mono - last_wd_check) >= 0.5:
+            if (now_mono - last_wd_check) >= 0.5 and now_mono >= wd_grace_until:
                 last_wd_check = now_mono
                 # Before the boot self-test passes, a process that has never sent a heartbeat is
                 # still loading its models (TensorRT, Vosk take longer than DEAD_AFTER_S); boot

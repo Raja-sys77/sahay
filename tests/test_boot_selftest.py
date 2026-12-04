@@ -480,3 +480,53 @@ def test_board_lock_stays_inside_this_checkout():
     from board.capture.frame_source import DEFAULT_LOCK_PATH
 
     assert Path(DEFAULT_LOCK_PATH) == Path(__file__).resolve().parents[1] / "BOARD_LOCK"
+
+
+def test_brain_stall_does_not_declare_healthy_processes_dead(tmp_path, monkeypatch):
+    """Heartbeats are timestamped when the brain reads them. A brain stall longer than
+    DEAD_AFTER_S (slow audit fsync, CPU starvation) must not latch watchdog_dead for
+    processes whose heartbeats were waiting in the queue the whole time."""
+    cfg = _fast_cfg()
+    timings = dataclasses.replace(cfg.policy.timings, DEAD_AFTER_S=0.4)
+    cfg = dataclasses.replace(cfg, policy=dataclasses.replace(cfg.policy, timings=timings))
+    stall = threading.Event()
+    stalled = threading.Event()
+    orig = procs.BrainAdapter.handle_event
+
+    def _handle(self, msg, now=None):
+        if msg.get("type") == "temp_reading" and not stalled.is_set():
+            stalled.set()
+            stall.wait(1.0)  # the brain is stuck for 2.5 x DEAD_AFTER_S
+        return orig(self, msg, now=now)
+
+    monkeypatch.setattr(procs.BrainAdapter, "handle_event", _handle)
+    events_q: "queue.Queue[Dict[str, Any]]" = queue.Queue()
+    io_q: "queue.Queue[Dict[str, Any]]" = queue.Queue()
+    stop = threading.Event()
+    watched = ["p_io", "p_audio"]
+    t = threading.Thread(
+        target=procs.run_brain,
+        args=(cfg, events_q, queue.Queue(), io_q, queue.Queue(), SECRET, stop, watched, str(tmp_path)),
+        daemon=True,
+    )
+    t.start()
+    tick = threading.Event()
+    try:
+        for check in BOOT_CHECKS:
+            events_q.put(_self_test(check, True))
+        end = time.monotonic() + 3.0
+        sent_stall = False
+        while time.monotonic() < end:
+            for p in watched:  # every process stays healthy throughout
+                events_q.put(make_event("heartbeat", {"proc": p, "loop_hz": 20.0}, source=p, seq=1))
+            if not sent_stall and time.monotonic() > end - 2.4:
+                sent_stall = True
+                events_q.put(make_event("temp_reading", {"celsius": 25.0, "humidity": 40.0}, source="p_io", seq=2))
+            tick.wait(0.05)
+    finally:
+        stop.set()
+        t.join(timeout=3.0)
+    assert stalled.is_set()
+    rows = _audit(tmp_path)
+    assert any(r.get("event") == "brain_stall" for r in rows)
+    assert not any(r.get("action") == "enter_safe_idle" and "watchdog_dead" in str(r.get("result")) for r in rows)
