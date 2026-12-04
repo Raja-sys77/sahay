@@ -348,3 +348,19 @@ ring: {leds: 12, brightness: 0.3, idle_glow: false}
     assert demo_cfg.policy.profile == "demo"
     assert prod_cfg.enrolled.enrolled[0].name == "Kamala"
     assert prod_cfg.zones.zones["near_door"].walkway is True
+
+
+def test_conflict_window_comes_from_policy_config():
+    """#10: the yes/no conflict window (§8.3) is read from policy.yaml, not hard-coded."""
+    from board.brain.adapter import BrainAdapter
+
+    for path in ("config/policy.yaml", "config/policy.demo.yaml"):
+        assert load_policy_yaml(path).timings.CONFLICT_WINDOW_S == 0.5
+
+    base = open("config/policy.demo.yaml", encoding="utf-8").read()
+    changed = load_policy_yaml(base.replace("CONFLICT_WINDOW_S: 0.5", "CONFLICT_WINDOW_S: 1.25"), is_content=True)
+    adapter = BrainAdapter(policy_cfg=changed)
+    assert adapter.fsm._conflict_window_s == 1.25
+
+    with pytest.raises(ConfigValidationError, match="CONFLICT_WINDOW_S"):
+        load_policy_yaml(base.replace("  CONFLICT_WINDOW_S: 0.5\n", ""), is_content=True)

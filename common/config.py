@@ -41,6 +41,7 @@ class TimingsConfig:
     MAX_REPROMPT: int
     T_SUPPRESS: float
     T_VACANCY: float
+    CONFLICT_WINDOW_S: float  # yes/no within this window -> treated as no (§8.3)
     T_MANUAL_HOLD: float = 1800.0
     T_GREET: float = 1800.0
     T_BOOT_STABLE: float = 30.0
@@ -276,7 +277,7 @@ def load_policy_yaml(path_or_str: str, is_content: bool = False) -> PolicyConfig
     timings_raw = data["timings"]
     if not isinstance(timings_raw, dict):
         raise ConfigValidationError("timings must be a mapping")
-    for req_t in ("T_CONFIRM", "MAX_REPROMPT", "T_SUPPRESS", "T_VACANCY"):
+    for req_t in ("T_CONFIRM", "MAX_REPROMPT", "T_SUPPRESS", "T_VACANCY", "CONFLICT_WINDOW_S"):
         if req_t not in timings_raw:
             raise ConfigValidationError(f"timings section missing required key: '{req_t}'")
         if float(timings_raw[req_t]) < 0:
@@ -342,6 +343,7 @@ def load_policy_yaml(path_or_str: str, is_content: bool = False) -> PolicyConfig
             MAX_REPROMPT=int(timings_raw["MAX_REPROMPT"]),
             T_SUPPRESS=float(timings_raw["T_SUPPRESS"]),
             T_VACANCY=float(timings_raw["T_VACANCY"]),
+            CONFLICT_WINDOW_S=float(timings_raw["CONFLICT_WINDOW_S"]),
             T_MANUAL_HOLD=float(timings_raw.get("T_MANUAL_HOLD", 1800.0)),
             T_GREET=float(timings_raw.get("T_GREET", 1800.0)),
             T_BOOT_STABLE=float(timings_raw.get("T_BOOT_STABLE", 30.0)),
