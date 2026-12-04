@@ -2221,7 +2221,7 @@
 			(embedded_fonts no)
 		)
 		(symbol "power:+3V3"
-			(power global)
+			(power)
 			(pin_numbers (hide yes))
 			(pin_names (offset 0) (hide yes))
 			(exclude_from_sim no)
@@ -2316,7 +2316,7 @@
 			(embedded_fonts no)
 		)
 		(symbol "power:+5V"
-			(power global)
+			(power)
 			(pin_numbers (hide yes))
 			(pin_names (offset 0) (hide yes))
 			(exclude_from_sim no)
@@ -2411,7 +2411,7 @@
 			(embedded_fonts no)
 		)
 		(symbol "power:GND"
-			(power global)
+			(power)
 			(pin_numbers (hide yes))
 			(pin_names (offset 0) (hide yes))
 			(exclude_from_sim no)
@@ -2503,7 +2503,7 @@
 			(embedded_fonts no)
 		)
 		(symbol "power:PWR_FLAG"
-			(power global)
+			(power)
 			(pin_numbers (hide yes))
 			(pin_names (offset 0) (hide yes))
 			(exclude_from_sim no)
@@ -4821,10 +4821,11 @@
 				(font (size 1.27 1.27))
 			)
 		)
-		(property "Value" "RPLIDAR A1M8 + USB adapter"
-			(at 165.1 124.46 0)
+		(property "Value" "2D LiDAR (model TBD, read from device) + its USB-UART adapter"
+			(at 152.4 124.46 0)
 			(effects
 				(font (size 1.27 1.27))
+				(justify left)
 			)
 		)
 		(property "Footprint" ""
@@ -4878,7 +4879,7 @@
 		)
 		(uuid "15c765d6-2ab8-5a5f-9bd6-b12ac20155ef")
 	)
-	(text "Vendor 7-wire harness LiDAR <-> CP2102 adapter\nis plugged in as supplied, not redrawn.\nScan plane approx. 200 mm above floor.\nUSB powered (5 V from the Jetson port)."
+	(text "LiDAR model not assumed: read it from the device\n(bring-up Step 8). Its own cable to its USB-UART\nadapter is used as supplied, not redrawn.\nScan plane approx. 200 mm above floor."
 		(exclude_from_sim no)
 		(at 152.4 129.54 0)
 		(effects

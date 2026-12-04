@@ -18,7 +18,11 @@ kicad-cli sch erc --severity-all -o hardware/erc_report.rpt hardware/sahay.kicad
 
 ## Limits of this ERC
 - ERC checks connectivity and pin types only. It does not check voltages, currents, or whether the Jetson pinout itself is right. The bench check in schematic note 1 is still required.
-- The ERC was run with **kicad-cli 10.0.7**, the only KiCad installed on this PC (AppImage). The file is written in KiCad 9 format (`version 20250114`; symbol library `20241209`), but it has **not** been opened in KiCad 9 itself. If KiCad 9 rejects it, open and save it once in KiCad 10, or report the error.
+- The ERC was run with **kicad-cli 10.0.7**, the only KiCad installed on this PC (AppImage). **KiCad 9 itself was not run**, so "opens in KiCad 9" is checked only against KiCad's source code:
+  - `sahay.kicad_sch` has `(version 20250114)` and `sahay.kicad_sym` has `(version 20241209)`. These equal `SEXPR_SCHEMATIC_FILE_VERSION` and `SEXPR_SYMBOL_LIB_FILE_VERSION` on KiCad's 9.0 branch (`eeschema/sch_file_versions.h`). KiCad master is at 20261130.
+  - Every unquoted token in both files appears in the 9.0 branch's `eeschema/schematic.keywords`, apart from the stroke styles `dash` and `solid`, which KiCad 9 also knows. An earlier copy had `(power global)`, which is KiCad 10 syntax; it is now written as KiCad 9's `(power)`. KiCad 10-only symbol flags (`in_pos_files`) are stripped too.
+  - `sahay.kicad_pro` is minimal JSON (`meta.version` 3, ERC severities, sheet list). KiCad fills in defaults for missing keys. Not tested in KiCad 9.
+  - So the version headers and keywords match KiCad 9 and the files *should* open there, but that is unproven until someone opens them in KiCad 9.
 - Footprints are assigned for every part that would sit on a breadboard or perfboard. Off-board modules (camera, microphone, speaker, LiDAR kit, Jetson, ESP32 DevKit, cables, adapter) have no footprint on purpose; their `Description` field says so.
 
 ## Pin check
