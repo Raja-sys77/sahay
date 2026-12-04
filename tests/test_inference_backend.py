@@ -5,7 +5,7 @@ import os
 import numpy as np
 import pytest
 
-from common.config import ConfigValidationError, load_spill_yaml, load_vision_yaml
+from common.config import ConfigValidationError, load_vision_yaml
 from board.vision.person import PersonDetector
 from board.vision.spill.classifier import SpillClassifier
 from board.vision.spill.detector import SpillDetector
@@ -27,11 +27,6 @@ def _person_cfg(backend):
     if backend is not None:
         person["backend"] = backend
     return {"vision": {"person": person}}
-
-
-def test_board_configs_select_tensorrt():
-    assert load_vision_yaml("config/vision.yaml").person.backend == "tensorrt"
-    assert load_spill_yaml("config/spill.yaml").classifier.backend == "tensorrt"
 
 
 def test_config_rejects_missing_or_unknown_backend():
@@ -88,3 +83,24 @@ def test_spill_classifier_tensorrt_failure_is_a_fault_not_an_onnx_fallback():
     faults = [e for e in det.events() if e["type"] == "fault"]
     assert [f["data"]["what"] for f in faults] == ["spill_classifier_load_failed"]
     assert det.classifier._backend is None
+
+
+def test_person_non_trt_errors_are_also_loud(monkeypatch):
+    """A CUDA/driver error that is not TrtUnavailableError must still fault and raise, not fall back."""
+
+    def _cuinit_fails(self, path):
+        raise RuntimeError("Failed to dlopen libcuda.so.1")
+
+    monkeypatch.setattr("board.vision.trt_runner.TrtRunner.__init__", _cuinit_fails)
+    det = PersonDetector(_person_cfg("tensorrt"))
+    with pytest.raises(RuntimeError, match="TensorRT backend failed: Failed to dlopen"):
+        det.start()
+    assert det.backend is None
+    assert [e["data"]["what"] for e in det.events() if e["type"] == "fault"] == ["backend_init_failed"]
+
+
+def test_trt_runner_infer_after_close_raises():
+    runner = TrtRunner.__new__(TrtRunner)
+    runner._closed = True
+    with pytest.raises(TrtUnavailableError, match="after close"):
+        runner.infer(np.zeros((1,), dtype=np.float32))

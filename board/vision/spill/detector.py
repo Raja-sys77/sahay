@@ -314,8 +314,10 @@ def main(argv: Optional[List[str]] = None) -> int:
 
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(levelname)s %(message)s")
     zones_arg = args.zones if args.zones and os.path.exists(args.zones) else None
+    if not os.path.exists(args.config):
+        parser.error(f"spill config not found: {args.config}")
     det = SpillDetector(
-        cfg=args.config if os.path.exists(args.config) else {},
+        cfg=args.config,
         zones_cfg=zones_arg,
         source_mode=args.source,
         source_path=args.path,

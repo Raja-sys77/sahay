@@ -64,6 +64,7 @@ class TrtRunner:
         self._cu = _driver()
         cu = self._cu
         self._ptrs: Dict[str, Any] = {}
+        self._closed = False
         self._stream: Any = None
         self._device: Any = None
         self._ctx: Any = None
@@ -124,6 +125,8 @@ class TrtRunner:
 
     def infer(self, x: np.ndarray) -> np.ndarray:
         """Run the engine on one input tensor and return a copy of the first output."""
+        if self._closed:
+            raise TrtUnavailableError("TrtRunner.infer() called after close()")
         cu = self._cu
         name_in = self.inputs[0]
         host_in = self._host[name_in]
@@ -143,15 +146,26 @@ class TrtRunner:
         return self._host[self.outputs[0]].copy()
 
     def close(self) -> None:
+        """Free device buffers, the stream and the primary-context reference. Never raises;
+        failures are logged so a leak is visible."""
         cu = self._cu
-        for ptr in list(self._ptrs.values()):
-            cu.cuMemFree(ptr)
+        self._closed = True
+
+        def _log(result: Any, what: str) -> None:
+            err = result[0] if isinstance(result, tuple) else result
+            if err != cu.CUresult.CUDA_SUCCESS:
+                logger.error("TrtRunner.close: %s failed: %s", what, err)
+
+        if self._ctx is not None:
+            _log(cu.cuCtxSetCurrent(self._ctx), "cuCtxSetCurrent")
+        for name, ptr in list(self._ptrs.items()):
+            _log(cu.cuMemFree(ptr), f"cuMemFree({name})")
         self._ptrs.clear()
         if self._stream is not None:
-            cu.cuStreamDestroy(self._stream)
+            _log(cu.cuStreamDestroy(self._stream), "cuStreamDestroy")
             self._stream = None
         self._context = None
         self._engine = None
         if self._ctx is not None:
-            cu.cuDevicePrimaryCtxRelease(self._device)
+            _log(cu.cuDevicePrimaryCtxRelease(self._device), "cuDevicePrimaryCtxRelease")
             self._ctx = None

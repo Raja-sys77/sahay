@@ -406,11 +406,11 @@ class PersonDetector:
             return
 
         if self.backend_choice == "tensorrt":
-            from board.vision.trt_runner import TrtRunner, TrtUnavailableError
+            from board.vision.trt_runner import TrtRunner
 
             try:
                 self._trt_runner = TrtRunner(self.engine_path)
-            except TrtUnavailableError as exc:
+            except Exception as exc:  # any TensorRT/CUDA load error is fatal here, never a fallback
                 self._emit_fault("backend_init_failed", f"tensorrt: {exc}")
                 raise RuntimeError(f"Person detector TensorRT backend failed: {exc}") from exc
             self._backend = "tensorrt"
@@ -435,6 +435,7 @@ class PersonDetector:
             )
             self._ort_session = ort.InferenceSession(self.onnx_path, sess_options=so, providers=providers)
             self._ort_input_name = self._ort_session.get_inputs()[0].name
+            providers = self._ort_session.get_providers()  # what ORT actually runs on
         except Exception as exc:
             self._emit_fault("backend_init_failed", f"onnxruntime: {exc}")
             raise RuntimeError(f"Failed to initialize ONNXRuntime backend: {exc}") from exc
