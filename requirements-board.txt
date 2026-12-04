@@ -1,6 +1,17 @@
-numpy>=1.24,<3.0
+# Python packages for the Jetson Orin Nano (JetPack 6.2, Python 3.10).
+#
+# OpenCV is NOT listed on purpose. The board uses the JetPack system package
+# (python3-opencv 4.5.4, /usr/lib/python3/dist-packages/cv2). Never pip-install
+# opencv-python / opencv-contrib-python on the board: it would shadow the system
+# build. mediapipe declares opencv-contrib-python as a dependency, so install or
+# upgrade mediapipe only with `pip install --no-deps`.
+#
+# TensorRT 10.3 comes from JetPack (/usr/lib/python3.10/dist-packages).
+# GPU buffers use cuda-python's driver API (cuda.bindings.driver); its runtime
+# API needs a newer driver than JetPack 6.2's CUDA 12.6 and is not used.
+numpy>=1.24,<2.0
 PyYAML>=5.4
-opencv-python>=4.8
+cuda-python>=12.6
 mediapipe>=0.10
 vosk>=0.3.45
 sounddevice>=0.4.6
