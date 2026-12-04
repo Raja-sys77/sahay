@@ -1,104 +1,92 @@
-# SAHAY Stage 3 — Bill of Materials Provenance & Cost Reconciliation
+# SAHAY Stage 3: BOM notes
 
-**Document:** `hardware/BOM_NOTES.md`  
-**Application ID:** `VK26-AU-HCI-0095`  
-**Date:** 2026-12-03  
-**Spec Authority:** Stage 3 Specification §5.2, §15.2, §15.10  
+Files: `hardware/BOM.csv` (the BOM), `hardware/BOM_kicad.csv` (export from `sahay.kicad_sch`), `tools/bom_totals.py` (rules, totals, reconciliation).
+Prices opened **2026-12-04**. This replaces the 2026-12-03 BOM and all its totals (₹55,700, ₹88,381.06, ₹88,534.16): do not quote them.
 
----
+## 0. For the user to confirm
 
-## 0. Independent review re-check (2026-12-03) — supersedes the totals below
+1. **LiDAR model.** Not assumed. The line has no price and no URL. Read it from the label or the device (bring-up Step 8). `config/io.yaml` (`lidar.model`) and `hardware/WIRING.md` still name `RPLIDAR_A1M8`; neither is evidence of what is on the bench.
+2. **Camera model.** Not read from the device (the live boot self-test did not detect a camera). The Arducam listing is only a candidate.
+3. **Microphone and speaker.** Listed under OWNED as instructed, but the 2026-12-03 BOM had both as "to buy". Confirm they are in hand and give the models. Their prices are reference listings, not bills.
+4. **Bills.** No bill was available for any owned item. A bill reference should replace the replacement-value listing where one exists.
 
-Every URL in `hardware/BOM.csv` was re-opened by the reviewer (see `docs/review/REVIEW_20261203.md`, BOM section).
+## 1. Sections
 
-| # | Item | agy price | Live price found | Verdict | CSV change |
-|---|---|---:|---:|---|---|
-| 1 | Jetson Orin Nano Super 8GB Dev Kit (owned) | 68,999.00 | 69,999.00 (Robocraze product JSON) | PRICE CHANGED | updated |
-| 9 | GY-BME280-5V | 295.00 | 295.00 **excluding 18% GST** = 348.10 incl. | PRICE CHANGED (was ex-GST; every other ElectronicsComp line is GST-inclusive MRP) | updated to 348.10 |
-| 10 | WS2812B 12-LED ring | 74.00 | 76.00 (Robocraze product JSON) | PRICE CHANGED | updated |
-| 23 | Anycubic PETG 1 kg | 902.00 | — (HTTP 404, page and product JSON) | DEAD LINK | price blanked (UNPRICED) |
-| 18 | Logitech S150 speaker | 1,729.00 | 1,729.00 but listing shows **Out of Stock** | VERIFIED price, not buyable | unchanged; needs a new source |
-| 3, 12, 15, 24 | Robu.in lines | — | Robu.in served a Cloudflare challenge to the reviewer | UNVERIFIED (not dead) | unchanged; re-check by hand |
-| others | 15 lines | — | matched to the paisa | VERIFIED | unchanged |
+| Section | Meaning |
+|---|---|
+| PROTOTYPE | Jetson-only build, still to buy: USB extensions, raceway, PETG, screws, inserts |
+| OPTIONAL | Jetson GPIO add-ons (schematic block 4): lamp MOSFET and 12 V lamp, STOP button, BME280, wiring aids |
+| PHASE 2 | ESP32 hub (schematic block 5). **Not built; the board is not owned** |
+| OWNED | Jetson, camera, LiDAR, microphone, speaker. Replacement values, not money to spend |
 
-**Recomputed totals (from the CSV):** owned ₹84,126.00; to-buy ₹4,408.16 over 23 priced lines **plus 1 UNPRICED line (PETG)**; priced total ₹88,534.16. The ₹5,255.06 / ₹83,126.00 / ₹88,381.06 figures below are agy's pre-review numbers and must not be quoted.
+O1 (OPTIONAL lamp driver) and the Phase 2 lamp driver are alternatives: build only one. PHASE 2 lines marked `reuses optional = yes` are the same part as an OPTIONAL line, so do not add the two section totals together. Where OPTIONAL was bought first, use the "only lines not already in OPTIONAL" row.
 
----
+## 2. Totals and reference check (generated)
 
-## 1. Provenance of the Stage 2 Deck ₹55,700 Total
+Totals cover VERIFIED lines only, so every section with an UNVERIFIED line is **incomplete**, and OWNED is not a full system value. Shipping and COD fees are not included. Regenerate with `python3 tools/bom_totals.py --write`.
 
-In the Stage 2 submission deck (`Vishwakarma Final PPT.pdf`, page 7 — embedded Canva slide image BOM table), the hardware cost was presented as **₹55,700** broken down as follows:
+<!-- totals:begin -->
+| Section | Lines | Priced | UNVERIFIED | Priced total (₹) |
+|---|---:|---:|---:|---:|
+| PROTOTYPE | 7 | 6 | 1 | 2,150.16 |
+| OPTIONAL | 10 | 9 | 1 | 1,576.24 |
+| PHASE 2 | 19 | 15 | 4 | 4,256.02 |
+| OWNED | 5 | 3 | 2 | 64,474.32 |
+| PHASE 2, only lines not already in OPTIONAL | 11 | 8 | 3 | 2,817.84 |
+| PROTOTYPE + OPTIONAL | 17 | 15 | 2 | 3,726.40 |
 
-| Stage 2 Deck Line Item | Stage 2 Claimed Cost (₹) |
-|---|---:|
-| NVIDIA Jetson Orin Nano 8GB | 38,500 |
-| SLAMTEC RPLIDAR A1M8 | 7,850 |
-| e-con See3CAM_CU20 | 5,200 |
-| Seeed ReSpeaker USB Mic Array | 2,450 |
-| 40 mm Speaker & LEDs | 450 |
-| 12V 3A Adapter / MP1584 / AMS1117 Power & Regulation | 1,250 |
-| **Stage 2 Deck Total** | **₹55,700** |
+KiCad references: 38. References listed in BOM.csv: 38.
+Reference match: every KiCad part is on exactly one BOM.csv line.
 
-### Why Stage 2 ₹55,700 Was Unverified and Superseded
+BOM.csv lines with no schematic symbol:
+- PROTOTYPE: Wall raceway (PVC casing-capping) for 3 USB leads
+- PROTOTYPE: PETG filament 1.75 mm, 1 kg
+- PROTOTYPE: M2.5 x 8 mm countersunk screws, SS304, pack of 10 (camera, Jetson)
+- PROTOTYPE: M3 x 12 mm button-head Allen bolts, pack of 10 (enclosures)
+- PROTOTYPE: M3 x 5 mm brass heat-set inserts
+- PROTOTYPE: 8 x 38 mm wall screws with plugs, pack of 50 (wall head bracket, raceway)
+- OPTIONAL: 12 V 2 A DC adapter, 2.1x5.5 mm
+- OPTIONAL: Solderless breadboard, 830 points
+- OPTIONAL: Jumper wires female-female 10 cm, 40 pcs (J12 to modules)
+- OPTIONAL: Jumper wires male-female 20 cm, 40 pcs (J12 to breadboard)
+- PHASE 2: Powered USB 2.0 hub, 4 port (all Jetson ports used in Phase 1)
+- PHASE 2: 12 V 2 A DC adapter
+- PHASE 2: Solderless breadboard, 830 points
+- PHASE 2: Jumper wires male-male 10 cm, 40 pcs
+<!-- totals:end -->
 
-1. **Zero verifiable sources:** The Stage 2 table had no supplier names, no live listing URLs, no invoice/bill references, and no pricing dates. Meanwhile, the Stage 2 `hardware/BOM.csv` had every single line marked `PROVISIONAL / UNPRICED`, `SHORTLIST / NOT CONNECTED`, or `LAB ASSET / VERIFIED` with blank unit costs.
-2. **Stale / non-Indian-retail compute estimate:** The ₹38,500 Jetson Orin Nano figure reflected an approximate USD MSRP conversion rather than live Indian retail pricing (inclusive of import duties and 18% GST, where the 8GB Developer Kit retails at ₹68,999 on Robocraze).
-3. **Superseded Stage 2 hardware architecture:**
-   - Replaced the Stage 2 **See3CAM_CU20** (₹5,200) and **Seeed ReSpeaker Mic Array** (₹2,450) with the lab-owned 1080p USB UVC camera and a standard plug-and-play USB room microphone (plus lab-owned USB-C headset for development).
-   - Replaced the Stage 2 **MP1584 buck + AMS1117 LDO + 5V SPDT relay + 2N7002** draft with the Stage 3 **ESP32-WROOM-32 Peripheral Hub** powered via Jetson USB 5 V (with onboard 3.3 V LDO), an **IRLZ44N** logic-level low-side N-MOSFET for the 12 V ≤ 1 A LED lamp, a **38 kHz IR emitter/receiver** for AC control, a **BME280** I2C environmental breakout, a **WS2812B 12-LED ring**, and a **≥ 25 mm physical STOP override button**.
-   - Explicitly eliminated any 5 V SPDT relay / mains-switching concept (`Spec §22.2`: max 12 V DC anywhere).
+## 3. KiCad BOM compared with BOM.csv
 
----
+Export: `kicad-cli` 10.0.7 (AppImage), command in the `tools/bom_totals.py` docstring. The script checks reference coverage only. Differences found by reading both files:
 
-## 2. Stage 3 Verified BOM Summary & Reconciliation (`hardware/BOM.csv`)
+| Refs | Schematic says | BOM.csv says | Action |
+|---|---|---|---|
+| U11 | 2D LiDAR, model TBD | model unconfirmed | agree; user to supply |
+| U3 | USB speaker (Logitech S150) | same, model to confirm | confirm |
+| PS1 | Dev-kit adapter, 19 V | merged into the Jetson kit line | check the voltage on its label |
+| U21 | TSOP38238 | TSOP1838 (listing that opened) | substitute: check pinout, or buy TSOP38238 |
+| Q25 | PN2222A (2N2222A), TO-92 | 2N2222A TO-92, pack of 3 | check lead order |
+| C27 | 1000u 6.3 V | 1000 uF 16 V, pack of 2 | higher rating is fine; check can size against the 10 mm footprint |
+| C21, C28 | 100n | one pack of 5 | pack quantity |
+| R30–R33, R24–R26, R28, R29 | individual values | one mixed resistor pack | pack contents not confirmed to hold 47, 100, 330, 1k, 10k |
+| J22, J31 | KiCad PCB barrel-jack footprint | screw-terminal jack | footprint is symbolic for breadboard use |
+| SW23, SW30 | STOP, but footprint `SW_PUSH_6mm` | 30 mm red momentary button | schematic footprint is wrong for the part |
+| LED1 | footprint of a single 5050 LED | 12-LED ring module | footprint is symbolic |
+| LA21, LA30 | 12 V lamp, 1 A | 1 m LED strip | measure strip current; the listing was not checked against 1 A |
+| J23, J30 | BME280 breakout, 4-pin | GY-BME280-5V | wire by silkscreen names; feed 3.3 V per schematic note 10 and confirm the module works on it |
+| W20 | USB lead (Phase 2) | micro-USB data cable | agree |
+| (note only) | powered USB 2.0 hub, in schematic text | PHASE 2 line | no symbol |
 
-All prices in `hardware/BOM.csv` were verified against live Indian retail listings on **2026-12-03** (`Robocraze`, `Robu.in`, `ElectronicsComp`, `Quartz Components`, `Computech Store`), inclusive of GST where displayed on the vendor page.
+The KiCad export carries no section, MPN or price fields, so sections come from `BOM.csv` and the schematic's block drawing. The DNP column is empty: OPTIONAL and PHASE 2 parts are not marked do-not-populate in the schematic.
 
-### A. Owned Lab Assets (`status = owned`)
+## 4. How prices were taken
 
-| Item | Qty | Verified Unit Price (₹) | Total (₹) | Supplier |
-|---|---:|---:|---:|---|
-| NVIDIA Jetson Orin Nano 8GB Developer Kit (Super 8GB) | 1 | 68,999.00 | 68,999.00 | Robocraze |
-| SLAMTEC RPLIDAR A1M8 360° 2D Laser Range Scanner | 1 | 9,299.00 | 9,299.00 | Robocraze |
-| 1080p USB UVC Camera Module (Arducam 2MP UVC) | 1 | 4,828.00 | 4,828.00 | Robu.in |
-| **Owned Lab Assets Subtotal** | **3** | — | **₹83,126.00** | — |
+- A VERIFIED price was read from the page at the URL in the row on the date in the row. ElectronicsComp, Evelta and Shokitech show the selling price excluding 18 % GST; the CSV unit price is that figure × 1.18, and the note column keeps the listed figure. ElectronicsComp's separate "MRP" figure is not used.
+- Golchha Computer, Moglix and Computech Store figures are as listed (Golchha and Moglix say including taxes; Computech's tax basis was not checked).
+- Out of stock when opened: wall screws (Moglix), speaker (Computech).
+- **UNVERIFIED**, price left blank: pages that answered with a bot check (Robocraze, Robu.in, Tanotis, DigiKey: STOP button, camera, TSAL6200, 74AHCT125, WS2812B ring) were not worked around. The raceway page opened, but its headline price does not tie to a width or a GST basis. The LiDAR has no listing because its model is unknown.
+- Screw, insert and raceway sizes and counts are provisional until the wall-head and floor-pod CAD and the on-site cable run are fixed. `cad/` still describes an AMR LiDAR stand and a base unit, so it was not used as a final fastener list.
 
-### B. Stage 3 Peripheral Hub, Enclosure & Audio Buy-List (`status = to_buy`)
+## 5. Left as it was
 
-| Item | Qty | Verified Unit Price (₹) | Total (₹) | Supplier |
-|---|---:|---:|---:|---|
-| ESP32-WROOM-32 DevKit (1 active + 1 spare) | 2 | 400.02 | 800.04 | ElectronicsComp |
-| TSOP1838 38 kHz IR Receiver | 1 | 27.00 | 27.00 | Robocraze |
-| 940 nm 5 mm IR Emitter LED (L51RLPT1C-S61) | 2 | 4.50 | 9.00 | Quartz Components |
-| 2N2222 NPN BJT Transistor (TO-18) | 2 | 21.24 | 42.48 | ElectronicsComp |
-| Resistor Assortment Kit (47/100/330/1k/10k Ω) | 1 | 116.82 | 116.82 | ElectronicsComp |
-| BME280 I2C Breakout (GY-BME280-5V) | 1 | 295.00 | 295.00 | ElectronicsComp |
-| WS2812B 12-LED RGB Ring (5 V) | 1 | 74.00 | 74.00 | Robocraze |
-| IRLZ44N Logic-Level N-MOSFET (TO-220) | 1 | 42.00 | 42.00 | Robocraze |
-| 12 V Warm White 5050 LED Strip (1 m, ≤ 1 A) | 1 | 133.00 | 133.00 | Robu.in |
-| 12 V 2 A DC Power Adapter (2.1×5.5 mm) | 1 | 134.52 | 134.52 | ElectronicsComp |
-| DC Barrel Jack Female Connector (2.1×5.5 mm) | 1 | 20.06 | 20.06 | ElectronicsComp |
-| 30 mm Momentary Red Push Button (ONPOW LAS0-K30) | 1 | 389.00 | 389.00 | Robu.in |
-| 1000 µF 25 V Electrolytic Capacitor | 1 | 24.78 | 24.78 | ElectronicsComp |
-| 100 nF (0.1 µF) Ceramic Capacitor (5-pack) | 1 | 3.54 | 3.54 | ElectronicsComp |
-| Logitech S150 Digital USB Speaker | 1 | 1,729.00 | 1,729.00 | Computech Store |
-| USB Plug-and-Play Room Microphone (16 kHz) | 1 | 206.50 | 206.50 | ElectronicsComp |
-| MB102 830-Point Solderless Breadboard | 1 | 69.00 | 69.00 | Robocraze |
-| DuPont Breadboard Jumper Wires (40 pcs) | 1 | 81.42 | 81.42 | ElectronicsComp |
-| Micro-USB Data Cable (Jetson → ESP32) | 1 | 64.90 | 64.90 | ElectronicsComp |
-| Anycubic PETG 1.75 mm Filament (1 kg spool) | 1 | 902.00 | 902.00 | Robocraze |
-| M3×4 mm Brass Heat-Set Inserts (25 pcs) | 1 | 91.00 | 91.00 | Robu.in |
-| **Stage 3 Buy-List Subtotal (`to_buy`)** | **24 units / 21 lines** | — | **₹5,255.06** | — |
-
-### C. Total Reconciliation
-
-| Category | Amount (₹) | Notes |
-|---|---:|---|
-| Stage 2 Deck Claim (Unverified) | ₹55,700.00 | Legacy Canva slide table; no URLs/dates; superseded |
-| **Stage 3 Owned Lab Assets** | **₹83,126.00** | Jetson Orin Nano 8GB + RPLIDAR A1M8 + 1080p UVC Camera |
-| **Stage 3 Incremental Buy-List (`to_buy`)** | **₹5,255.06** | ESP32 hub, IR/BME280/ring/MOSFET/lamp/button, audio, enclosure |
-| **Stage 3 Full System Replacement Value** | **₹88,381.06** | Verified live Indian retail total (`hardware/BOM.csv`) |
-
-- **Why Stage 3 Full Replacement (₹88,381.06) differs from Stage 2 (₹55,700):** The primary driver (+₹30,499) is the verified Indian retail GST-inclusive price of the NVIDIA Jetson Orin Nano 8GB Developer Kit (₹68,999 vs Stage 2's unverified ₹38,500), plus verified RPLIDAR A1M8 retail pricing (₹9,299 vs ₹7,850) and the Stage 3 peripheral hub, enclosure PETG spool, and USB speaker/mic additions.
-- **Incremental out-of-pocket Stage 3 build cost:** Because the lab already owns the Jetson Orin Nano 8GB Dev Kit, RPLIDAR A1M8, and 1080p UVC camera, the actual incremental Stage 3 procurement cost is **₹5,255.06**.
-- **GST Note:** On `ElectronicsComp`, `GY-BME280-5V` displays `Rs.295.00` without an explicit separate tax line; all other `ElectronicsComp`, `Robu.in`, `Robocraze`, `Quartz Components`, and `Computech Store` prices reflect the live product listing prices verified on 2026-12-03.
+`hardware/WIRING.md`, `hardware/wiring_notes.md`, `config/io.yaml`, `cad/` and the older reports under `docs/` still describe earlier layouts or quote earlier totals.
