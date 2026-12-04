@@ -117,7 +117,29 @@ class CaptureService:
                 self._audio_src = None
         self._last_frame_mono = time.monotonic()
         self._no_frame_fault_sent = False
+        self._audio_error: Optional[BaseException] = None
+        self._audio_stop = threading.Event()
+        self._audio_thread: Optional[threading.Thread] = None
+        if self._audio_src is not None and self.audio_q is not None:
+            # The microphone delivers a 512-sample chunk every 32 ms. Reading it in the camera
+            # loop (one chunk per frame) lost about half the audio, so it gets its own thread.
+            self._audio_thread = threading.Thread(target=self._audio_loop, name="capture-audio", daemon=True)
+            self._audio_thread.start()
         self._started = True
+
+    def _audio_loop(self) -> None:
+        src, chunk_s = self._audio_src, self._audio_chunk / float(self._audio_rate)
+        try:
+            while not self._audio_stop.is_set():
+                chunk, ts = src.read()
+                if chunk is not None:
+                    push_audio_chunk(self.audio_q, ts, chunk)
+                if src.mode != "device":
+                    # file / shared sources return at once: replay them at the real audio rate
+                    self._audio_stop.wait(chunk_s)
+        except Exception as exc:
+            logger.error("microphone read failed: %s", exc)
+            self._audio_error = exc
 
     @property
     def audio_failed(self) -> bool:
@@ -153,10 +175,9 @@ class CaptureService:
                     f"{now_mono - self._last_frame_mono:.1f} s without a frame",
                 )
 
-        if self._audio_src is not None and self.audio_q is not None:
-            chunk, ts = self._audio_src.read()
-            if chunk is not None:
-                push_audio_chunk(self.audio_q, ts, chunk)
+        if self._audio_error is not None:
+            # A dead microphone is a loud failure, never a silent one (p_capture reports and exits).
+            raise RuntimeError(f"microphone read failed: {self._audio_error}")
 
     def _fit_frame(self, frame):
         """Scale a frame to the configured size. A camera may ignore the requested mode."""
@@ -179,6 +200,13 @@ class CaptureService:
 
     def stop(self) -> None:
         self._started = False
+        audio_stop = getattr(self, "_audio_stop", None)
+        if audio_stop is not None:
+            audio_stop.set()
+        thread = getattr(self, "_audio_thread", None)
+        if thread is not None:
+            thread.join(timeout=1.0)  # a device read returns within one 32 ms chunk
+            self._audio_thread = None
         if self._audio_src is not None:
             self._audio_src.close()
             self._audio_src = None

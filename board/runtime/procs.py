@@ -213,6 +213,7 @@ def run_capture(
 
     try:
         while not stop_event.is_set():
+            loop_start = time.monotonic()
             svc.step()
             for ev in svc.events():
                 _put_event(events_q, ev)
@@ -226,7 +227,9 @@ def run_capture(
                 seq = emit_heartbeat(events_q, proc_name, seq, hz)
                 ticks = 0
                 last_hb = now
-            stop_event.wait(step_dt)
+            # A camera read already blocks until the next frame: wait only for what is left of
+            # the frame period, so the loop is not slowed to half the camera rate.
+            stop_event.wait(max(0.0, step_dt - (time.monotonic() - loop_start)))
     except Exception as exc:
         logger.exception("%s crashed: %s", proc_name, exc)
         seq = emit_fault(events_q, proc_name, seq, "capture_exception", str(exc))
