@@ -79,6 +79,7 @@ class CaptureService:
         self._last_frame_mono = 0.0
         self._no_frame_fault_sent = False
         self._started = False
+        self.frames_written = 0
 
     def start(self) -> None:
         self._shm_writer = FrameSharedMemoryWriter(
@@ -136,6 +137,7 @@ class CaptureService:
             frame, ts, _ = self._frame_src.read()
             if frame is not None:
                 self._shm_writer.write(frame, ts=ts)
+                self.frames_written += 1
                 self._last_frame_mono = now_mono
                 self._no_frame_fault_sent = False
             elif (now_mono - self._last_frame_mono) >= NO_FRAMES_FAULT_S and not self._no_frame_fault_sent:

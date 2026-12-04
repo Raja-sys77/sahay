@@ -31,6 +31,7 @@ EVENT_TYPES = {
     "io_ack",
     "heartbeat",
     "fault",
+    "self_test",  # boot self-test result (§9.5 step 4); added in contract 1.1 as an addition
 }
 
 TOKEN_REQUIRED_COMMANDS = {"say", "lamp", "ir_send", "gesture_enable"}
@@ -473,6 +474,17 @@ def validate_event(msg: Any) -> Tuple[bool, str]:
             return False, "heartbeat.proc must be non-empty str"
         if not _is_num(data["loop_hz"]) or data["loop_hz"] < 0:
             return False, "heartbeat.loop_hz must be non-negative float"
+        return True, "ok"
+
+    if etype == "self_test":
+        for k in ("proc", "check", "ok", "detail"):
+            if k not in data:
+                return False, f"self_test missing '{k}'"
+        for str_k in ("proc", "check", "detail"):
+            if not isinstance(data[str_k], str):
+                return False, f"self_test.{str_k} must be str"
+        if not isinstance(data["ok"], bool):
+            return False, "self_test.ok must be bool"
         return True, "ok"
 
     if etype == "fault":

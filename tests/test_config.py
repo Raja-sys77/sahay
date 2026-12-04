@@ -121,6 +121,7 @@ def test_stage3_ipc_envelopes():
         "io_ack": {"cmd": "lamp", "ok": True, "cmd_id": 1},
         "heartbeat": {"proc": "p_vision", "loop_hz": 10.0},
         "fault": {"proc": "p_capture", "what": "no_frames", "detail": "5.0s"},
+        "self_test": {"proc": "p_io", "check": "esp32_pong", "ok": True, "detail": "ESP32 answered ping"},
     }
     assert set(sample_events.keys()) == EVENT_TYPES
     for idx, (etype, data) in enumerate(sample_events.items()):
