@@ -1,0 +1,142 @@
+# SAHAY CAD v2 - single source of every dimension (millimetres unless named).
+#
+# Each entry: {v: value, src: tag, ref: where it came from, note: ...}
+#   datasheet        printed as a number in a manufacturer document (see sources)
+#   datasheet_scaled read off a manufacturer drawing by scaling; not a printed number
+#   vendor_listing   shop / product page, not a drawing
+#   spec             SAHAY project requirement
+#   design           our own design choice, free to change
+#   assumed          NOT sourced. Only an envelope so the CAD can be built.
+#                    Must be measured before printing (see MEASURE_SHEET.md).
+#   measured         set this after you measure the real part.
+
+sources:
+  nv_spec: >-
+    NVIDIA, Jetson Orin Nano Developer Kit Carrier Board Specification,
+    SP-11324-001_v1.3, Figure 4-1 (p.29) and Figure 4-2 (p.30).
+  slamtec_ds: >-
+    Slamtec, RPLIDAR A1 Introduction and Datasheet, model A1M8, rev 1.0
+    (2016-07-04), Figure 5-2. Read from the copy hosted by generationrobots.com.
+    Newer revisions may differ (some shops list 55 mm total height, not 51).
+  arducam_listing: >-
+    Arducam B0205 product listings (38 x 38 mm board). The model of the owned
+    camera is inferred from the BOM link and is not confirmed.
+  project: SAHAY task brief and docs/SAHAY_Master_Brief.md
+
+printer:
+  bed_x: {v: 220.0, src: assumed, note: "printer unknown"}
+  bed_y: {v: 220.0, src: assumed}
+  bed_z: {v: 250.0, src: assumed}
+  bed_margin: {v: 5.0, src: design}
+
+fabrication:
+  material: {v: PETG, src: spec}
+  wall: {v: 2.4, src: spec}
+  clearance: {v: 0.4, src: spec, note: "added to fitted openings and pockets"}
+  layer_height: {v: 0.2, src: design}
+
+jetson:
+  # Carrier frame: x along the 100 mm edge, y from the I/O connector edge, z up
+  # from the PCB underside. The DC jack is at low x.
+  board_x: {v: 100.0, src: datasheet, ref: nv_spec, note: "+/-0.13"}
+  board_y: {v: 79.0, src: datasheet, ref: nv_spec, note: "+/-0.13"}
+  board_t: {v: 1.57, src: datasheet, ref: nv_spec, note: "+/-0.16"}
+  top_parts_max: {v: 16.7, src: datasheet, ref: nv_spec, note: "above PCB top, connectors"}
+  bottom_parts_max: {v: 4.3, src: datasheet, ref: nv_spec, note: "below PCB, max"}
+  kit_x: {v: 103.0, src: datasheet, ref: nv_spec, note: "with stock plastic base, +/-0.20"}
+  kit_y: {v: 90.5, src: datasheet, ref: nv_spec, note: "+/-0.20"}
+  kit_z: {v: 34.77, src: datasheet, ref: nv_spec, note: "+/-1.09, base to top of fan"}
+  kit_mass_kg: {v: 0.175, src: datasheet, ref: nv_spec}
+  hole_xy:
+    v: [[4.0, 17.0], [90.0, 17.0], [4.0, 75.0], [90.0, 75.0]]
+    src: datasheet_scaled
+    ref: nv_spec
+    note: "86 x 58 pattern scaled from the Figure 4-1 drawing (about +/-0.2). A second hole column sits at x=96."
+  hole_d: {v: 2.8, src: datasheet_scaled, ref: nv_spec}
+  screw_d: {v: 2.5, src: assumed, note: "M2.5 expected for a 2.8 hole"}
+  heatsink_top_above_pcb: {v: 27.6, src: datasheet_scaled, ref: nv_spec, note: "Figure 4-2 side view, about +/-1"}
+  fan_centre_xy: {v: [48.2, 59.0], src: datasheet_scaled, ref: nv_spec}
+  fan_d: {v: 37.0, src: datasheet_scaled, ref: nv_spec}
+  heatsink_x: {v: [19.1, 77.3], src: datasheet_scaled, ref: nv_spec}
+  heatsink_y: {v: [38.8, 78.6], src: datasheet_scaled, ref: nv_spec}
+  # I/O edge connectors, x extent in the carrier frame
+  ports:
+    v:
+      dc_jack: [1.3, 10.6]
+      displayport: [14.3, 31.3]
+      usb_a_pair_1: [35.6, 49.6]
+      usb_a_pair_2: [52.6, 66.6]
+      ethernet: [69.0, 85.0]
+      usb_c: [87.3, 96.5]
+    src: datasheet_scaled
+    ref: nv_spec
+  port_overhang: {v: 1.8, src: datasheet_scaled, ref: nv_spec, note: "connector shells past the PCB edge"}
+  plug_depth_behind_ports: {v: 45.0, src: assumed, note: "straight plug + cable bend"}
+  fan_air_gap: {v: 12.0, src: design, note: "free height above the fan"}
+
+lidar:
+  model: {v: RPLIDAR A1M8, src: spec, note: "BOM and config/io.yaml; confirm the label revision"}
+  # LiDAR frame: origin on the rotor axis, +x toward the motor, z=0 at the
+  # lowest face of the motor board.
+  footprint_x: {v: 96.74, src: datasheet, ref: slamtec_ds}
+  footprint_y: {v: 70.28, src: datasheet, ref: slamtec_ds}
+  rear_x_from_axis: {v: 35.14, src: datasheet, ref: slamtec_ds}
+  rotor_d: {v: 70.0, src: datasheet, ref: slamtec_ds}
+  total_h: {v: 51.0, src: datasheet, ref: slamtec_ds}
+  scan_plane_z: {v: 42.0, src: datasheet, ref: slamtec_ds}
+  laser_band_h: {v: 6.0, src: datasheet, ref: slamtec_ds, note: "laser working area, centred on the scan plane"}
+  flange_bottom_z: {v: 21.0, src: datasheet, ref: slamtec_ds}
+  flange_top_z: {v: 26.5, src: datasheet, ref: slamtec_ds}
+  pulley_top_z: {v: 31.5, src: datasheet, ref: slamtec_ds}
+  motor_d: {v: 32.0, src: datasheet, ref: slamtec_ds}
+  motor_x: {v: 45.5, src: datasheet, ref: slamtec_ds}
+  below_zero: {v: 1.5, src: datasheet, ref: slamtec_ds, note: "connector under z=0"}
+  hole_xy:
+    v: [[-28.0, 28.0], [-28.0, -28.0], [42.0, 20.0], [42.0, -20.0]]
+    src: datasheet
+    ref: slamtec_ds
+  screw_d: {v: 2.5, src: assumed, note: "thread size not printed on the drawing"}
+  usb_adapter_xyz: {v: [55.0, 30.0, 15.0], src: assumed, note: "USB-UART adapter board"}
+
+camera:
+  model: {v: "Arducam 1080p day/night USB (B0205?)", src: vendor_listing, ref: arducam_listing}
+  board_w: {v: 38.0, src: vendor_listing, ref: arducam_listing}
+  board_h: {v: 38.0, src: vendor_listing, ref: arducam_listing}
+  hole_pitch: {v: 34.0, src: assumed}
+  screw_d: {v: 2.0, src: assumed}
+  lens_barrel_d: {v: 17.0, src: assumed}
+  lens_protrusion: {v: 20.0, src: assumed, note: "board front face to lens front"}
+  rear_depth: {v: 8.0, src: assumed, note: "components and plug behind the board"}
+  ir_boards_width_total: {v: 62.0, src: assumed, note: "camera width including side IR LED boards"}
+
+microphone:
+  body_xyz: {v: [30.0, 12.0, 20.0], src: assumed, note: "model unknown"}
+  port_d: {v: 1.5, src: design}
+  port_count: {v: 5, src: design}
+
+speaker:
+  driver_d: {v: 40.0, src: assumed, note: "Logitech S150 was out of stock; real speaker unknown"}
+  driver_depth: {v: 20.0, src: assumed}
+
+light_ring:
+  outer_d: {v: 37.0, src: assumed, note: "12-LED WS2812 ring, future part"}
+  inner_d: {v: 23.0, src: assumed}
+  thickness: {v: 3.2, src: assumed}
+
+stop_button:
+  panel_hole_d: {v: 30.0, src: assumed, note: "ONPOW LAS0-K30 in BOM, not verified"}
+  bezel_d: {v: 36.0, src: assumed}
+  depth_behind_panel: {v: 40.0, src: assumed}
+  mount_height: {v: 1000.0, src: spec, ref: project}
+
+cables:
+  usb_cable_d: {v: 4.5, src: assumed}
+  usb_plug_wh: {v: [16.0, 8.0], src: assumed, note: "USB-A moulded plug, must pass through openings"}
+  count_in_raceway: {v: 3, src: design, note: "camera, mic, speaker"}
+
+layout:
+  head_height: {v: 1800.0, src: spec, ref: project, note: "1.8-2.2 m"}
+  tilt_min_deg: {v: 0.0, src: spec, ref: project}
+  tilt_max_deg: {v: 30.0, src: spec, ref: project}
+  tilt_default_deg: {v: 25.0, src: spec, ref: project}
+  lidar_scan_height: {v: 200.0, src: spec, ref: project}
