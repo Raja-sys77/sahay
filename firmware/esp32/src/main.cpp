@@ -30,6 +30,8 @@
 #include <IRrecv.h>
 #include <IRsend.h>
 #include <IRutils.h>
+#include <esp_timer.h>
+#include <soc/gpio_reg.h>
 
 static constexpr const char* FW_VERSION = "1.0.0";
 
@@ -59,6 +61,7 @@ static constexpr uint32_t TEMP_INTERVAL_MS = 5000;
 static constexpr uint32_t RING_UPDATE_MS = 20;
 static constexpr uint32_t IR_LEARN_TIMEOUT_MS = 10000;
 static constexpr uint32_t STATUS_BLINK_MS = 40;
+static constexpr uint16_t I2C_TIMEOUT_MS = 20;
 static constexpr size_t SERIAL_LINE_MAX = 4096;
 
 enum class RingState : uint8_t {
@@ -75,6 +78,7 @@ enum class RingState : uint8_t {
 static CRGB ring_leds[NUM_RING_LEDS];
 static Adafruit_BME280 bme;
 static bool bme_ready = false;
+static uint8_t bme_addr = 0;
 static IRsend ir_tx(PIN_IR_TX);
 static IRrecv ir_rx(PIN_IR_RX, IR_CAPTURE_BUF_SIZE, IR_TIMEOUT_MS, true);
 static decode_results ir_results;
@@ -91,10 +95,28 @@ static uint32_t last_host_rx_ms = 0;
 static uint32_t last_temp_ms = 0;
 static uint32_t last_ring_ms = 0;
 
-// Debounced button state
+// Debounced button state & ISR latch
 static int btn_last_raw = HIGH;
 static int btn_stable = HIGH;
 static uint32_t btn_last_change_ms = 0;
+static portMUX_TYPE override_isr_mux = portMUX_INITIALIZER_UNLOCKED;
+static volatile bool override_isr_latched = false;
+static volatile uint32_t override_isr_fall_ms = 0;
+
+static void pollOverrideButton(uint32_t now_ms);
+
+static void ARDUINO_ISR_ATTR onOverrideBtnIsr() {
+    // Cut the 12 V lamp MOSFET gate LOW immediately in hardware even during
+    // IR transmission, I2C reads, or LittleFS writes.
+    REG_WRITE(GPIO_OUT_W1TC_REG, (1UL << PIN_LAMP_GATE));
+    const uint32_t isr_ms = static_cast<uint32_t>(esp_timer_get_time() / 1000LL);
+    portENTER_CRITICAL_ISR(&override_isr_mux);
+    if (!override_isr_latched) {
+        override_isr_fall_ms = isr_ms;
+        override_isr_latched = true;
+    }
+    portEXIT_CRITICAL_ISR(&override_isr_mux);
+}
 
 // Ring animation state
 static RingState ring_state = RingState::IDLE;
@@ -195,7 +217,10 @@ static bool saveIrTimingsToFs(const char* name, const uint16_t* us, size_t len) 
     return true;
 }
 
-static bool sendIrCodeFromFs(const char* name) {
+static bool sendIrCodeFromFs(const char* name, bool* aborted_by_override = nullptr) {
+    if (aborted_by_override != nullptr) {
+        *aborted_by_override = false;
+    }
     char path[64];
     snprintf(path, sizeof(path), "/ir/%s.json", name);
     if (!LittleFS.exists(path)) {
@@ -221,9 +246,27 @@ static bool sendIrCodeFromFs(const char* name) {
         raw_buf[i] = static_cast<uint16_t>(arr[i].as<uint32_t>());
     }
     ir_rx.disableIRIn();
-    ir_tx.sendRaw(raw_buf, static_cast<uint16_t>(n), IR_FREQ_KHZ);
+    // Send raw frame entry-by-entry so a physical STOP override press aborts
+    // long AC frames (often 70-150 ms) immediately between pulses.
+    ir_tx.enableIROut(IR_FREQ_KHZ);
+    bool aborted = false;
+    for (size_t i = 0; i < n; ++i) {
+        if (override_isr_latched || digitalRead(PIN_OVERRIDE_BTN) == LOW) {
+            aborted = true;
+            break;
+        }
+        if (i & 1U) {
+            ir_tx.space(raw_buf[i]);
+        } else {
+            ir_tx.mark(raw_buf[i]);
+        }
+    }
+    ir_tx.space(0);  // Ensure IR LED is OFF after completion or abort.
     ir_rx.enableIRIn();
-    return true;
+    if (aborted && aborted_by_override != nullptr) {
+        *aborted_by_override = true;
+    }
+    return !aborted;
 }
 
 static void handleOverridePressed(uint32_t now_ms) {
@@ -246,12 +289,31 @@ static void handleOverrideReleased(uint32_t now_ms) {
 }
 
 static void pollOverrideButton(uint32_t now_ms) {
+    bool isr_latched = false;
+    uint32_t isr_fall_ms = 0;
+    portENTER_CRITICAL(&override_isr_mux);
+    if (override_isr_latched) {
+        isr_latched = true;
+        isr_fall_ms = override_isr_fall_ms;
+        override_isr_latched = false;
+    }
+    portEXIT_CRITICAL(&override_isr_mux);
+
+    if (isr_latched) {
+        // Keep software state aligned with the hardware lamp shutoff done in ISR.
+        setLampOutput(false);
+    }
+
     int raw = digitalRead(PIN_OVERRIDE_BTN);
-    if (raw != btn_last_raw) {
+    if (isr_latched && raw == LOW && btn_last_raw == HIGH) {
+        btn_last_raw = LOW;
+        btn_last_change_ms = isr_fall_ms;
+    } else if (raw != btn_last_raw) {
         btn_last_raw = raw;
         btn_last_change_ms = now_ms;
     }
-    if ((now_ms - btn_last_change_ms) >= DEBOUNCE_MS && raw != btn_stable) {
+    if (static_cast<int32_t>(now_ms - btn_last_change_ms) >= static_cast<int32_t>(DEBOUNCE_MS) &&
+        raw != btn_stable) {
         btn_stable = raw;
         if (btn_stable == LOW && !override_active) {
             handleOverridePressed(now_ms);
@@ -433,8 +495,14 @@ static void handleCommandLine(const char* line, uint32_t now_ms) {
             emitAck(cmd, cmd_id, false, "invalid_code");
             return;
         }
-        if (!sendIrCodeFromFs(safe_name)) {
-            emitAck(cmd, cmd_id, false, "unknown_code");
+        bool aborted = false;
+        if (!sendIrCodeFromFs(safe_name, &aborted)) {
+            if (aborted) {
+                pollOverrideButton(millis());
+                emitAck(cmd, cmd_id, false, "override");
+            } else {
+                emitAck(cmd, cmd_id, false, "unknown_code");
+            }
             return;
         }
         emitAck(cmd, cmd_id, true);
@@ -494,6 +562,7 @@ static void pollSerial(uint32_t now_ms) {
             serial_buf[serial_pos] = '\0';
             if (serial_pos > 0) {
                 handleCommandLine(serial_buf, now_ms);
+                pollOverrideButton(millis());
             }
             serial_pos = 0;
         } else if (serial_pos + 1 < SERIAL_LINE_MAX) {
@@ -549,13 +618,26 @@ static void pollBme280(uint32_t now_ms) {
         return;
     }
     last_temp_ms = now_ms;
-    if (!bme_ready) {
+    if (!bme_ready || bme_addr == 0) {
+        emitErrorEvent("bme280_missing");
+        return;
+    }
+    // Probe bus presence first (bounded by Wire.setTimeOut(I2C_TIMEOUT_MS))
+    // so a disconnected sensor fails in <= 20 ms instead of multiple timeouts.
+    Wire.beginTransmission(bme_addr);
+    if (Wire.endTransmission() != 0) {
         emitErrorEvent("bme280_missing");
         return;
     }
     float temp_c = bme.readTemperature();
+    pollOverrideButton(millis());
+    if (isnan(temp_c)) {
+        emitErrorEvent("bme280_missing");
+        return;
+    }
     float hum = bme.readHumidity();
-    if (isnan(temp_c) || isnan(hum)) {
+    pollOverrideButton(millis());
+    if (isnan(hum)) {
         emitErrorEvent("bme280_missing");
         return;
     }
@@ -586,6 +668,7 @@ void setup() {
     pinMode(PIN_OVERRIDE_BTN, INPUT_PULLUP);
     btn_last_raw = digitalRead(PIN_OVERRIDE_BTN);
     btn_stable = btn_last_raw;
+    attachInterrupt(digitalPinToInterrupt(PIN_OVERRIDE_BTN), onOverrideBtnIsr, FALLING);
 
     Serial.begin(115200);
 
@@ -597,8 +680,15 @@ void setup() {
     LittleFS.begin(true);
 
     Wire.begin(PIN_I2C_SDA, PIN_I2C_SCL);
-    bme_ready = bme.begin(0x76, &Wire) || bme.begin(0x77, &Wire);
-    if (!bme_ready) {
+    Wire.setTimeOut(I2C_TIMEOUT_MS);
+    if (bme.begin(0x76, &Wire)) {
+        bme_addr = 0x76;
+        bme_ready = true;
+    } else if (bme.begin(0x77, &Wire)) {
+        bme_addr = 0x77;
+        bme_ready = true;
+    } else {
+        bme_ready = false;
         emitErrorEvent("bme280_missing");
     }
 
