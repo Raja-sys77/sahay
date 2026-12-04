@@ -84,7 +84,12 @@ def _obj_to_gesture_dict(obj: Any) -> Optional[Dict[str, Any]]:
 class GestureLive:
     """MediaPipe GestureRecognizer live confirmation engine."""
 
-    def __init__(self, cfg: Optional[Any] = None, authz: Optional[Any] = None):
+    def __init__(
+        self,
+        cfg: Optional[Any] = None,
+        authz: Optional[Any] = None,
+        source_mode: Optional[str] = None,
+    ):
         root = _repo_root()
 
         audio_section = _extract_attr_or_key(cfg, "audio", cfg)
@@ -101,7 +106,8 @@ class GestureLive:
         self.min_score: float = float(self.cfg["GESTURE_MIN_SCORE"])
         self.hand_min_px: float = float(self.cfg["HAND_MIN_PX"])
 
-        self.source_mode: str = str(_extract_attr_or_key(cfg, "source_mode", "shared") or "shared")
+        # "none": the caller passes frames to process() itself (the p_gesture runtime loop does this)
+        self.source_mode: str = str(source_mode or _extract_attr_or_key(cfg, "source_mode", "shared") or "shared")
         self.source_path: Optional[str] = _extract_attr_or_key(cfg, "source_path", None)
 
         self._authz = authz

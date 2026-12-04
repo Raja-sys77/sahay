@@ -201,11 +201,13 @@ def test_asr_self_hearing_mute_window_discards_audio():
     asr.set_mode("confirm")
     resets_before = fake_rec.reset_calls
 
-    # Start TTS playback -> recognizer reset and incoming chunks discarded
+    # Start TTS playback (hook runs on the TTS thread: no recognizer call there), then the
+    # main loop's next chunk is discarded and the recognizer is reset on the main thread.
     asr.on_tts_playing(True)
-    assert fake_rec.reset_calls == resets_before + 1
+    assert fake_rec.reset_calls == resets_before
     chunk = np.ones(512, dtype=np.int16) * 500
     assert asr.process(chunk, ts=100.0) == []
+    assert fake_rec.reset_calls == resets_before + 1
     assert fake_rec.accepted_chunks == 0
 
     # Stop TTS at ts=101.0 -> muted for MUTE_TAIL_MS=300 ms (until 101.300)
@@ -230,6 +232,7 @@ def test_prompts_yaml_completeness_and_tts_wav_lookup(tmp_path: Path, monkeypatc
         "greet_evening",
         "unknown_person",
         "spill_ask",
+        "floor_ask",
         "spill_announce",
         "object_announce",
         "obstacle_announce",
@@ -250,6 +253,10 @@ def test_prompts_yaml_completeness_and_tts_wav_lookup(tmp_path: Path, monkeypatc
     assert (
         render_prompt("spill_ask", templates, zone="near the door")
         == "Water on the floor near the door. Please be careful. Shall I turn on the light?"
+    )
+    assert (
+        render_prompt("floor_ask", templates, zone="near the door")
+        == "Something is on the floor near the door. Please be careful. Shall I turn on the light?"
     )
     assert render_prompt("climate_ask", templates, t=31, target=25) == "It's 31 degrees. Shall I set the AC to 25?"
     assert render_prompt("ac_set_done", templates, n=24) == "Setting the AC to 24."
@@ -293,10 +300,10 @@ def test_tts_subprocess_error_handling_and_prerender(tmp_path: Path, monkeypatch
     )
 
     # Subprocess non-zero exit produces fault + say_done(ok=False)
-    def _fail_run(*args, **kwargs):
-        return subprocess.CompletedProcess(args[0], 1, b"", b"piper failure")
+    def _fail_run(cmd, timeout_s, stdin_bytes=None, label="subprocess"):
+        return subprocess.CompletedProcess(cmd, 1, b"", b"piper failure")
 
-    monkeypatch.setattr(subprocess, "run", _fail_run)
+    monkeypatch.setattr(tts, "_run_cancellable_popen", _fail_run)
     ev = tts.say("Hello", prompt_id="missing_id")
     events = tts.events()
     assert ev["data"]["ok"] is False
@@ -317,6 +324,7 @@ def test_tts_subprocess_error_handling_and_prerender(tmp_path: Path, monkeypatch
     assert "ok.wav" in rendered
     assert "ac_set_done__n_24.wav" in rendered
     assert any(name.startswith("spill_ask__") for name in rendered)
+    assert any(name.startswith("floor_ask__") for name in rendered)
     assert (prompts_dir / "ready.wav").exists()
 
 

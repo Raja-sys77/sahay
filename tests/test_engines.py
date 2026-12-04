@@ -81,7 +81,7 @@ def test_tts_engine_subprocess_invocation_and_duration(tmp_path: Path, monkeypat
         }
     )
 
-    def _fake_piper(cmd, input=None, stdout=None, stderr=None, timeout=None, check=False):
+    def _fake_piper(cmd, timeout_s, stdin_bytes=None, label="subprocess"):
         out_idx = cmd.index("--output_file") + 1
         out_wav = Path(cmd[out_idx])
         with wave.open(str(out_wav), "wb") as wf:
@@ -92,7 +92,7 @@ def test_tts_engine_subprocess_invocation_and_duration(tmp_path: Path, monkeypat
         return subprocess.CompletedProcess(cmd, 0, b"", b"")
 
     played = []
-    monkeypatch.setattr(subprocess, "run", _fake_piper)
+    monkeypatch.setattr(tts, "_run_cancellable_popen", _fake_piper)
     monkeypatch.setattr(tts, "_play_wav", lambda p: played.append(Path(p).exists()))
 
     ev = tts.say("Turning on the light.", prompt_id="lamp_on_done")

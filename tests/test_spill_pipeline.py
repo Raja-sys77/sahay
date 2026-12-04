@@ -69,6 +69,7 @@ def test_stage3_zones_and_spill_configs_load():
     assert len(zones_raw["homography"]) == 3
     assert spill_raw["SPILL_FPS"] == 4
     assert spill_raw["GLOBAL_CHANGE_FRAC"] == 0.35
+    assert spill_raw["classifier"]["enabled"] is False
     assert spill_raw["classifier"]["classes"] == ["liquid", "object", "shadow_light"]
 
     engine = load_grounding_from_zones_config("config/zones.yaml")
@@ -255,6 +256,36 @@ def test_spill_detector_lifecycle_repeat_cleared_and_shadow_drop():
     assert det2.process(spill, [], ts=4.5) == []  # dropped shadow_light
     assert det2.dropped_shadow_count == 1
     det2.stop()
+
+
+def test_config_spill_yaml_classifier_disabled_emits_unknown():
+    """Demo config/spill.yaml disables Layer 2 classifier and SpillDetector emits kind='unknown'."""
+    from common.config import load_spill_yaml
+
+    spill_cfg = load_spill_yaml("config/spill.yaml")
+    assert spill_cfg.classifier.enabled is False
+
+    with open("config/spill.yaml", "r", encoding="utf-8") as f:
+        raw_cfg = yaml.safe_load(f)
+    raw_cfg["REF_FRAMES"] = 2
+    raw_cfg["PERSIST_S"] = 3.0
+
+    det = SpillDetector(raw_cfg, zones_cfg="config/zones.yaml")
+    det.start()
+    assert det.classifier.enabled is False
+
+    empty = _make_textured_floor()
+    spill = _add_puddle_patch(empty, x=240, y=330, w=80, h=55)
+
+    assert det.process(empty, [], ts=0.0) == []
+    assert det.process(empty, [], ts=1.0) == []
+    assert det.process(spill, [], ts=2.0) == []
+    evts = det.process(spill, [], ts=5.2)
+    assert len(evts) == 1
+    assert evts[0]["type"] == "floor_hazard"
+    assert evts[0]["data"]["kind"] == "unknown"
+    assert evts[0]["data"]["conf"] is None
+    det.stop()
 
 
 def test_w3_tools_calibration_capture_and_labeling(tmp_path):

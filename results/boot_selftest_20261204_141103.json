@@ -1,0 +1,38 @@
+{
+  "platform": "jetson",
+  "test": "boot_selftest",
+  "utc": "2026-12-04T08:41:34Z",
+  "uname": "Linux ubuntu 5.15.199-tegra",
+  "commit": "afbfd44",
+  "frame_source": "live camera",
+  "command": "-m board.runtime.main --profile demo --no-esp32 --no-lidar",
+  "run_s": 30.0,
+  "shutdown": "clean",
+  "boot_checks": {
+    "frame": {
+      "ok": false,
+      "detail": "RuntimeError: Failed to open camera device: /dev/video0"
+    },
+    "vosk_loaded": {
+      "ok": true,
+      "detail": "models/vosk/vosk-model-small-en-us-0.15"
+    },
+    "prompts_rendered": {
+      "ok": true,
+      "detail": "all fixed-text prompts pre-rendered"
+    },
+    "engines_loaded": {
+      "ok": true,
+      "detail": "person=tensorrt face=loaded spill_classifier=disabled in config"
+    }
+  },
+  "boot_checks_skipped": [
+    "esp32_pong"
+  ],
+  "safe_idle_records": [
+    "fault:p_capture:init_failed",
+    "self_test_failed:frame"
+  ],
+  "exit_code": 0,
+  "log": "logs/boot_20261204_141103.log"
+}

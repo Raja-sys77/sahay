@@ -70,6 +70,7 @@ class BrainAdapter:
         gesture_cmd_q: Optional[Any] = None,
         conflict_window_s: Optional[float] = None,
         boot_stable: bool = False,
+        esp32_connected: bool = True,
     ):
         import time as _time
 
@@ -91,6 +92,7 @@ class BrainAdapter:
             policy_cfg=policy_cfg,
             start_time_s=self._clock(),
             boot_stable=boot_stable,
+            esp32_connected=esp32_connected,
         )
 
         self.fsm = ConfirmFSM(
@@ -254,9 +256,10 @@ class BrainAdapter:
 
     def enter_safe_idle(self, cause: str, now: Optional[float] = None) -> None:
         """Enter SAFE-IDLE (§9.4): revoke tokens, cancel pending plan, lamp off, ring safe_idle, stop gesture."""
-        t = self._clock() if now is None else now
+        t = self._clock() if now is None else float(now)
         was_safe_idle = self.context.safe_idle
-        self.context.enter_safe_idle(cause)
+        prev_cause = self.context.safe_idle_cause
+        self.context.enter_safe_idle(cause, now=t)
         self.context.pending_plan_active = False
         self._queued_t1_event = None
 
@@ -276,7 +279,7 @@ class BrainAdapter:
         self.context.lamp_state = False
         self.auth.revoke_all()
 
-        if not was_safe_idle:
+        if not was_safe_idle or prev_cause != self.context.safe_idle_cause:
             self.audit.log_record(
                 AuditRecord(
                     ts=_iso_now(self._wall_clock()),
@@ -286,7 +289,7 @@ class BrainAdapter:
                     action="enter_safe_idle",
                     confirmed_by="none",
                     executed=True,
-                    result=cause,
+                    result=self.context.safe_idle_cause or cause,
                     policy_version=self.policy_cfg.version,
                     rule=1 if "override" in cause else None,
                     zone=None,
@@ -294,6 +297,38 @@ class BrainAdapter:
                     profile=self.policy_cfg.profile,
                 )
             )
+
+    def try_clear_safe_idle(
+        self,
+        now: Optional[float] = None,
+        all_procs_alive: bool = True,
+    ) -> bool:
+        """Exit SAFE-IDLE iff all causes cleared, all procs alive, and T_BOOT_STABLE passed."""
+        if not self.context.safe_idle:
+            return False
+        t = self._clock() if now is None else float(now)
+        cleared_cause = self.context.safe_idle_cause or "unknown"
+        if not self.context.try_clear_safe_idle(t, all_procs_alive=all_procs_alive):
+            return False
+        self._send_ring("idle")
+        self.audit.log_record(
+            AuditRecord(
+                ts=_iso_now(self._wall_clock()),
+                event_id="evt_safe_idle_cleared",
+                plan_id="pln_safe_idle_cleared",
+                tier=2,
+                action="safe_idle_cleared",
+                confirmed_by="none",
+                executed=True,
+                result=cleared_cause,
+                policy_version=self.policy_cfg.version,
+                rule=None,
+                zone=None,
+                outcome="cleared",
+                profile=self.policy_cfg.profile,
+            )
+        )
+        return True
 
     def _build_located_event(
         self, msg: Dict[str, Any], now: float
@@ -723,7 +758,11 @@ class BrainAdapter:
         etype = msg["type"]
         data = msg["data"]
 
-        if etype in {"heartbeat", "self_test"}:
+        if etype == "heartbeat":
+            if data.get("proc") == "p_vision":
+                self.context.note_vision_heartbeat(float(data.get("loop_hz", 0.0)), now=t)
+            return None
+        if etype == "self_test":
             return None
 
         if etype == "fault":
@@ -737,6 +776,18 @@ class BrainAdapter:
             return None
 
         if etype == "io_ack":
+            self.context.update_from_event(msg, now=t)
+            if not bool(data.get("ok", False)):
+                # Never record a failed or undeliverable command as done (e.g. --no-esp32).
+                self.audit.log_dict({
+                    "ts": self._wall_clock(),
+                    "event": "io_not_executed",
+                    "cmd": data.get("cmd"),
+                    "cmd_id": data.get("cmd_id"),
+                    "result": str(data.get("err") or "ack_failed"),
+                })
+                if data.get("cmd") == "lamp":
+                    self.context.lamp_state = False
             if self.fsm.state == FSMState.ACTUATING and data.get("cmd_id") == self._actuating_cmd_id:
                 ack_ok = bool(data.get("ok", False))
                 if not ack_ok and self.fsm.current_plan:
@@ -850,8 +901,12 @@ class BrainAdapter:
 
         return plan
 
-    def tick(self, now: Optional[float] = None) -> None:
-        """Advance FSM conflict window, reprompt/abandon timers, and ack timeouts."""
+    def tick(self, now: Optional[float] = None, all_procs_alive: bool = True) -> None:
+        """Advance FSM conflict window, reprompt/abandon timers, ack timeouts, and SAFE-IDLE recovery."""
         t = self._clock() if now is None else float(now)
         self.fsm.tick()
         self._finish_fsm_if_terminal(t)
+        if self.context.safe_idle:
+            self.try_clear_safe_idle(now=t, all_procs_alive=all_procs_alive)
+        else:
+            self.context.update_boot_stability(t, all_procs_alive=all_procs_alive)
