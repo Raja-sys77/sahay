@@ -1,148 +1,121 @@
-# SAHAY (सहाय) — Spatial Ambient Room Assistant for Elder Care
+# SAHAY (सहाय): a room assistant that asks before it acts
 
-> **Vishwakarma Awards 2026-27 — Theme 9: HCI 2.0 (Application ID: `VK26-AU-HCI-0095`)**  
-> *Fixed, Retrofit On-Device Spatial Room Assistant for Older and Low-Vision Adults.*
+Vishwakarma Awards 2026-27, Theme 9 HCI 2.0, application `VK26-AU-HCI-0095`. Stage 3 hardware prototype.
 
----
+SAHAY is a fixed device for an older or low-vision person who lives alone. A small wall head
+(camera, microphone, speaker) watches the room; a floor pod holds the Jetson Orin Nano and a
+2D LiDAR. When SAHAY sees something new on the floor it says where it is ("Water on the floor
+near the door. Shall I turn on the light?") and acts only after a spoken "yes" or a thumbs-up.
+Silence gets one more prompt and then nothing happens. Every decision is written to an audit log.
 
-## 1. Project Overview
-
-**SAHAY** is an edge-native, privacy-first ambient room assistant designed specifically for older adults and individuals with low vision living independently. Unlike wearable devices that require charging, active donning, or manual interaction, SAHAY retrofits onto existing living spaces using a fixed-elevation multimodal sensor head and an isolated spatial perception pipeline.
-
-### Core Capabilities
-- **On-Device Vision & Hazard Detection:** Real-time localization of floor hazards (water/liquid spills, obstacles) via TensorRT-accelerated lightweight object detection (YOLOX-Nano FP16, **3.03 ms / 357.8 FPS** on Jetson Orin Nano).
-- **Spatial Grounding & Zone Awareness:** Planar homography mapping camera pixel coordinates directly to real-world floor space, enforcing safety exclusions (e.g., private bedroom/bathroom zones).
-- **Multimodal Confirmation Loop (Tier 1 HCI):** Spoken prompt synthesis paired with dual-modality confirmation (low-latency offline keyword spotting or intuitive hand gestures) before any physical actuation.
-- **Architectural Safety Isolation:** Structural cryptographic token gate (**HMAC-SHA256 Token Authority**). *Perception never talks directly to actuation.* All physical actions must be authorized by the policy engine and validated by single-use token.
-- **Fail-Safe Runtime:** 4-role process architecture (`capture`, `perception`, `brain`, `actuation`) with 2.0 s heartbeats, 6.0 s hardware watchdog fallback to `SAFE-IDLE`, and instant token revocation on safety fault.
-
----
-
-## 2. System Architecture
-
-```
-                          +------------------------+
-                          |   Multimodal Sensors   |
-                          |  (Camera, Mic, LiDAR)  |
-                          +-----------+------------+
-                                      |
-                                      v
-                          +------------------------+
-                          |      p_perception      |
-                          | (YOLOX FP16 / Homog.)  |
-                          +-----------+------------+
-                                      |
-                           LocatedEvent (Schemas)
-                                      |
-                                      v
-     +------------------------------------------------------------------+
-     |                             p_brain                              |
-     |                                                                  |
-     |   +-------------------+              +-----------------------+   |
-     |   |   Policy Engine   | -----------> | Tier 1 Confirm FSM    |   |
-     |   | (Pure Evaluation) |  ActionPlan  | (Voice / Gesture In)  |   |
-     |   +-------------------+              +-----------+-----------+   |
-     |                                                  |               |
-     |                                                  v               |
-     |                                      +-----------------------+   |
-     |                                      |    Token Authority    |   |
-     |                                      |   (HMAC-SHA256 Mint)  |   |
-     |                                      +-----------+-----------+   |
-     +--------------------------------------------------|---------------+
-                                                        | AuthToken
-                                                        v
-                                            +-----------------------+
-                                            |      p_actuation      |
-                                            | (Verify Token & Fire) |
-                                            +-----------+-----------+
-                                                        |
-                                                        v
-                                            +-----------------------+
-                                            | Stand-in Test Load /  |
-                                            |  Isolated IR Emitter  |
-                                            +-----------------------+
-```
-
----
-
-## 3. Hardware Specifications & Benchmark Evidence
-
-All compute and inference benchmarks were evaluated on a live NVIDIA Jetson Orin Nano Developer Kit:
-
-| Subsystem | Specification / Measured Metric | Status |
+| Tier | Behaviour | Example |
 |---|---|---|
-| **Compute Carrier & Module** | NVIDIA Jetson Orin Nano Developer Kit (8GB LPDDR5) | Measured on board (`/proc/device-tree/model`) |
-| **System Memory** | 7870 MiB available to kernel | Measured on board (`free -m`) |
-| **Operating System** | JetPack 6.2 (L4T 36.4.3 / Ubuntu 22.04 LTS, kernel 5.15.148-tegra) | Measured on board (`/etc/nv_tegra_release`) |
-| **Object Detector** | YOLOX-Nano (Apache-2.0, ONNX export to TensorRT FP16) | Measured (`bench/results_20261016_095308.json`) |
-| **Inference Latency (Mean)** | **3.03 ms** (CV: 0.78% across 500 iterations) | Measured on board via TensorRT |
-| **Inference Latency (P95 / P99)** | **3.05 ms / 3.06 ms** | Measured on board via TensorRT |
-| **Detector Throughput** | **357.81 FPS** | Measured on board via TensorRT |
-| **Thermal Behavior** | Peak Temp: 48.5 °C (15W power profile, active fan cooling) | Measured on board |
-| **Electrical Interface** | Strictly Low-Voltage DC (< 12V DC). Mains isolated. | Verified in `hardware/wiring_notes.md` |
+| 1 | ask first, act only on a confirmed answer | spill on the floor |
+| 2 | act silently | presence-based light |
+| 3 | act and announce | unknown person in the room |
 
----
+The invariant "no Tier 1 action without a confirmed answer" is enforced by a single-use token
+check and tested on every build (`TEST-T1-SAFETY-01`, `tests/test_fsm_authz.py`).
 
-## 4. Repository Structure
+## Status (what is real today)
 
-```
-├── bench/                  # TensorRT benchmark harness, results JSON, and soak logs
-├── board/
-│   ├── actuation/          # HMAC-SHA256 token authority and stand-in actuator
-│   ├── audit/              # Append-only JSONL audit logger with fsync
-│   ├── grounding/          # Pure NumPy DLT planar homography and spatial zone math
-│   ├── hardware/           # Hardware sensor/actuator interfaces and fake test drivers
-│   ├── interaction/        # Tier 1 confirmation FSM and offline audio/gesture adapters
-│   │   └── new_engines/    # Offline KWS, Piper TTS wrapper, pluggable face embedding
-│   ├── policy/             # Pure severity policy engine (decide() function)
-│   └── runtime/            # 4-role process manager with watchdog and boot gate
-├── cad/                    # Parametric OpenSCAD enclosure models and design brief
-├── config/                 # YAML configuration (policy, zones, enrolled residents)
-├── coordination/           # Architecture decision records (DECISIONS.md) & progress logs
-├── docs/                   # FMEA safety table, standards compliance, and references
-├── evidence/               # Target specifications, deck data JSON, and human verification checklist
-├── hardware/               # KiCad schematic (sahay.kicad_sch), wiring notes, BOM.csv, and ERC report
-├── reports/                # Verification reports across all milestones
-├── tests/                  # Complete Pytest test suite (38 unit & invariant tests)
-└── tools/                  # Data capture sidecars, split & evaluation tools, FMEA verifiers
-```
+Measured on the Jetson (raw files in `results/`, each with `"platform": "jetson"`):
+- Person detector YOLOX-nano as a TensorRT FP16 engine built on the board: p50 11.8 ms per call,
+  2.4x faster than ONNX Runtime on the CPU, output correlation 0.99997 with the ONNX model
+  (`engine_parity_yolox_nano_416_fp16_20261204_0739.json`). Engine call only.
+- Boot self-test from a saved image: frame, engines, Vosk and prompts pass; clean shutdown
+  (`boot_selftest_20261204_141017.json`). Camera and microphone were not detected in that session.
+- YuNet 2022mar works on the board's OpenCV 4.5.4; 2023mar does not (`face_model_compat_*.json`).
 
----
+NOT MEASURED yet (spec §21 trials): face recognition, spill detection, voice, gesture,
+end-to-end and full-pipeline frame rate. `deck/results_table.md` is generated from `results/`
+and shows each row as NOT MEASURED until its trial file exists.
 
-## 5. Verification & Testing
+Known limits:
+- The ESP32 I/O hub (IR to the AC, LED ring, hardware STOP) is Phase 2 and not built. The runtime
+  runs with `--no-esp32`; lamp and IR commands are answered "device not connected" and audited as
+  not executed, so a "yes" to a spill prompt currently ends in "I couldn't do that".
+- Spill detection uses layer 1 only (floor change against a clean reference). The trained
+  classifier (layer 2) is off: its training data does not transfer to a real floor camera.
+- The floor calibration in `config/zones.yaml` is a placeholder until it is redone on site
+  with `tools/calibrate_floor.py`.
+- The wake word is "sa hay": the Vosk model has no word "sahay" (`config/commands.yaml`).
 
-The SAHAY codebase includes a rigorous test suite validating all safety invariants, state transitions, and mathematical models:
+## Hardware
+
+- Wall head: USB camera, USB microphone, USB speaker (a USB-C headset works for development).
+- Floor pod: Jetson Orin Nano 8 GB Developer Kit (JetPack 6.2), 2D LiDAR (model to confirm) at ~200 mm.
+- Low voltage only (12 V DC at most). Optional add-ons on the Jetson header: 12 V lamp through a
+  logic-level MOSFET, a software STOP button, a BME280.
+- Schematic: `hardware/sahay.kicad_sch` (PDF and PNG next to it), ERC 0 errors / 0 warnings,
+  pins checked against the firmware by `hardware/pin_check.py`. Design schematic, to be verified on the bench.
+- Bill of materials: `hardware/BOM.csv` and `hardware/BOM_NOTES.md`; `python3 tools/bom_totals.py`
+  totals each section and reconciles it with the KiCad BOM.
+- Enclosures: parametric CadQuery model in `cad/v2/` (`python3 cad/v2/build.py` writes STEP, STL,
+  renders and a fit-check report). Draft: 31 dimensions are still datasheet or assumed values
+  (`cad/v2/MEASURE_SHEET.md` lists what to measure).
+
+## Software
+
+Six processes started by `board/runtime/main.py`, talking over bounded queues and a
+shared-memory frame ring, each sending a heartbeat every second:
+
+| Process | Does |
+|---|---|
+| `p_capture` | camera frames into shared memory, microphone audio |
+| `p_vision` | YOLOX-nano person detection (TensorRT), YuNet + SFace faces, spill layer 1 |
+| `p_gesture` | MediaPipe thumbs-up / open palm, only while a prompt is waiting |
+| `p_audio` | Vosk grammar recognition, Piper speech from pre-rendered prompts |
+| `p_io` | LiDAR presence; ESP32 link (Phase 2) |
+| `p_brain` | severity policy engine, confirm-before-act FSM, tokens, watchdog, audit log |
+
+Safety: a process silent for 3 s puts SAHAY in SAFE-IDLE (every token revoked). At boot SAHAY
+stays in SAFE-IDLE until every self-test check passes. A module that fails to load reports a
+fault and stops, so it can never hide behind heartbeats. Thresholds live in `config/*.yaml`.
+
+## Running it
+
+On this PC:
 
 ```bash
-# Clone the repository
-git clone https://github.com/Raja-sys77/sahay.git
-cd sahay
-
-# Run the complete test suite (38 passing tests)
-pytest -v
+make check                      # tests, banned-pattern scan, config validation
 ```
 
-### Key Invariant Tests
-- `TEST-T1-SAFETY-01`: Exhaustive FSM path traversal proving no path reaches `ACTUATING` without passing through `CONFIRMED`.
-- `TEST-T1-RACE-03`: Simultaneous voice and gesture inputs resolve to exactly one single-use actuation token.
-- `TEST-AUTHZ-05`: Strict cryptographic rejection of forged, expired, mismatched, or replayed tokens.
-- `TEST-CONFIG-07`: Configuration parser rejects malformed schemas, missing sections, and negative timeouts.
-- `TEST-EXCLUSION-09`: Complete suppression of automated actions inside marked exclusion zones.
+On the Jetson (everything lives in `/home/orin/sahay-stage3`, with a venv made by
+`python3 -m venv --system-site-packages .venv` so it uses JetPack's TensorRT and OpenCV):
 
----
+```bash
+tools/bringup/sync_to_board.sh HEAD                      # from this PC: copy the committed tree
+bash tools/bringup/build_engines.sh                      # on the board: TensorRT engine + parity
+.venv/bin/python tools/bringup/boot_check.py             # boot self-test with camera and mic
+.venv/bin/python -m board.runtime.main --profile demo --no-esp32 --no-lidar
+.venv/bin/python tools/dashboard.py                      # live dashboard on http://127.0.0.1:8765
+```
 
-## 6. Safety & Licensing Compliance
+Model files are not in git; each `models/*/download.sh` fetches them and checks a pinned SHA-256.
+Licences are quoted in `models/*/LICENSES.md` and `docs/REFERENCES.md`.
 
-- **Permissive Open-Source Base:** Core perception utilizes YOLOX (Apache-2.0); voice synthesis runtime utilizes Piper (MIT License); spatial homography uses pure NumPy.
-- **FMEA Safety Audit:** All 16 failure modes in [`docs/FMEA.md`](docs/FMEA.md) are cross-referenced with automated test citations and verified via [`tools/check_fmea_citations.py`](tools/check_fmea_citations.py).
-- **Zero Mains Voltage:** The physical hardware carrier operates strictly on low-voltage DC ($\le 12\text{V}$ DC). No mains AC voltage is connected to or switched by the carrier PCB.
+Setup and trials, in order: `tools/calibrate_floor.py` (4 tape markers plus a check point),
+`tools/tune_spill.py`, `tools/enroll_face.py` (signed consent required; no images kept),
+`tools/run_trials.py` for each spec §21 trial, then `tools/make_results_table.py` and
+`tools/make_deck_assets.py`.
 
----
+## Repository
 
-## 7. Vishwakarma Awards Presentation Checklist
+```
+board/      runtime code (runtime, vision, audio, interaction, brain, policy, io, capture, actuation, audit)
+common/     config loading and validation, event schemas
+config/     every threshold and setting (YAML)
+tests/      unit and integration tests (fakes live only here)
+tools/      bring-up, calibration, enrolment, tuning, trials, dashboard, deck images
+models/     download scripts and licences (weights are not committed)
+results/    raw measurement files
+hardware/   KiCad schematic, BOM, wiring
+cad/v2/     enclosure CAD and its outputs
+firmware/   ESP32 hub firmware (Phase 2)
+training/   spill classifier training code (layer 2, currently off)
+deck/       results table, sources, and deck/assets/ images for the Stage 3 slides
+docs/       consent, FMEA, references, standards, master brief
+```
 
-Refer to [`evidence/HUMAN-TODO.md`](evidence/HUMAN-TODO.md) for laboratory and presentation deliverables:
-- Application ID: **`VK26-AU-HCI-0095`** (must be displayed on Slide 1).
-- Institutional lab photos with visible student ID badges.
-- Native KiCad EDA schematic session screenshots (`hardware/sahay.kicad_sch`).
-- 3D CAD parametric sensor head session screenshots (`cad/sahay_sensor_head.scad`).
+Rules for anyone changing this repo: `STANDING-RULES.md`.
