@@ -13,10 +13,14 @@ import multiprocessing as mp
 import os
 import queue
 import signal
+import subprocess
 import sys
 import threading
 import time
 import types
+from pathlib import Path
+
+import numpy as np
 
 from common.config import load_all_configs
 from board.runtime import main as runtime_main
@@ -143,3 +147,59 @@ def test_child_ignores_ctrl_c_and_stops_through_the_event():
     finally:
         if p.is_alive():
             p.kill()
+
+
+def _idle_child(*args):
+    stop = next(a for a in args if hasattr(a, "is_set"))
+    while not stop.is_set():
+        stop.wait(0.05)
+
+
+_LAUNCH = """
+import sys
+from board.runtime import main as m
+from tests import test_runtime_startup as t
+for name in ("run_audio", "run_brain", "run_capture", "run_gesture", "run_io", "run_vision"):
+    setattr(m, name, t._idle_child)
+m.logging.basicConfig(level=20, stream=sys.stdout, format="%(message)s")
+sys.exit(m.launch_runtime(profile="demo", lock_path=sys.argv[1]))
+"""
+
+
+def test_ctrl_c_on_the_whole_process_group_shuts_the_runtime_down(tmp_path):
+    root = Path(__file__).resolve().parents[1]
+    proc = subprocess.Popen(
+        [sys.executable, "-u", "-c", _LAUNCH, str(tmp_path / "lock")],
+        cwd=root, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, start_new_session=True,
+    )
+    try:
+        for line in proc.stdout:
+            if "Spawned p_gesture" in line:
+                break
+        threading.Event().wait(2.0)  # let the children reach their loops
+        os.killpg(proc.pid, signal.SIGINT)
+        out, _ = proc.communicate(timeout=20)
+        assert proc.returncode == 0, out
+    finally:
+        if proc.poll() is None:
+            os.killpg(proc.pid, signal.SIGKILL)
+            proc.wait()
+
+
+def test_capture_scales_a_frame_of_another_size(tmp_path):
+    import cv2
+
+    from board.capture.service import CaptureService
+
+    image = tmp_path / "big.png"
+    cv2.imwrite(str(image), np.zeros((1080, 1920, 3), dtype=np.uint8))
+    svc = CaptureService(
+        {"frame_mode": "file", "frame_path": str(image), "enable_audio": False,
+         "shm_name": f"sahay_test_{os.getpid()}", "camera": {"width": 640, "height": 480}}
+    )
+    svc.start()
+    try:
+        svc.step()
+        assert svc.frames_written == 1
+    finally:
+        svc.stop()
