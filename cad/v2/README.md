@@ -1,6 +1,6 @@
 # SAHAY CAD v2
 
-Wall head, wired floor pod (Jetson + RPLIDAR A1M8), raceway clips and an optional
+Wall head, wired floor pod (Jetson + 2D LiDAR, model TBD), raceway clips and an optional
 STOP pad. The old models in `cad/` are unchanged.
 
 **Status: draft styling.** The concept image has not been received, so the look

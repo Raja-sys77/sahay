@@ -217,7 +217,7 @@ def all_renders(p, out):
     go("04_pod_rear.png", [(i.shape, i.colour) for i in pg], (150, 18),
        "Floor pod, rear: power, USB and cable entry", zoom=0.95)
     placed, labels, legend = _exploded(pg, [
-        ("lidar_rotor", "RPLIDAR A1M8", (-230, -30)),
+        ("lidar_rotor", "2D LiDAR (model TBD)", (-230, -30)),
         ("pod_lidar_deck", "LiDAR deck + guard rim (printed)", (-250, 10)),
         ("lidar_usb_adapter", "LiDAR USB adapter", (170, -130)),
         ("pod_shell", "Tapered pod shell (printed)", (-60, -420)),

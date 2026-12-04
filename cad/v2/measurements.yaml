@@ -80,7 +80,7 @@ jetson:
   fan_air_gap: {v: 12.0, src: design, note: "free height above the fan"}
 
 lidar:
-  model: {v: RPLIDAR A1M8, src: spec, note: "BOM and config/io.yaml; confirm the label revision"}
+  model: {v: "TBD (envelope from RPLIDAR A1M8 datasheet)", src: assumed, note: "read the real model from the device label or lsusb"}
   # LiDAR frame: origin on the rotor axis, +x toward the motor, z=0 at the
   # lowest face of the motor board.
   footprint_x: {v: 96.74, src: datasheet, ref: slamtec_ds}
