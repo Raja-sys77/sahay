@@ -35,6 +35,7 @@ def _cfg_get(obj: Any, key: str, default: Any = None) -> Any:
 
 LABEL_HOLD_S = 10.0  # how long a box keeps its identity while its face is not visible
 LABEL_MIN_IOU = 0.3
+UNKNOWN_LABEL_CHECKS = 2  # one unmatched look is not enough to write "unknown" on a box
 
 
 def _best_overlap(box: Tuple[int, ...], tracks: List[Dict[str, Any]]) -> Optional[Dict[str, Any]]:
@@ -555,20 +556,26 @@ class FaceRecognizer:
             old = _best_overlap(item["box"], previous)
             if old is not None:
                 previous.remove(old)
-            track = {"box": item["box"], "entry": None, "unknown": False, "misses": 0, "face_ts": float(ts)}
+            track = {"box": item["box"], "entry": None, "unknown": False, "misses": 0, "strikes": 0, "face_ts": float(ts)}
             if item["entry"] is not None:
                 track["entry"] = item["entry"]
             elif not item["face"]:
                 # Face not visible: keep what this box was, for a limited time.
                 if old is not None and float(ts) - old["face_ts"] <= LABEL_HOLD_S:
-                    track.update(entry=old["entry"], unknown=old["unknown"], misses=old["misses"], face_ts=old["face_ts"])
+                    track.update(entry=old["entry"], unknown=old["unknown"], misses=old["misses"],
+                                 strikes=old["strikes"], face_ts=old["face_ts"])
             elif (old is not None and old["entry"] is not None and str(old["entry"]["id"]) not in taken
                   and old["misses"] + 1 < self.unknown_confirm_n):
                 # One weak view of a person already recognised does not make them a stranger.
                 track.update(entry=old["entry"], misses=old["misses"] + 1)
                 taken.add(str(old["entry"]["id"]))
+            elif item.get("match") is not None:
+                # Above the threshold but that person is already another box (usually the same
+                # face inside two overlapping boxes): not a stranger, and not named twice.
+                pass
             else:
                 track["unknown"] = True
+                track["strikes"] = (old["strikes"] if old is not None else 0) + 1
                 if stranger is None or item["score"] > stranger["score"]:
                     stranger = item
             if old is None or (old["entry"] is None) != (track["entry"] is None) or old["unknown"] != track["unknown"]:
@@ -612,7 +619,7 @@ class FaceRecognizer:
                 continue
             left.remove(track)
             out.append(str(track["entry"]["name"]) if track["entry"] is not None
-                       else ("unknown" if track["unknown"] else None))
+                       else ("unknown" if track["unknown"] and track["strikes"] >= UNKNOWN_LABEL_CHECKS else None))
         return out
 
 
