@@ -11,6 +11,7 @@ import argparse
 from datetime import date
 import os
 import sys
+import threading
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 import numpy as np
@@ -157,11 +158,26 @@ def run_interactive_enrollment(args: argparse.Namespace) -> int:
         print(f"ERROR: Could not open camera source {args.camera}", file=sys.stderr)
         return 1
 
+    # The runtime's camera mode, so enrolment sees faces the same way recognition will.
+    if str(args.camera).isdigit() and os.path.exists(args.io_config):
+        with open(args.io_config, "r", encoding="utf-8") as f:
+            cam = (yaml.safe_load(f) or {}).get("camera", {})
+        if cam.get("fourcc"):
+            cap.set(cv2.CAP_PROP_FOURCC, cv2.VideoWriter_fourcc(*str(cam["fourcc"])))
+        cap.set(cv2.CAP_PROP_FRAME_WIDTH, int(cam.get("width", 1280)))
+        cap.set(cv2.CAP_PROP_FRAME_HEIGHT, int(cam.get("height", 720)))
+    cap.set(cv2.CAP_PROP_BUFFERSIZE, 1)
+    waiter = threading.Event()
+
     embeddings: List[np.ndarray] = []
     try:
         print(f"Starting enrollment for {args.name} ({args.id}, role={args.role}, consent={consent_ref})")
         for idx, pose in enumerate(ENROLL_POSES, start=1):
             print(f"[{idx}/{len(ENROLL_POSES)}] Look {pose} (need score >= {ENROLL_MIN_DET_SCORE})...")
+            ready = cv2.getTickCount() + args.pose_delay * cv2.getTickFrequency()
+            while cv2.getTickCount() < ready:  # time to turn the head; keeps the camera buffer fresh
+                cap.read()
+                waiter.wait(0.01)
             while True:
                 ok, frame = cap.read()
                 if not ok or frame is None:
@@ -235,6 +251,8 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--consent-date", default=date.today().isoformat(), help="YYYY-MM-DD consent date")
     parser.add_argument("--consent-ref", default="", help="Signed consent record ID (e.g., C-001)")
     parser.add_argument("--camera", default="0", help="Camera index/device or video file path")
+    parser.add_argument("--io-config", default="config/io.yaml", help="Path to io.yaml (camera mode)")
+    parser.add_argument("--pose-delay", type=float, default=2.5, help="Seconds to take up each pose")
     parser.add_argument("--vision-config", default="config/vision.yaml", help="Path to vision.yaml")
     parser.add_argument("--enrolled-config", default="config/enrolled.yaml", help="Path to enrolled.yaml")
     parser.add_argument("--no-gui", action="store_true", help="Disable OpenCV preview window")
