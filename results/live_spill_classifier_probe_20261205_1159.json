@@ -1,0 +1,137 @@
+{
+ "platform": "jetson",
+ "kind": "spill classifier (layer 2) offline probe on live frames, water on a patterned carpet",
+ "date": "2026-12-05",
+ "model": "models/spill/spill_cls.onnx",
+ "backend": "onnxruntime CPU",
+ "runtime_changed": false,
+ "CLS_MIN_CONF": 0.6,
+ "regions": {
+  "wet_patch (frame 1)": {
+   "box_xywh_1280": [
+    480,
+    582,
+    112,
+    58
+   ],
+   "crops": [
+    {
+     "pad": 0.0,
+     "label": "object",
+     "liquid": 0.0,
+     "object": 1.0,
+     "shadow_light": 0.0
+    },
+    {
+     "pad": 0.2,
+     "label": "object",
+     "liquid": 0.0,
+     "object": 0.95,
+     "shadow_light": 0.05
+    },
+    {
+     "pad": 0.5,
+     "label": "unknown",
+     "liquid": 0.0,
+     "object": 0.52,
+     "shadow_light": 0.48
+    }
+   ]
+  },
+  "wet_patch (frame 2)": {
+   "box_xywh_1280": [
+    480,
+    582,
+    112,
+    58
+   ],
+   "crops": [
+    {
+     "pad": 0.0,
+     "label": "object",
+     "liquid": 0.0,
+     "object": 1.0,
+     "shadow_light": 0.0
+    },
+    {
+     "pad": 0.2,
+     "label": "object",
+     "liquid": 0.0,
+     "object": 0.96,
+     "shadow_light": 0.04
+    },
+    {
+     "pad": 0.5,
+     "label": "object",
+     "liquid": 0.0,
+     "object": 0.71,
+     "shadow_light": 0.29
+    }
+   ]
+  },
+  "clean_dry_floor_a": {
+   "box_xywh_1280": [
+    640,
+    320,
+    100,
+    60
+   ],
+   "crops": [
+    {
+     "pad": 0.0,
+     "label": "liquid",
+     "liquid": 0.86,
+     "object": 0.14,
+     "shadow_light": 0.0
+    },
+    {
+     "pad": 0.2,
+     "label": "liquid",
+     "liquid": 0.64,
+     "object": 0.23,
+     "shadow_light": 0.13
+    },
+    {
+     "pad": 0.5,
+     "label": "liquid",
+     "liquid": 0.94,
+     "object": 0.06,
+     "shadow_light": 0.0
+    }
+   ]
+  },
+  "clean_dry_floor_b": {
+   "box_xywh_1280": [
+    760,
+    590,
+    100,
+    60
+   ],
+   "crops": [
+    {
+     "pad": 0.0,
+     "label": "liquid",
+     "liquid": 0.98,
+     "object": 0.02,
+     "shadow_light": 0.0
+    },
+    {
+     "pad": 0.2,
+     "label": "liquid",
+     "liquid": 0.81,
+     "object": 0.19,
+     "shadow_light": 0.0
+    },
+    {
+     "pad": 0.5,
+     "label": "object",
+     "liquid": 0.01,
+     "object": 0.98,
+     "shadow_light": 0.01
+    }
+   ]
+  }
+ },
+ "conclusion": "On this scene the classifier did not identify the water and called clean dry floor liquid. It stays disabled.",
+ "limits": "one scene, one wet patch, hand-chosen boxes; not a trial"
+}
