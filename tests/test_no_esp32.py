@@ -155,3 +155,29 @@ def test_a_device_command_is_never_audited_as_done_before_the_device_answers(tmp
         else:
             adapter.handle_event(make_event("io_ack", {"cmd": "lamp", "ok": True, "cmd_id": cid}, source="p_io"))
             assert any(r.get("event") == "io_executed" and r.get("cmd_id") == cid for r in audit.read_raw_dicts())
+
+
+def test_confirmed_action_without_esp32_never_says_turning_on(tmp_path):
+    """Heard on the Jetson after a spoken yes: 'Turning on the light.' then the failure reply."""
+    from board.brain.adapter import BrainAdapter
+
+    said: List[str] = []
+
+    class _Context:
+        esp32_connected = False
+
+    class _Prompts:
+        def render(self, prompt_id, **fields):
+            return prompt_id
+
+    class _Brain:
+        context, prompts = _Context(), _Prompts()
+
+        def _send_say(self, text, **kwargs):
+            said.append(text)
+
+    BrainAdapter._say_device_done(_Brain(), "lamp_on_done", "pln", 1.0)
+    assert said == []
+    _Brain.context.esp32_connected = True
+    BrainAdapter._say_device_done(_Brain(), "lamp_on_done", "pln", 1.0)
+    assert said == ["lamp_on_done"]
