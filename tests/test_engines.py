@@ -115,7 +115,7 @@ def test_gesture_live_frame_processing_with_mediapipe_interface():
 
     class _FakeRecognizer:
         def recognize_for_video(self, mp_img, ts_ms: int):
-            assert mp_img.shape == (240, 320, 3)
+            assert mp_img.shape == (480, 640, 3)  # resized to gesture input_width
             gesture = SimpleNamespace(category_name="Thumb_Up", score=0.87)
             lms = [SimpleNamespace(x=0.2, y=0.2), SimpleNamespace(x=0.5, y=0.6)]
             return SimpleNamespace(gestures=[[gesture]], hand_landmarks=[lms])
@@ -125,7 +125,7 @@ def test_gesture_live_frame_processing_with_mediapipe_interface():
     gest._recognizer = _FakeRecognizer()
     gest.set_enabled(True, prompt_start_ts=10.0)
 
-    frame_bgr = np.zeros((480, 640, 3), dtype=np.uint8)
+    frame_bgr = np.zeros((960, 1280, 3), dtype=np.uint8)
     for i in range(4):
         assert gest.process(frame_bgr, ts=10.0 + i * 0.1) == []
     evs = gest.process(frame_bgr, ts=10.5)

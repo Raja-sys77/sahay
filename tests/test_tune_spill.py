@@ -60,7 +60,7 @@ def test_calibration_clicks_use_the_runtime_frame_size_and_check_markers(tmp_pat
               "--image", str(image)]
     assert calibrate_floor.main(common + ["--check-mm", "750,750", "--out-dir", str(tmp_path / "a")]) == 0
     assert calibrate_floor.main(common + ["--out-dir", str(tmp_path / "b")]) == 0
-    assert sizes == [(360, 640), (360, 640)]
+    assert sizes == [(720, 1280), (720, 1280)]
     checked = json.loads(next((tmp_path / "a").glob("calib_*.json")).read_text())
     unchecked = json.loads(next((tmp_path / "b").glob("calib_*.json")).read_text())
     assert checked["verified_on_check_points"] is True and checked["reprojection_mm"]["max"] < 1.0
