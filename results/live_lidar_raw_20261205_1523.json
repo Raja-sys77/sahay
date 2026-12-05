@@ -1,0 +1,13 @@
+{
+ "platform": "jetson",
+ "kind": "LiDAR raw read, single 6 s capture",
+ "usb_adapter": "Silicon Labs CP2102 (10c4:ea60), /dev/ttyUSB0",
+ "protocol": "LDROBOT 47-byte packets (header 0x54 0x2C) at 115200 baud; exact model not identified",
+ "packets_crc_ok": 1122,
+ "packets_crc_bad": 0,
+ "spin_hz": 10.24,
+ "full_rotations": 60,
+ "points_per_rotation_median": 205,
+ "degrees_with_a_return": 356,
+ "not_done": "read by a pyserial probe script, not by SAHAY: board/io/lidar.py only supports RPLIDAR. Presence, obstacle detection and distance accuracy NOT MEASURED."
+}
