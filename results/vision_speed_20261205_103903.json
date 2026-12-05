@@ -1,0 +1,33 @@
+{
+ "platform": "jetson",
+ "test": "vision_pipeline_speed",
+ "utc": "2026-12-05T05:09:03Z",
+ "capture": "1280x720",
+ "stage_ms_median_before_change": {
+  "person_tensorrt": 14.9,
+  "face_per_person_crop": 38.6,
+  "spill_layer1": 60.2,
+  "jpeg_1280": 8.0
+ },
+ "p_vision_loop_hz": {
+  "before": "6.6-8.2",
+  "after": 19.4
+ },
+ "person_boxes_on_video": {
+  "before": "refreshed every 2 s",
+  "after": "every vision frame"
+ },
+ "video_stream_over_ssh": {
+  "fps": 13.5,
+  "kb_per_frame": 26
+ },
+ "board": {
+  "temp_c_max": 49.6,
+  "ram_used_mb": 2071,
+  "ram_total_mb": 7607,
+  "load_1m": 1.65,
+  "cpus": 6,
+  "platform": "jetson"
+ },
+ "not_measured": "person detection accuracy; face false-accept rate at the new threshold 0.45"
+}
