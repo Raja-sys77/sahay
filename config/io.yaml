@@ -1,7 +1,7 @@
 camera:
   device: /dev/video0
-  width: 640
-  height: 360   # the board's UVC camera has no 640x480 mode; 480 stretched every frame
+  width: 1280   # 720p: at 640 wide, faces at desk distance measured 23-32 px (results/live_face_size_*)
+  height: 720   # 16:9: the board's UVC camera has no 640x480 mode
   fps: 30
   fourcc: MJPG
 audio_in:

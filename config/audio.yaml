@@ -11,7 +11,7 @@ tts:
   volume: 0.9
 gesture:
   model: models/gesture/gesture_recognizer.task
-  input_width: 320
+  input_width: 640
   GESTURE_STABLE_N: 5
   GESTURE_MIN_SCORE: 0.6
   HAND_MIN_PX: 40
