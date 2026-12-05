@@ -153,7 +153,9 @@ def run_interactive_enrollment(args: argparse.Namespace) -> int:
     recognizer = cv2.FaceRecognizerSF.create(recognizer_path, "")
 
     src: Any = int(args.camera) if str(args.camera).isdigit() else args.camera
-    cap = cv2.VideoCapture(src)
+    # V4L2 directly for a camera index: on the Jetson, OpenCV's default (GStreamer) returned no
+    # frames once a mode was set.
+    cap = cv2.VideoCapture(src, cv2.CAP_V4L2) if isinstance(src, int) else cv2.VideoCapture(src)
     if not cap.isOpened():
         print(f"ERROR: Could not open camera source {args.camera}", file=sys.stderr)
         return 1
@@ -178,9 +180,15 @@ def run_interactive_enrollment(args: argparse.Namespace) -> int:
             while cv2.getTickCount() < ready:  # time to turn the head; keeps the camera buffer fresh
                 cap.read()
                 waiter.wait(0.01)
+            give_up = cv2.getTickCount() + 40 * cv2.getTickFrequency()
             while True:
+                if cv2.getTickCount() > give_up:
+                    print("ERROR: no usable face in 40 s (is the camera delivering frames, and is the face "
+                          f"at least {min_px} px wide?). Nothing was saved.", file=sys.stderr)
+                    return 1
                 ok, frame = cap.read()
                 if not ok or frame is None:
+                    waiter.wait(0.05)
                     continue
                 vec, box, score = _extract_high_conf_embedding(
                     frame, detector, recognizer, min_score=ENROLL_MIN_DET_SCORE, min_face_px=min_px
