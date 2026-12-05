@@ -112,3 +112,29 @@ def test_separate_reader_process_does_not_delete_the_frame_buffer():
         shared_memory.SharedMemory(name=name, create=False).close()  # still there
     finally:
         writer.close()
+
+
+def test_frame_read_waits_out_a_write_in_progress():
+    """Seen on the Jetson at 1280x720: reads during a write returned no frame."""
+    import struct
+    import threading
+    import uuid
+
+    import numpy as np
+
+    from board.capture.frame_source import FrameSharedMemoryWriter, FrameSource
+
+    name = f"sahay_test_{uuid.uuid4().hex[:8]}"
+    writer = FrameSharedMemoryWriter(shm_name=name, width=8, height=8)
+    try:
+        writer.write(np.zeros((8, 8, 3), dtype=np.uint8))
+        reader = FrameSource(mode="shared", shm_name=name)
+        buf = writer._shm.buf
+        struct.pack_into("<Q", buf, 0, 3)  # odd: write in progress
+        threading.Timer(0.005, lambda: struct.pack_into("<Q", buf, 0, 4)).start()
+        frame, _ts, seq = reader.read()
+        assert frame is not None and seq == 4
+        del buf
+        reader.close()
+    finally:
+        writer.close()
