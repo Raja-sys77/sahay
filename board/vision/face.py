@@ -33,6 +33,24 @@ def _cfg_get(obj: Any, key: str, default: Any = None) -> Any:
     return getattr(obj, key, default)
 
 
+LABEL_HOLD_S = 10.0  # how long a box keeps its identity while its face is not visible
+LABEL_MIN_IOU = 0.3
+
+
+def _best_overlap(box: Tuple[int, ...], tracks: List[Dict[str, Any]]) -> Optional[Dict[str, Any]]:
+    """The track whose box overlaps `box` most (at least LABEL_MIN_IOU), or None."""
+    best, best_iou = None, LABEL_MIN_IOU
+    ax, ay, aw, ah = (float(v) for v in box)
+    for track in tracks:
+        bx, by, bw, bh = (float(v) for v in track["box"])
+        inter = max(0.0, min(ax + aw, bx + bw) - max(ax, bx)) * max(0.0, min(ay + ah, by + bh) - max(ay, by))
+        union = aw * ah + bw * bh - inter
+        iou = inter / union if union > 0 else 0.0
+        if iou >= best_iou:
+            best, best_iou = track, iou
+    return best
+
+
 def l2_normalize(vec: np.ndarray) -> np.ndarray:
     """Return 1D float32 L2-normalized vector."""
     arr = np.asarray(vec, dtype=np.float32).reshape(-1)
@@ -239,13 +257,7 @@ class FaceRecognizer:
         self._detector: Any = None
         self._recognizer: Any = None
 
-        self._active_count: int = 0
-        self._recognized: bool = False
-        self._recognized_entry: Optional[Dict[str, Any]] = None
-        self._total_checks: int = 0
-        self._unknown_checks: int = 0
-        self._unknown_emitted: bool = False
-        self._last_check_ts: Optional[float] = None
+        self.reset_state()
 
         self._seq: int = 0
         self._pending_events: Deque[Dict[str, Any]] = deque(maxlen=256)
@@ -393,8 +405,9 @@ class FaceRecognizer:
     def reset_state(self) -> None:
         """Reset per-visit face identity state (called when room becomes absent)."""
         self._active_count = 0
-        self._recognized = False
-        self._recognized_entry = None
+        self._tracks: List[Dict[str, Any]] = []
+        self._announced: set = set()
+        self._steady_checks = 0
         self._total_checks = 0
         self._unknown_checks = 0
         self._unknown_emitted = False
@@ -504,97 +517,103 @@ class FaceRecognizer:
         count = len(person_boxes)
         new_person = count > self._active_count
         self._active_count = count
-
         if new_person:
-            self._total_checks = 0
+            self._steady_checks = 0
 
-        if new_person and self._recognized:
-            # A new person arrived in the room; re-evaluate identity.
-            self._recognized = False
-            self._recognized_entry = None
-            self._total_checks = 0
-            self._unknown_checks = 0
-            self._unknown_emitted = False
-            self._last_check_ts = None
-
-        if self._recognized:
-            return []
-
-        if self._total_checks >= self.face_max_checks:
-            return []
-
+        interval = self.face_recheck_s
+        if self._steady_checks >= self.face_max_checks:
+            interval *= 3.0  # nothing has changed for a while: look less often, never stop
         if not new_person and self._last_check_ts is not None:
-            if (float(ts) - self._last_check_ts) < self.face_recheck_s:
+            if (float(ts) - self._last_check_ts) < interval:
                 return []
-
         self._last_check_ts = float(ts)
 
         frame_h, frame_w = frame.shape[:2]
-        emitted: List[Dict[str, Any]] = []
-        best_unknown_score = 0.0
-        best_unknown_zone: Optional[str] = None
-        saw_any_face = False
-
+        seen: List[Dict[str, Any]] = []  # one per person box, this check
         for idx, box in enumerate(person_boxes):
+            item: Dict[str, Any] = {"box": tuple(box), "face": False, "entry": None, "score": 0.0,
+                                    "zone": person_zones[idx] if person_zones and idx < len(person_zones) else None}
             cx, cy, cw, ch = compute_face_crop_box(box, frame_w, frame_h)
-            if cw <= 0 or ch <= 0:
+            if cw > 0 and ch > 0:
+                emb = self._extract_face_embedding(frame[cy : cy + ch, cx : cx + cw])
+                if emb is not None:
+                    item["face"] = True
+                    item["match"], item["score"] = match_embedding(emb, self.gallery, self.face_thresh)
+            seen.append(item)
+
+        # One enrolled person can be only one of the people in view: best score wins.
+        taken: set = set()
+        for item in sorted(seen, key=lambda i: -i["score"]):
+            match = item.get("match")
+            if match is not None and str(match["id"]) not in taken:
+                taken.add(str(match["id"]))
+                item["entry"] = match
+
+        previous, tracks, changed = list(self._tracks), [], False
+        stranger: Optional[Dict[str, Any]] = None
+        for item in seen:
+            old = _best_overlap(item["box"], previous)
+            if old is not None:
+                previous.remove(old)
+            track = {"box": item["box"], "entry": None, "unknown": False, "misses": 0, "face_ts": float(ts)}
+            if item["entry"] is not None:
+                track["entry"] = item["entry"]
+            elif not item["face"]:
+                # Face not visible: keep what this box was, for a limited time.
+                if old is not None and float(ts) - old["face_ts"] <= LABEL_HOLD_S:
+                    track.update(entry=old["entry"], unknown=old["unknown"], misses=old["misses"], face_ts=old["face_ts"])
+            elif (old is not None and old["entry"] is not None and str(old["entry"]["id"]) not in taken
+                  and old["misses"] + 1 < self.unknown_confirm_n):
+                # One weak view of a person already recognised does not make them a stranger.
+                track.update(entry=old["entry"], misses=old["misses"] + 1)
+                taken.add(str(old["entry"]["id"]))
+            else:
+                track["unknown"] = True
+                if stranger is None or item["score"] > stranger["score"]:
+                    stranger = item
+            if old is None or (old["entry"] is None) != (track["entry"] is None) or old["unknown"] != track["unknown"]:
+                changed = True
+            tracks.append(track)
+        self._tracks = tracks
+        self._steady_checks = 0 if changed else self._steady_checks + 1
+
+        if not any(i["face"] for i in seen):
+            return []
+        self._total_checks += 1
+        emitted: List[Dict[str, Any]] = []
+        for item in seen:
+            match = item["entry"]
+            if match is None or str(match["id"]) in self._announced:
                 continue
-            crop = frame[cy : cy + ch, cx : cx + cw]
-            emb = self._extract_face_embedding(crop)
-            if emb is None:
-                continue
+            self._announced.add(str(match["id"]))
+            emitted.append(self._make_event("face_result", ts, {
+                "label": str(match["role"]), "person_id": str(match["id"]), "name": str(match["name"]),
+                "score": round(float(item["score"]), 4), "zone": item["zone"], "checks": self._total_checks}))
 
-            if not saw_any_face:
-                # Only checks that found a face use up FACE_MAX_CHECKS: a back turned or a far
-                # seat for ten seconds must not end recognition for the rest of the visit.
-                self._total_checks += 1
-            saw_any_face = True
-            zone = person_zones[idx] if (person_zones is not None and idx < len(person_zones)) else None
-            matched, score = match_embedding(emb, self.gallery, self.face_thresh)
-            if matched is not None:
-                self._recognized = True
-                self._recognized_entry = matched
-                self._unknown_checks = 0
-                evt = self._make_event(
-                    "face_result",
-                    ts,
-                    {
-                        "label": str(matched["role"]),
-                        "person_id": str(matched["id"]),
-                        "name": str(matched["name"]),
-                        "score": round(float(score), 4),
-                        "zone": zone,
-                        "checks": self._total_checks,
-                    },
-                )
-                emitted.append(evt)
-                self._pending_events.append(evt)
-                return emitted
-
-            if score > best_unknown_score or best_unknown_zone is None:
-                best_unknown_score = max(0.0, float(score))
-                best_unknown_zone = zone
-
-        if saw_any_face:
-            self._unknown_checks += 1
-            if self._unknown_checks >= self.unknown_confirm_n and not self._unknown_emitted:
-                self._unknown_emitted = True
-                evt = self._make_event(
-                    "face_result",
-                    ts,
-                    {
-                        "label": "unknown",
-                        "person_id": None,
-                        "name": None,
-                        "score": round(float(best_unknown_score), 4),
-                        "zone": best_unknown_zone,
-                        "checks": self._unknown_checks,
-                    },
-                )
-                emitted.append(evt)
-                self._pending_events.append(evt)
-
+        # Strangers need UNKNOWN_CONFIRM_N checks in a row, and are announced once per visit.
+        self._unknown_checks = self._unknown_checks + 1 if stranger is not None else 0
+        if stranger is not None and self._unknown_checks >= self.unknown_confirm_n and not self._unknown_emitted:
+            self._unknown_emitted = True
+            emitted.append(self._make_event("face_result", ts, {
+                "label": "unknown", "person_id": None, "name": None,
+                "score": round(max(0.0, float(stranger["score"])), 4), "zone": stranger["zone"],
+                "checks": self._unknown_checks}))
+        self._pending_events.extend(emitted)
         return emitted
+
+    def labels_for(self, person_boxes: List[Tuple[int, int, int, int]]) -> List[Optional[str]]:
+        """Name, "unknown" or None (not established) for each box, from the latest face check."""
+        left = list(self._tracks)
+        out: List[Optional[str]] = []
+        for box in person_boxes:
+            track = _best_overlap(tuple(box), left)
+            if track is None:
+                out.append(None)
+                continue
+            left.remove(track)
+            out.append(str(track["entry"]["name"]) if track["entry"] is not None
+                       else ("unknown" if track["unknown"] else None))
+        return out
 
 
 def _load_vision_yaml(path: str) -> Dict[str, Any]:

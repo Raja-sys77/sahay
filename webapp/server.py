@@ -194,18 +194,35 @@ def config_view(config_dir: Path, profile: str = "demo") -> Dict[str, Dict[str, 
 
 
 # --------------------------------------------------------------------------- camera
+VIEW_MAX_AGE_S = 1.0
+VIDEO_MAX_WIDTH = 640  # the stream is scaled down: lighter to encode and to carry over SSH
+
+
+def read_vision_view(log_dir: Path) -> Dict[str, Any]:
+    try:
+        return json.loads((Path(log_dir) / "vision_view.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+
+
 def draw_overlay(frame: np.ndarray, state: Dict[str, Any]) -> np.ndarray:
     if not state.get("live"):
         return frame
     now = state["now"]
+    view = state.get("vision") or {}
     persons = state.get("persons")
-    if persons and now - persons.get("at", 0) <= PERSON_BOX_MAX_AGE_S:
-        face = state.get("face") or {}
-        who = face.get("name") or face.get("label") or "person"
-        for x, y, w, h in persons.get("boxes") or []:
-            cv2.rectangle(frame, (int(x), int(y)), (int(x + w), int(y + h)), (90, 200, 60), 2)
-            cv2.putText(frame, str(who), (int(x), max(16, int(y) - 6)), cv2.FONT_HERSHEY_SIMPLEX, 0.6,
-                        (90, 200, 60), 2)
+    if now - view.get("at", 0) <= VIEW_MAX_AGE_S:
+        boxes, names = view.get("boxes") or [], view.get("names") or []
+    elif persons and now - persons.get("at", 0) <= PERSON_BOX_MAX_AGE_S:
+        boxes, names = persons.get("boxes") or [], []
+    else:
+        boxes, names = [], []
+    for i, (x, y, w, h) in enumerate(boxes):
+        # Only the name established for this very box; otherwise just "person".
+        who = (names[i] if i < len(names) else None) or "person"
+        colour = (40, 170, 240) if who == "unknown" else (90, 200, 60)
+        cv2.rectangle(frame, (int(x), int(y)), (int(x + w), int(y + h)), colour, 3)
+        cv2.putText(frame, str(who), (int(x) + 4, max(30, int(y) - 8)), cv2.FONT_HERSHEY_SIMPLEX, 1.0, colour, 2)
     for hz in state.get("hazards") or []:
         x, y, w, h = (int(v) for v in hz["bbox"])
         cv2.rectangle(frame, (x, y), (x + w, y + h), (40, 60, 230), 2)
@@ -366,7 +383,7 @@ class RuntimeManager:
 
 # --------------------------------------------------------------------------- HTTP
 def make_server(log_dir: Path, config_dir: Path, feed: FrameFeed, runtime: RuntimeManager, host: str = "127.0.0.1",
-                port: int = 8765, access_key: Optional[str] = None, fps: float = 10.0) -> ThreadingHTTPServer:
+                port: int = 8765, access_key: Optional[str] = None, fps: float = 15.0) -> ThreadingHTTPServer:
     stopping = threading.Event()
     page_token = secrets.token_urlsafe(18)  # per run; POSTs must echo it (blocks cross-site requests)
     loopback_only = access_key is None
@@ -528,7 +545,12 @@ def make_server(log_dir: Path, config_dir: Path, feed: FrameFeed, runtime: Runti
                     if frame is None:
                         frame = message_frame("no camera frame: runtime not running")
                     else:
-                        frame = draw_overlay(frame, read_state(log_dir))
+                        state = read_state(log_dir)
+                        state["vision"] = read_vision_view(log_dir)
+                        frame = draw_overlay(frame, state)
+                        if frame.shape[1] > VIDEO_MAX_WIDTH:
+                            height = round(frame.shape[0] * VIDEO_MAX_WIDTH / frame.shape[1])
+                            frame = cv2.resize(frame, (VIDEO_MAX_WIDTH, height), interpolation=cv2.INTER_AREA)
                     ok, jpg = cv2.imencode(".jpg", frame, [cv2.IMWRITE_JPEG_QUALITY, 75])
                     if ok:
                         data = jpg.tobytes()

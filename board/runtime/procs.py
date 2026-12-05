@@ -17,6 +17,7 @@ from __future__ import annotations
 import logging
 import os
 import queue
+import threading
 import time
 from collections import deque
 from typing import Any, Dict, List, Optional, Tuple
@@ -91,6 +92,9 @@ def emit_self_test(events_q: Any, proc_name: str, seq: int, check: str, ok: bool
 
 class _NoEsp32(Exception):
     """p_io was started with --no-esp32."""
+
+
+VISION_WORKER_STALL_S = 5.0
 
 
 def forward_module_faults(events_q: Any, modules: List[Any]) -> None:
@@ -253,6 +257,7 @@ def run_vision(
     events_q: Any,
     stop_event: Any,
     shm_name: str = DEFAULT_SHM_NAME,
+    log_dir: str = "logs",
 ) -> None:
     """Process p_vision main loop wrapping PersonDetector, FaceRecognizer, SpillDetector."""
     proc_name = "p_vision"
@@ -306,16 +311,51 @@ def run_vision(
     frame_src: Optional[FrameSource] = None
     last_seq = 0
     last_hb = time.monotonic()
-    last_face_ts = 0.0
-    last_spill_ts = 0.0
     ticks = 0
 
     person_dt = 1.0 / max(1.0, cfg.vision.person.PERSON_FPS)
     spill_dt = 1.0 / max(0.5, cfg.spill.SPILL_FPS)
     face_dt = max(0.2, cfg.vision.face.FACE_RECHECK_S)
+    view_path = os.path.join(log_dir, "vision_view.json")
+
+    # Face and floor checks (tens of ms each, on the CPU) run beside the person loop, always on
+    # the newest frame, so person detection is never held up by them.
+    latest: List[Any] = [None]
+    fresh, done = threading.Event(), threading.Event()
+    slow_progress = [time.monotonic()]
+    slow_failure: List[BaseException] = []
+
+    def _face_and_floor() -> None:
+        last_face_ts = last_spill_ts = 0.0
+        last_count = 0
+        try:
+            while not (stop_event.is_set() or done.is_set()):
+                slow_progress[0] = time.monotonic()
+                if not fresh.wait(0.05):
+                    continue
+                fresh.clear()
+                frame, ts, boxes, zones = latest[0]
+                now_mono = time.monotonic()
+                # every face_dt (empty rooms too: it ends the visit), and at once when someone joins
+                if (now_mono - last_face_ts) >= face_dt or len(boxes) > last_count:
+                    last_face_ts, last_count = now_mono, len(boxes)
+                    for fev in face_rec.process(frame, boxes, ts, person_zones=zones or None):
+                        _put_event(events_q, fev)
+                if (now_mono - last_spill_ts) >= spill_dt:
+                    last_spill_ts = now_mono
+                    for sev in spill_det.process(frame, boxes, ts):
+                        _put_event(events_q, sev)
+                forward_module_faults(events_q, [face_rec, spill_det])
+        except BaseException as exc:  # handed to the main loop, which reports it and exits
+            slow_failure.append(exc)
+
+    worker = threading.Thread(target=_face_and_floor, name="face-and-floor", daemon=True)
+    worker.start()
 
     try:
         while not stop_event.is_set():
+            if slow_failure:
+                raise slow_failure[0]
             if frame_src is None:
                 try:
                     frame_src = FrameSource(mode="shared", shm_name=shm_name)
@@ -329,6 +369,7 @@ def run_vision(
 
             frame, ts, fseq = frame_src.read()
             now_mono = time.monotonic()
+            pause = 0.005
             if frame is not None and fseq != last_seq:
                 last_seq = fseq
                 person_events, person_boxes = person_det.process(frame, ts)
@@ -338,31 +379,32 @@ def run_vision(
                     if ev.get("type") == "person_present":
                         z = ev["data"].get("zone")
                         person_zones = [z] * len(person_boxes)
-
-                if (now_mono - last_face_ts) >= face_dt:  # empty rooms too: it ends the visit
-                    last_face_ts = now_mono
-                    for fev in face_rec.process(frame, person_boxes, ts, person_zones=person_zones or None):
-                        _put_event(events_q, fev)
-
-                if (now_mono - last_spill_ts) >= spill_dt:
-                    last_spill_ts = now_mono
-                    for sev in spill_det.process(frame, person_boxes, ts):
-                        _put_event(events_q, sev)
-                forward_module_faults(events_q, [person_det, face_rec, spill_det])
+                latest[0] = (frame, ts, list(person_boxes), person_zones)
+                fresh.set()
+                # Boxes for the live video, every frame (the person_present event is only periodic).
+                labels = face_rec.labels_for(person_boxes) if hasattr(face_rec, "labels_for") else []
+                write_json_atomic(view_path, {"at": time.time(), "names": labels,
+                                              "boxes": [[int(v) for v in b] for b in person_boxes]})
+                forward_module_faults(events_q, [person_det])
                 ticks += 1
+                pause = max(0.002, person_dt - (time.monotonic() - now_mono))
 
             if (now_mono - last_hb) >= hb_s:
                 hz = ticks / max(1e-3, now_mono - last_hb)
-                seq = emit_heartbeat(events_q, proc_name, seq, hz)
+                # A stuck face or floor check must not hide behind the person loop's heartbeat.
+                if now_mono - slow_progress[0] < VISION_WORKER_STALL_S:
+                    seq = emit_heartbeat(events_q, proc_name, seq, hz)
                 ticks = 0
                 last_hb = now_mono
 
-            stop_event.wait(person_dt)
+            stop_event.wait(pause)
     except Exception as exc:
         logger.exception("%s crashed: %s", proc_name, exc)
         forward_module_faults(events_q, [person_det, face_rec, spill_det])
         emit_fault(events_q, proc_name, seq, "vision_exception", str(exc))
     finally:
+        done.set()
+        worker.join(timeout=3.0)
         if frame_src is not None:
             frame_src.close()
         person_det.stop()
