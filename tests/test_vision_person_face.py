@@ -463,3 +463,48 @@ def test_face_checks_survive_faceless_frames_and_reset_after_absence(monkeypatch
     rec.process(frame, [], 240.0)
     rec.process(frame, [], 250.0)  # room empty long enough: new visit
     assert len([e for i in range(5) for e in rec.process(frame, box, 260.0 + 2 * i)]) == 1
+
+
+def test_each_person_box_gets_its_own_name_on_video(monkeypatch):
+    """Seen on the Jetson: every box on the live video carried the enrolled person's name."""
+    import numpy as np
+
+    from board.vision.face import FaceRecognizer
+    from webapp import server
+
+    me = np.zeros(128, dtype=np.float32); me[0] = 1.0
+    other = np.zeros(128, dtype=np.float32); other[1] = 1.0
+    cfg = {"vision": _base_vision_cfg(), "enrolled": [{"id": "p1", "name": "Asha", "role": "resident", "embedding": me}]}
+    rec = FaceRecognizer(cfg)
+    frame = np.zeros((720, 1280, 3), dtype=np.uint8)
+    boxes = [(50, 100, 300, 500), (700, 100, 300, 500)]
+    vectors = {"left": me, "right": other}
+    order = iter([])
+
+    def _embed(crop):
+        return vectors[next(order)]
+
+    monkeypatch.setattr(rec, "_extract_face_embedding", _embed)
+    events = []
+    for i in range(4):
+        order = iter(["left", "right"])
+        events += rec.process(frame, boxes, 10.0 + 2 * i)
+    assert [e["data"]["label"] for e in events] == ["resident", "unknown"]
+    assert rec.labels_for(boxes) == ["Asha", "unknown"]
+    assert rec.labels_for([(400, 600, 50, 50)]) == [None]  # a box never checked has no name
+    vectors["left"] = other  # one weak view does not turn a recognised person into a stranger
+    order = iter(["left", "right"])
+    rec.process(frame, boxes, 30.0)
+    assert rec.labels_for(boxes) == ["Asha", "unknown"]
+
+    drawn = []
+    monkeypatch.setattr(server.cv2, "putText", lambda img, text, *a, **k: drawn.append(text))
+    state = {"live": True, "now": 100.0, "face": {"name": "Asha"},
+             "persons": {"at": 100.0, "boxes": [list(b) for b in boxes]},
+             "vision": {"at": 100.0, "boxes": [list(b) for b in boxes], "names": ["Asha", "unknown"]}}
+    server.draw_overlay(frame.copy(), state)
+    assert drawn == ["Asha", "unknown"]
+    drawn.clear()
+    del state["vision"]  # without per-box names nothing is guessed from the last face seen
+    server.draw_overlay(frame.copy(), state)
+    assert drawn == ["person", "person"]

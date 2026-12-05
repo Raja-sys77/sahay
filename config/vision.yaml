@@ -3,7 +3,7 @@ person:
   backend: tensorrt
   engine: models/yolox/yolox_nano_416_fp16.engine
   onnx: models/yolox/yolox_nano.onnx
-  PERSON_FPS: 10
+  PERSON_FPS: 20
   PERSON_CONF: 0.45
   PERSON_NMS: 0.45
   T_ABSENT: 3
@@ -22,8 +22,8 @@ face:
   # YuNet 2022mar on OpenCV 4.5.4 raises in detect() when a side is <= 62 px; 63-80 px work
   # (sweep in results/face_model_compat_20261204_0628.json). Smaller crops are skipped.
   DET_MIN_INPUT_PX: 64
-  FACE_THRESH: 0.363
+  FACE_THRESH: 0.45  # above SFace's 0.363: others were being named as the enrolled person; solo genuine scores were 0.58-0.87
   FACE_RECHECK_S: 1
-  FACE_MAX_CHECKS: 10   # checks that found a face, per visit
+  FACE_MAX_CHECKS: 10   # after this many unchanged checks, look three times less often
   FACE_ABSENT_RESET_S: 5
   UNKNOWN_CONFIRM_N: 3
