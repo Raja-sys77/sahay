@@ -1,0 +1,18 @@
+{
+ "platform": "jetson",
+ "test": "live_voice",
+ "utc": "2026-12-05T04:25:23Z",
+ "audio": "USB-C headset (AB13X)",
+ "method": "one live speaker, one try per phrase; not an accuracy trial",
+ "recognised": [
+  "sa hay lights on",
+  "sa hay set ac to twenty four",
+  "sa hay lights off",
+  "sa hay what is the temperature (second session)"
+ ],
+ "not_registered": [
+  "'sa hay, temperature' on the first try (exact words spoken not recorded)"
+ ],
+ "ordinary_sentence_ignored": true,
+ "speaker_heard_by_user": true
+}
