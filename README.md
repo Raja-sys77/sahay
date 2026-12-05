@@ -1,88 +1,86 @@
-# SAHAY (सहाय): a room assistant that asks before it acts
+<div align="center">
 
-Vishwakarma Awards 2026-27, Theme 9 HCI 2.0, application `VK26-AU-HCI-0095`. Stage 3 hardware prototype.
+# SAHAY · सहाय
 
-SAHAY is a fixed device for an older or low-vision person who lives alone. A small wall head
-(camera, microphone, speaker) watches the room; a floor pod holds the Jetson Orin Nano and a
-2D LiDAR. When SAHAY sees something new on the floor it says where it is ("Water on the floor
-near the door. Shall I turn on the light?") and acts only after a spoken "yes" or a thumbs-up.
-Silence gets one more prompt and then nothing happens. Every decision is written to an audit log.
+**A room assistant that asks before it acts**
+
+On-device spatial assistance for older and low-vision people who live alone
+
+Vishwakarma Awards 2026-27 · Theme 9: HCI 2.0 · `VK26-AU-HCI-0095`
+
+[Overview](#overview) · [Architecture](#system-architecture) · [How it works](#how-it-works) · [Features](#features) · [Results](#results) · [Hardware](#hardware) · [Quick start](#running-it) · [Roadmap](#roadmap)
+
+</div>
+
+## Overview
+
+Someone with low vision may not see a new object on the floor, find a remote, or know who has walked
+in. SAHAY stays in the room, needs no wearable or screen, and speaks to them. It runs entirely on a
+Jetson Orin Nano, and it never takes a risky action without a clear "yes".
+
+## System architecture
+
+![SAHAY system architecture](docs/images/architecture.png)
+
+## How it works
+
+1. **Sense:** camera and microphone watch and listen.
+2. **Understand:** people, faces, new floor objects, speech and gestures are recognised on the device.
+3. **Decide:** the policy engine picks a tier by risk.
+4. **Ask:** "Something is on the floor in the walkway. Shall I turn on the light?"
+5. **Act:** only on a confirmed answer, using a single-use signed token. Every decision is logged.
 
 | Tier | Behaviour | Example |
 |---|---|---|
-| 1 | ask first, act only on a confirmed answer | spill on the floor |
-| 2 | act silently | presence-based light |
-| 3 | act and announce | unknown person in the room |
+| 1 | Ask first | floor hazard |
+| 2 | Act silently | presence-based light |
+| 3 | Announce | unknown person |
 
-The invariant "no Tier 1 action without a confirmed answer" is enforced by a single-use token
-check and tested on every build (`TEST-T1-SAFETY-01`, `tests/test_fsm_authz.py`).
+**Safety:** silence means no action. If any process stalls for 3 s, SAHAY enters safe idle and revokes
+all tokens. If a device is not connected, it says it couldn't do that.
 
-## Status (what is real today)
+## Features
 
-Measured on the Jetson (raw files in `results/`, each with `"platform": "jetson"`):
-- Person detector YOLOX-tiny as a TensorRT FP16 engine built on the board: p50 15.5 ms per call,
-  5.2x faster than ONNX Runtime on the CPU, output correlation 0.99999 with the ONNX model
-  (`engine_parity_yolox_tiny_416_fp16_20261205_0518.json`). Engine call only.
-- Boot self-test from a saved image: frame, engines, Vosk and prompts pass; clean shutdown
-  (`boot_selftest_20261204_141017.json`). Camera and microphone were not detected in that session.
-- YuNet 2022mar works on the board's OpenCV 4.5.4; 2023mar does not (`face_model_compat_*.json`).
+**In the current prototype**
+- Person detection with TensorRT acceleration
+- Face enrolment, greeting by name, unknown-person announcement
+- New-object-on-floor detection with a spoken question and voice answer
+- Offline voice commands and spoken replies
+- Thumbs-up and open-palm recognition
+- Web dashboard: live video, conversation, audit trail, system health, STOP
 
-Checked live on the Jetson on 5 Dec 2026 (single sessions, approximate setup; not accuracy trials):
-- Camera, microphone and speaker; boot self-test with all four checks passing.
-- Person detection; face enrolment, then recognition of the enrolled person across leave-and-return rounds.
-- Voice commands. Without the hub, lamp and AC commands are answered "I couldn't do that".
-- Gestures at close range (thumbs-up, open palm). Not yet tried as the answer to a live question.
-- A bottle placed on the floor: detected, asked about, answered "yes" by voice, audited as not executed
-  (`live_spill_20261205_113136.json`). Typed STOP puts SAHAY in safe idle; release resumes it.
+**Designed, integration pending**
+- ESP32 hub: IR control of the AC, lamp, LED ring, temperature sensor, hardware STOP
+  (firmware compiles; not yet run on hardware)
+- 2D LiDAR presence and obstacle mapping (code written; no sensor connected yet)
+- Liquid-spill recognition (a classifier is trained but does not yet work on real floors)
 
-Not working or not verified:
-- Liquid spills: not demonstrated. The layer 2 classifier failed on a wet carpet
-  (`live_spill_classifier_probe_20261205_1159.json`) and stays off.
-- LiDAR and the ESP32 hub (lamp, IR, AC): future work. Code and PC tests exist; never run on hardware.
-- The spec §21 trials are NOT MEASURED. `deck/results_table.md` is generated from `results/` and shows
-  each of those rows as NOT MEASURED until its trial file exists.
+## Results
 
-Known limits:
-- The ESP32 I/O hub (IR to the AC, LED ring, hardware STOP) is Phase 2 and not built. The runtime
-  runs with `--no-esp32`; lamp and IR commands are answered "device not connected" and audited as
-  not executed, so a "yes" to a spill prompt currently ends in "I couldn't do that".
-- Spill detection uses layer 1 only (floor change against a clean reference). The trained
-  classifier (layer 2) is off: its training data does not transfer to a real floor camera.
-- The floor calibration in `config/zones.yaml` is a placeholder until it is redone on site
-  with `tools/calibrate_floor.py`.
-- The wake word is "sa hay": the Vosk model has no word "sahay" (`config/commands.yaml`).
+| Measurement | Result |
+|---|---|
+| Person detector on Jetson (engine call, median) | 15.5 ms, against 80.0 ms on CPU |
+| Vision loop rate | 19.4 Hz |
+| Floor object: detect, ask, voice "yes" | 1 of 1 live trial (no appliance connected) |
+| Spill classifier, public test images, offline | 91.1% accuracy (n = 370); failed on a live wet carpet |
+
+Live checks were single sessions in one lab room on 5 Dec 2026. Home trials, night-time and user
+testing are still to be done. Raw files are in [`results/`](results/).
 
 ## Hardware
 
-- Wall head: USB camera, USB microphone, USB speaker (a USB-C headset works for development).
-- Floor pod: Jetson Orin Nano 8 GB Developer Kit (JetPack 6.2), 2D LiDAR (model to confirm) at ~200 mm.
-- Low voltage only (12 V DC at most). Optional add-ons on the Jetson header: 12 V lamp through a
-  logic-level MOSFET, a software STOP button, a BME280.
-- Schematic: `hardware/sahay.kicad_sch` (PDF and PNG next to it), ERC 0 errors / 0 warnings,
-  pins checked against the firmware by `hardware/pin_check.py`. Design schematic, to be verified on the bench.
-- Bill of materials: `hardware/BOM.csv` and `hardware/BOM_NOTES.md`; `python3 tools/bom_totals.py`
-  totals each section and reconciles it with the KiCad BOM.
-- Enclosures: parametric CadQuery model in `cad/v2/` (`python3 cad/v2/build.py` writes STEP, STL,
-  renders and a fit-check report). Draft: 31 dimensions are still datasheet or assumed values
-  (`cad/v2/MEASURE_SHEET.md` lists what to measure).
+![Enclosure design: wall head, floor pod, STOP pad](docs/images/enclosure.png)
 
-## Software
+*CAD design, not yet manufactured.*
 
-Six processes started by `board/runtime/main.py`, talking over bounded queues and a
-shared-memory frame ring, each sending a heartbeat every second:
-
-| Process | Does |
+| Item | Details |
 |---|---|
-| `p_capture` | camera frames into shared memory, microphone audio |
-| `p_vision` | YOLOX-tiny person detection (TensorRT), YuNet + SFace faces, spill layer 1 |
-| `p_gesture` | MediaPipe thumbs-up / open palm, only while a prompt is waiting |
-| `p_audio` | Vosk grammar recognition, Piper speech from pre-rendered prompts |
-| `p_io` | LiDAR presence; ESP32 link (Phase 2) |
-| `p_brain` | severity policy engine, confirm-before-act FSM, tokens, watchdog, audit log |
+| Compute | Jetson Orin Nano 8 GB Developer Kit |
+| Prototype I/O | USB camera, USB-C headset |
+| Planned I/O | 2D LiDAR, ESP32 hub (IR, BME280, LED ring, lamp, STOP) |
+| Design files | [schematic](hardware/sahay_schematic.pdf), [BOM](hardware/BOM.csv), [CAD](cad/v2/), [firmware](firmware/esp32/) |
 
-Safety: a process silent for 3 s puts SAHAY in SAFE-IDLE (every token revoked). At boot SAHAY
-stays in SAFE-IDLE until every self-test check passes. A module that fails to load reports a
-fault and stops, so it can never hide behind heartbeats. Thresholds live in `config/*.yaml`.
+Low voltage only. Enrolment needs consent and keeps no images ([consent](docs/CONSENT.md)).
 
 ## Running it
 
@@ -125,6 +123,28 @@ Setup and trials, in order: `tools/calibrate_floor.py` (4 tape markers plus a ch
 `tools/run_trials.py` for each spec §21 trial, then `tools/make_results_table.py` and
 `tools/make_deck_assets.py`.
 
+## Roadmap
+
+We are committed to completing these after the Stage 3 submission:
+
+1. Connect the ESP32 hub and verify AC and lamp control by voice.
+2. Connect the LiDAR and calibrate zones.
+3. Collect real floor data and retrain spill recognition.
+4. Run accuracy and false-alarm trials.
+5. Build the enclosures and test in homes with consenting users.
+
+## Project journey
+
+| Stage | Outcome |
+|---|---|
+| 1: Proposal | Problem and three-tier interaction |
+| 2: Design | Policy engine, confirmation logic, token gate, first schematic and CAD |
+| 3: Prototype | Running system on the Jetson, web dashboard, revised schematic and CAD |
+
+Files cited in the Stage 2 submission are in the
+[earlier snapshot](https://github.com/Raja-sys77/sahay/tree/350392d). Its 3 ms detector figure is
+superseded by the result above.
+
 ## Repository
 
 ```
@@ -138,8 +158,8 @@ models/     download scripts and licences (weights are not committed)
 results/    raw measurement files
 hardware/   KiCad schematic, BOM, wiring
 cad/v2/     enclosure CAD and its outputs
-firmware/   ESP32 hub firmware (Phase 2)
-training/   spill classifier training code (layer 2, currently off)
+firmware/   ESP32 hub firmware
+training/   spill classifier training code (currently off)
 deck/       results table, sources, and deck/assets/ images for the Stage 3 slides
 docs/       consent, FMEA, references, standards, master brief
 ```
