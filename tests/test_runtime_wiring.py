@@ -613,6 +613,8 @@ def test_run_brain_broadcasts_ring_safe_idle_and_idle_to_all_output_queues(tmp_p
             threading.Event().wait(0.08)
 
         assert cleared["done"] is True
+        # the announcement is queued just after the ring: wait for it before draining
+        _wait_until(lambda: any(c.get("type") == "say" for c in list(audio_cmd_q.queue)))
         idle_io = _drain_queue(io_cmd_q)
         idle_audio = _drain_queue(audio_cmd_q)
         idle_gest = _drain_queue(gesture_cmd_q)
