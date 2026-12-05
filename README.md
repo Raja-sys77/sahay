@@ -20,9 +20,9 @@ check and tested on every build (`TEST-T1-SAFETY-01`, `tests/test_fsm_authz.py`)
 ## Status (what is real today)
 
 Measured on the Jetson (raw files in `results/`, each with `"platform": "jetson"`):
-- Person detector YOLOX-nano as a TensorRT FP16 engine built on the board: p50 11.8 ms per call,
-  2.4x faster than ONNX Runtime on the CPU, output correlation 0.99997 with the ONNX model
-  (`engine_parity_yolox_nano_416_fp16_20261204_0739.json`). Engine call only.
+- Person detector YOLOX-tiny as a TensorRT FP16 engine built on the board: p50 15.5 ms per call,
+  5.2x faster than ONNX Runtime on the CPU, output correlation 0.99999 with the ONNX model
+  (`engine_parity_yolox_tiny_416_fp16_20261205_0518.json`). Engine call only.
 - Boot self-test from a saved image: frame, engines, Vosk and prompts pass; clean shutdown
   (`boot_selftest_20261204_141017.json`). Camera and microphone were not detected in that session.
 - YuNet 2022mar works on the board's OpenCV 4.5.4; 2023mar does not (`face_model_compat_*.json`).
@@ -63,7 +63,7 @@ shared-memory frame ring, each sending a heartbeat every second:
 | Process | Does |
 |---|---|
 | `p_capture` | camera frames into shared memory, microphone audio |
-| `p_vision` | YOLOX-nano person detection (TensorRT), YuNet + SFace faces, spill layer 1 |
+| `p_vision` | YOLOX-tiny person detection (TensorRT), YuNet + SFace faces, spill layer 1 |
 | `p_gesture` | MediaPipe thumbs-up / open palm, only while a prompt is waiting |
 | `p_audio` | Vosk grammar recognition, Piper speech from pre-rendered prompts |
 | `p_io` | LiDAR presence; ESP32 link (Phase 2) |

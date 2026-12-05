@@ -123,7 +123,7 @@ def architecture() -> Path:
     ax.text(0.51, 0.93, "Jetson Orin Nano: six processes, heartbeats every 1 s", ha="center", fontsize=12, fontweight="bold")
     procs = [
         (0.27, 0.72, "p_capture\ncamera + mic\nshared-memory frames"),
-        (0.44, 0.72, "p_vision\nYOLOX-nano\n(TensorRT FP16)\nYuNet + SFace faces\nspill: floor change"),
+        (0.44, 0.72, "p_vision\nYOLOX-tiny\n(TensorRT FP16)\nYuNet + SFace faces\nspill: floor change"),
         (0.61, 0.72, "p_gesture\nMediaPipe gestures\n(only while a\nprompt waits)"),
         (0.27, 0.46, "p_audio\nVosk grammar ASR\nPiper TTS (pre-rendered)"),
         (0.44, 0.46, "p_io\nLiDAR presence\nESP32 link: Phase 2"),
@@ -217,7 +217,7 @@ def _latest(pattern: str):
 
 
 def latency() -> Path:
-    path, d = _latest("engine_parity_yolox_nano_416_fp16_*.json")
+    path, d = _latest("engine_parity_yolox_tiny_416_fp16_*.json")
     fig = _fig("Person detector on the Jetson: TensorRT vs CPU",
                f"results/{path.name} (platform {d['platform']})" if d else "NOT MEASURED")
     ax = fig.add_axes([0.10, 0.16, 0.55, 0.68])
@@ -233,7 +233,7 @@ def latency() -> Path:
             ax.text(x + 0.18, b + 0.5, f"{b:.1f}", ha="center", fontsize=12)
         ax.set_xticks(xs)
         ax.set_xticklabels(labels, fontsize=12)
-        ax.set_ylabel("ms per call (YOLOX-nano 416x416)")
+        ax.set_ylabel("ms per call (YOLOX-tiny 416x416)")
         ax.legend(frameon=False)
         for s in ("top", "right"):
             ax.spines[s].set_visible(False)

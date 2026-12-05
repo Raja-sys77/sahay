@@ -22,4 +22,4 @@ build() {  # onnx engine
   "$PY" tools/bringup/engine_parity.py --engine "$engine" --onnx "$onnx" --out-dir results
 }
 
-build models/yolox/yolox_nano.onnx models/yolox/yolox_nano_416_fp16.engine
+build models/yolox/yolox_tiny.onnx models/yolox/yolox_tiny_416_fp16.engine
