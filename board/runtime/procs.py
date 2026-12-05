@@ -857,12 +857,14 @@ def run_brain(
 
             if (now_mono - last_wd_check) >= 0.5 and now_mono >= wd_grace_until:
                 last_wd_check = now_mono
-                # Before the boot self-test passes, a process that has never sent a heartbeat is
-                # still loading its models (TensorRT, Vosk take longer than DEAD_AFTER_S); boot
-                # SAFE-IDLE already holds and boot_waiting is logged. It is not declared dead yet.
+                # A process that has never sent a heartbeat is still loading its models (TensorRT,
+                # Vosk and MediaPipe take longer than DEAD_AFTER_S, and some own no boot check, so
+                # the self-test can pass first). SAFE-IDLE holds until every process has been heard;
+                # only after BOOT_LOAD_MAX_S is a silent one declared dead.
+                load_over = boot.passed and (now_mono - t_boot) > cfg.policy.timings.BOOT_LOAD_MAX_S
                 dead = [
                     p for p in wd.dead_procs(current_time=now_mono)
-                    if boot.passed or p in heartbeat_seen
+                    if p in heartbeat_seen or load_over
                 ]
                 if dead:
                     cause = f"watchdog_dead:{','.join(dead)}"

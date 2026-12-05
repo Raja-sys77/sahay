@@ -11,6 +11,7 @@ timings:
   TOKEN_TTL_S: 2
   HEARTBEAT_S: 1
   DEAD_AFTER_S: 3
+  BOOT_LOAD_MAX_S: 60
   # §8.3 yes/no conflict window. Not listed in spec §17.2; added so it is not hard-coded.
   CONFLICT_WINDOW_S: 0.5
 thresholds:
