@@ -90,6 +90,8 @@ class LidarProcessor:
         self.enabled: bool = bool(lidar_cfg.get("enabled", True))
         self.model: str = str(lidar_cfg.get("model", "RPLIDAR_A1M8"))
         self.port: str = str(lidar_cfg.get("port", "/dev/ttyUSB1"))
+        self.driver: str = str(lidar_cfg.get("driver", "rplidar"))
+        self.baud: int = int(lidar_cfg.get("baud", 115200))
         self.ref_path: Path = Path(lidar_cfg.get("ref_path", "config/lidar_ref.npy"))
 
         self.lidar_range_mm: float = float(lidar_cfg.get("LIDAR_RANGE_MM", 4000.0))
@@ -150,13 +152,13 @@ class LidarProcessor:
 
         if self._lidar_drv is None:
             try:
-                from rplidar import RPLidar  # type: ignore
+                open_driver = self._driver_factory()
             except ImportError as exc:
                 raise RuntimeError(
-                    "rplidar library is required to read from a physical RPLiDAR device"
+                    f"{self.driver} driver is unavailable; it is required to read from a physical LiDAR"
                 ) from exc
             try:
-                self._lidar_drv = RPLidar(self.port)
+                self._lidar_drv = open_driver()
                 self._scan_iter = self._lidar_drv.iter_scans()
             except Exception as exc:
                 logger.error("Failed to open LiDAR on %s: %s", self.port, exc)
@@ -167,6 +169,17 @@ class LidarProcessor:
                 )
                 self._lidar_drv = None
                 self._scan_iter = None
+
+    def _driver_factory(self) -> Callable[[], Any]:
+        if self.driver == "ldrobot":
+            from board.io.ldrobot import LDRobotLidar
+
+            return lambda: LDRobotLidar(self.port, self.baud)
+        if self.driver == "rplidar":
+            from rplidar import RPLidar  # type: ignore
+
+            return lambda: RPLidar(self.port)
+        raise RuntimeError(f"unknown lidar driver: {self.driver!r} (ldrobot or rplidar)")
 
     @property
     def is_open(self) -> bool:
@@ -538,7 +551,7 @@ class LidarProcessor:
             return
         try:
             raw_scan = next(self._scan_iter)
-            # RPLidar iter_scans yields [(quality, angle, distance), ...]
+            # both drivers yield [(quality, angle, distance), ...]
             converted = [(float(pt[1]), float(pt[2]), float(pt[0])) for pt in raw_scan]
             self.process(converted, ts=now)
         except StopIteration:
