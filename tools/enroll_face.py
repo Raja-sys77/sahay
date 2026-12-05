@@ -33,6 +33,7 @@ ENROLL_POSES = (
     + ["slightly right"] * 3
 )
 ENROLL_MIN_DET_SCORE = 0.9
+ENROLL_NEAREST_RATIO = 1.5  # the face enrolled must be this much wider than any other face in view
 
 
 def save_enrollment(
@@ -98,6 +99,12 @@ def _extract_high_conf_embedding(
     _, faces = detector.detect(frame)
     if faces is None or len(faces) == 0:
         return None, None, 0.0
+
+    # Only the consenting person may be captured: if a second face is nearly as large, which one
+    # to take is a guess, so the frame is skipped.
+    widths = sorted((float(r[2]) for r in faces), reverse=True)
+    if len(widths) > 1 and widths[0] < ENROLL_NEAREST_RATIO * widths[1]:
+        return None, None, float(max(float(r[14]) for r in faces))
 
     best_face = None
     best_area = -1.0
@@ -183,8 +190,8 @@ def run_interactive_enrollment(args: argparse.Namespace) -> int:
             give_up = cv2.getTickCount() + 40 * cv2.getTickFrequency()
             while True:
                 if cv2.getTickCount() > give_up:
-                    print("ERROR: no usable face in 40 s (is the camera delivering frames, and is the face "
-                          f"at least {min_px} px wide?). Nothing was saved.", file=sys.stderr)
+                    print("ERROR: no usable face in 40 s (is the camera delivering frames, is the face "
+                          f"at least {min_px} px wide, and clearly the nearest one?). Nothing was saved.", file=sys.stderr)
                     return 1
                 ok, frame = cap.read()
                 if not ok or frame is None:

@@ -78,3 +78,30 @@ def test_homography_8_point_noise_fit_and_4_held_out():
 
     mean_held_out_err = np.mean(test_errors)
     assert mean_held_out_err < 15.0  # Sub-15mm error across 4 held-out points
+
+
+def test_enrolment_skips_frames_where_the_nearest_face_is_ambiguous():
+    import numpy as np
+
+    from tools.enroll_face import _extract_high_conf_embedding
+
+    class Det:
+        def __init__(self, widths):
+            self.rows = np.array([[0, 0, w, w] + [0] * 10 + [0.99] for w in widths], dtype=np.float32)
+
+        def setInputSize(self, size):
+            pass
+
+        def detect(self, frame):
+            return 1, self.rows
+
+    class Rec:
+        def alignCrop(self, frame, face):
+            return face
+
+        def feature(self, face):
+            return np.ones((1, 128), dtype=np.float32)
+
+    frame = np.zeros((720, 1280, 3), dtype=np.uint8)
+    assert _extract_high_conf_embedding(frame, Det([100, 80]), Rec())[0] is None
+    assert _extract_high_conf_embedding(frame, Det([160, 80]), Rec())[0] is not None
