@@ -16,6 +16,7 @@ import fcntl
 import logging
 import os
 import struct
+import threading
 import time
 import multiprocessing
 from multiprocessing import resource_tracker, shared_memory
@@ -87,6 +88,7 @@ class BoardLock:
         self.release()
 
 
+_RETRY = threading.Event()  # never set: a short pause between read attempts
 _OWNED_HERE: set = set()  # segments this process writes
 
 
@@ -297,9 +299,14 @@ class FrameSource:
         if self._shm is None:
             return None, 0.0, 0
         buf = self._shm.buf
-        for _ in range(3):
+        # A 1280x720 write takes a few ms: retrying without waiting often gave up mid-write.
+        for attempt in range(25):
+            if attempt:
+                _RETRY.wait(0.001)
             seq1 = struct.unpack_from("<Q", buf, 0)[0]
-            if seq1 == 0 or (seq1 % 2) != 0:
+            if seq1 == 0:
+                break
+            if (seq1 % 2) != 0:
                 continue
             ts, w, h, c = struct.unpack_from("<dIII", buf, 8)
             nbytes = int(w) * int(h) * int(c)
