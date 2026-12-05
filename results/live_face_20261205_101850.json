@@ -26,6 +26,6 @@
    "announced": "Someone I don't recognise is here."
   }
  ],
- "not_established": "whether the 'unknown' was another person or the enrolled person scoring below threshold (several people were in view during the session)",
+ "not_established": "user reports other people were in view at the 'unknown' report, so it is consistent with a correct stranger report; which face scored 0.28 was not recorded",
  "note": "one person, one session; not an accuracy trial. No images or embeddings are stored in git."
 }
