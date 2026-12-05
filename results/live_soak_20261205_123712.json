@@ -1,0 +1,53 @@
+{
+ "platform": "jetson",
+ "kind": "unattended run",
+ "started_at": 1796454432.984314,
+ "last_sample_at": 1796463595.6863205,
+ "hours": 2.55,
+ "samples": 306,
+ "samples_with_problems": 1,
+ "problems": [
+  {
+   "at": 1796454463.0260692,
+   "what": [
+    "safe idle: override_pressed"
+   ]
+  }
+ ],
+ "runtime_pids": [
+  22692
+ ],
+ "other_faults": [
+  "p_audio: tts_failed: aplay exited with 1: ALSA lib pcm_pulse.c:758:(pulse_prepare) PulseAudio: Unable to create stream: No such entity\n\naplay: set_params:1416: Unable to install hw params:\nACCESS:  RW_INTERLEAVED\nFORMAT:  S16_LE\nSUBFORMAT:  STD\nSAMPLE_BITS: 16\nFRAME_BITS: 16\nCHANNELS: 1\nRATE: 22050\nPERIOD_TIME: 125000\nPERIOD_SIZE: (2756 2757)\nPERIOD_BYTES: (5512 5513)\nPERIODS: 4\nBUFFER_TIME: 500000\nBUFFER_SIZE: 11025\nBUFFER_BYTES: 22050\nTICK_TIME: [0 0]"
+ ],
+ "temp_c": {
+  "first": 50.1,
+  "last": 50.8,
+  "min": 49.0,
+  "max": 50.9
+ },
+ "ram_used_mb": {
+  "first": 2951,
+  "last": 3169,
+  "min": 2936,
+  "max": 3184
+ },
+ "runtime_rss_mb": {
+  "first": 1376.2,
+  "last": 1404.5,
+  "min": 1376.2,
+  "max": 1404.5
+ },
+ "view_age_s": {
+  "first": 0.0,
+  "last": 0.02,
+  "min": 0.0,
+  "max": 0.08
+ },
+ "p_vision_hz": {
+  "min": 19.0
+ },
+ "not_checked": "microphone audio delivery",
+ "ended": "stopped by hand before the board was powered off",
+ "notes": "The one flagged sample is a deliberate web STOP test. A text-to-speech playback failure was logged during the run; at the end of the run the USB-C headset was not listed by lsusb, so speech output was not working then."
+}
