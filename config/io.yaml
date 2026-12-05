@@ -1,7 +1,7 @@
 camera:
   device: /dev/video0
   width: 640
-  height: 480
+  height: 360   # the board's UVC camera has no 640x480 mode; 480 stretched every frame
   fps: 30
   fourcc: MJPG
 audio_in:

@@ -1,0 +1,51 @@
+calibration_id: calib_20261201_1
+image_size: [640, 480]
+floor_markers_mm:
+  - [0, 0]
+  - [1500, 0]
+  - [1500, 1500]
+  - [0, 1500]
+homography:
+  - [13.888888888888914, 4.166666666666676, -3694.4444444444516]
+  - [0.0, -16.666666666666696, 7000.000000000011]
+  - [0.0, 0.005555555555555569, 1.0]
+reprojection_mm:
+  mean: 0.0
+  max: 0.0
+zones:
+  - name: near_door
+    spoken_as: "near the door"
+    polygon_mm:
+      - [0, 0]
+      - [750, 0]
+      - [750, 750]
+      - [0, 750]
+    walkway: true
+    exclusion: false
+  - name: walkway
+    spoken_as: "in the walkway"
+    polygon_mm:
+      - [750, 0]
+      - [1500, 0]
+      - [1500, 1500]
+      - [750, 1500]
+    walkway: true
+    exclusion: false
+  - name: couch
+    spoken_as: "by the couch"
+    polygon_mm:
+      - [0, 750]
+      - [750, 750]
+      - [750, 1500]
+      - [0, 1500]
+    walkway: false
+    exclusion: false
+  - name: private
+    spoken_as: ""
+    polygon_mm:
+      - [1600, 0]
+      - [2200, 0]
+      - [2200, 800]
+      - [1600, 800]
+    walkway: false
+    exclusion: true

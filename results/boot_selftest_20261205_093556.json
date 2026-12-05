@@ -1,0 +1,37 @@
+{
+  "platform": "jetson",
+  "test": "boot_selftest",
+  "utc": "2026-12-05T04:06:57Z",
+  "uname": "Linux ubuntu 5.15.199-tegra",
+  "commit": "e9238e6",
+  "frame_source": "live camera",
+  "command": "-m board.runtime.main --profile demo --no-esp32 --no-lidar",
+  "run_s": 60.0,
+  "shutdown": "clean",
+  "boot_checks": {
+    "vosk_loaded": {
+      "ok": true,
+      "detail": "models/vosk/vosk-model-small-en-us-0.15"
+    },
+    "prompts_rendered": {
+      "ok": true,
+      "detail": "all fixed-text prompts pre-rendered"
+    },
+    "engines_loaded": {
+      "ok": true,
+      "detail": "person=tensorrt face=face_detection_yunet_2022mar.onnx spill_classifier=disabled in config"
+    },
+    "frame": {
+      "ok": true,
+      "detail": "first frame in shared memory"
+    }
+  },
+  "boot_checks_skipped": [
+    "esp32_pong"
+  ],
+  "safe_idle_records": [
+    "booting"
+  ],
+  "exit_code": 0,
+  "log": "logs/boot_20261205_093556.log"
+}
