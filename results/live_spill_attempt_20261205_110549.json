@@ -1,0 +1,11 @@
+{
+ "platform": "jetson",
+ "test": "live_spill_attempt",
+ "utc": "2026-12-05T05:35:49Z",
+ "calibration": "approximate, board only, no floor marks",
+ "classifier": "disabled (layer 1 only)",
+ "empty_floor": "about 60 s and about 50 s with a still camera: no floor hazard reported",
+ "first_start": "one 'water on the floor' announcement on a floor with nothing placed; the camera view had changed and a person had entered",
+ "object_detection": "NOT MEASURED: the camera was moved during both object phases (58.8% of pixels changed in the second)",
+ "ask_then_confirm": "NOT MEASURED"
+}
