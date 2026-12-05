@@ -17,8 +17,11 @@ esp32:
   ack_timeout_s: 1
 lidar:
   enabled: true
-  model: RPLIDAR_A1M8
-  port: /dev/ttyUSB1
+  driver: ldrobot   # the sensor on the bench streams LDROBOT packets; "rplidar" for an RPLIDAR A1
+  model: LDROBOT_FORMAT   # exact model not identified
+  baud: 115200
+  # CP2102 adapter. ESP32 boards often carry the same chip: re-check this path when the hub is added.
+  port: /dev/serial/by-id/usb-Silicon_Labs_CP2102_USB_to_UART_Bridge_Controller_0001-if00-port0
   LIDAR_RANGE_MM: 4000
   LIDAR_DIFF_MM: 150
   OBSTACLE_MIN_MM: 80
