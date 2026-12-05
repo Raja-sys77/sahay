@@ -1,0 +1,43 @@
+{
+ "platform": "jetson",
+ "kind": "unattended run",
+ "started_at": 1796451002.501044,
+ "last_sample_at": 1796452415.52031,
+ "hours": 0.39,
+ "samples": 48,
+ "samples_with_problems": 0,
+ "problems": [],
+ "runtime_pids": [
+  20480
+ ],
+ "other_faults": [],
+ "temp_c": {
+  "first": 48.9,
+  "last": 48.9,
+  "min": 48.8,
+  "max": 50.1
+ },
+ "ram_used_mb": {
+  "first": 2920,
+  "last": 2953,
+  "min": 2920,
+  "max": 2958
+ },
+ "runtime_rss_mb": {
+  "first": 1366.5,
+  "last": 1387.1,
+  "min": 1366.5,
+  "max": 1387.1
+ },
+ "view_age_s": {
+  "first": 0.02,
+  "last": 0.03,
+  "min": 0.0,
+  "max": 0.05
+ },
+ "p_vision_hz": {
+  "min": 19.2
+ },
+ "not_checked": "microphone audio delivery",
+ "ended": "stopped by hand to restart SAHAY for a spill test"
+}
