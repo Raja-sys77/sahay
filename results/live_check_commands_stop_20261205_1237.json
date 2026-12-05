@@ -1,0 +1,8 @@
+{
+ "platform": "jetson", "kind": "functional check through the web app", "date": "2026-12-05",
+ "boot_checks": {"vosk_loaded": true, "prompts_rendered": true, "engines_loaded": true, "frame": true},
+ "loop_hz": {"p_io": 19.9, "p_audio": 31.4, "p_vision": 19.5, "p_capture": 29.7},
+ "typed_commands": {"what is the temperature": "I don't have a temperature reading yet.", "lights on": "I couldn't do that. (device not connected)", "set ac to 24": "I couldn't do that. (device not connected)"},
+ "stop": {"after_stop": {"safe_idle": true, "cause": "override_pressed"}, "after_release_12s": {"safe_idle": false}},
+ "serial_devices": "none (no LiDAR, no ESP32)"
+}

@@ -27,9 +27,20 @@ Measured on the Jetson (raw files in `results/`, each with `"platform": "jetson"
   (`boot_selftest_20261204_141017.json`). Camera and microphone were not detected in that session.
 - YuNet 2022mar works on the board's OpenCV 4.5.4; 2023mar does not (`face_model_compat_*.json`).
 
-NOT MEASURED yet (spec §21 trials): face recognition, spill detection, voice, gesture,
-end-to-end and full-pipeline frame rate. `deck/results_table.md` is generated from `results/`
-and shows each row as NOT MEASURED until its trial file exists.
+Checked live on the Jetson on 5 Dec 2026 (single sessions, approximate setup; not accuracy trials):
+- Camera, microphone and speaker; boot self-test with all four checks passing.
+- Person detection; face enrolment, then recognition of the enrolled person across leave-and-return rounds.
+- Voice commands. Without the hub, lamp and AC commands are answered "I couldn't do that".
+- Gestures at close range (thumbs-up, open palm). Not yet tried as the answer to a live question.
+- A bottle placed on the floor: detected, asked about, answered "yes" by voice, audited as not executed
+  (`live_spill_20261205_113136.json`). Typed STOP puts SAHAY in safe idle; release resumes it.
+
+Not working or not verified:
+- Liquid spills: not demonstrated. The layer 2 classifier failed on a wet carpet
+  (`live_spill_classifier_probe_20261205_1159.json`) and stays off.
+- LiDAR and the ESP32 hub (lamp, IR, AC): future work. Code and PC tests exist; never run on hardware.
+- The spec §21 trials are NOT MEASURED. `deck/results_table.md` is generated from `results/` and shows
+  each of those rows as NOT MEASURED until its trial file exists.
 
 Known limits:
 - The ESP32 I/O hub (IR to the AC, LED ring, hardware STOP) is Phase 2 and not built. The runtime
