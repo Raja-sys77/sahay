@@ -4,7 +4,7 @@ person:
   engine: models/yolox/yolox_tiny_416_fp16.engine
   onnx: models/yolox/yolox_tiny.onnx
   PERSON_FPS: 20
-  PERSON_CONF: 0.45
+  PERSON_CONF: 0.55   # YOLOX-tiny live: people 0.70-0.72, a black bottle 0.52
   PERSON_NMS: 0.45
   T_ABSENT: 3
   COUNT_MEDIAN_N: 5
