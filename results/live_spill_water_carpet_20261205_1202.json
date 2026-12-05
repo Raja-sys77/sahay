@@ -8,7 +8,12 @@
  "second_pour": "reported by the user; compared with a frame saved at 11:59:27",
  "camera_shift_px": 0.0,
  "newly_darkened": "no area on the carpet darker by more than 15 grey levels (blurred); only a faint ring around the first patch",
- "offline_layer1": {"candidates": [], "global_changed_fraction": 0.28, "note": "single-frame reference, so noisier than the runtime's 30-frame median"},
- "conclusion": "water detection on this carpet was not demonstrated",
- "limits": "pour amount and place not measured; one attempt, not a trial"
+ "offline_layer1": {
+  "candidates": [],
+  "global_changed_fraction": 0.28,
+  "note": "single-frame reference, so noisier than the runtime's 30-frame median"
+ },
+ "conclusion": "inconclusive: the watched floor area did not cover most of the carpet",
+ "limits": "pour amount and place not measured; one attempt, not a trial",
+ "setup_error_found_later": "The watched floor area (temporary board zones) covered only part of the carpet: 43% of the first patch's box in this view, 25% of the larger patch in the next view. The non-detection above does not show what floor change can do on water."
 }
