@@ -339,7 +339,7 @@ def run_vision(
                         z = ev["data"].get("zone")
                         person_zones = [z] * len(person_boxes)
 
-                if person_boxes and (now_mono - last_face_ts) >= face_dt:
+                if (now_mono - last_face_ts) >= face_dt:  # empty rooms too: it ends the visit
                     last_face_ts = now_mono
                     for fev in face_rec.process(frame, person_boxes, ts, person_zones=person_zones or None):
                         _put_event(events_q, fev)

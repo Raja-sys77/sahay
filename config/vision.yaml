@@ -24,5 +24,6 @@ face:
   DET_MIN_INPUT_PX: 64
   FACE_THRESH: 0.363
   FACE_RECHECK_S: 1
-  FACE_MAX_CHECKS: 10
+  FACE_MAX_CHECKS: 10   # checks that found a face, per visit
+  FACE_ABSENT_RESET_S: 5
   UNKNOWN_CONFIRM_N: 3

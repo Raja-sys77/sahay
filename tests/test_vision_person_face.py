@@ -256,6 +256,7 @@ def test_face_recognizer_state_machine(monkeypatch):
             {"id": "person_02", "name": "Shanthi", "role": "helper", "embedding": v_helper},
         ],
     }
+    cfg["vision"]["face"]["FACE_ABSENT_RESET_S"] = 3.0  # the 4 s gap below is a real departure
     rec = FaceRecognizer(cfg)
     frame = np.zeros((480, 640, 3), dtype=np.uint8)
     box = [(150, 80, 180, 320)]
@@ -438,3 +439,27 @@ def test_face_detector_is_chosen_by_a_real_detect_and_logged(monkeypatch, tmp_pa
     with pytest.raises(RuntimeError, match="no YuNet detector runs"):
         rec._init_models()
     assert any(e["data"]["what"] == "face_detector_unusable" for e in rec.events())
+
+
+def test_face_checks_survive_faceless_frames_and_reset_after_absence(monkeypatch):
+    """Seen on the Jetson: ten checks without a face ended recognition for good."""
+    import numpy as np
+
+    from board.vision.face import FaceRecognizer
+
+    rec = FaceRecognizer({"vision": _base_vision_cfg(), "zones": _zones_cfg()})
+    rec.gallery = []
+    face = [None]
+    monkeypatch.setattr(rec, "_extract_face_embedding", lambda crop: face[0])
+    frame = np.zeros((720, 1280, 3), dtype=np.uint8)
+    box = [(100, 100, 300, 500)]
+    for i in range(30):  # back turned
+        assert rec.process(frame, box, 100.0 + 2 * i) == []
+    face[0] = np.ones(128, dtype=np.float32)
+    out = [e for i in range(5) for e in rec.process(frame, box, 200.0 + 2 * i)]
+    assert [e["data"]["label"] for e in out] == ["unknown"]
+    rec.process(frame, [], 220.0)  # one missed detection: same visit
+    assert [e for i in range(5) for e in rec.process(frame, box, 222.0 + 2 * i)] == []
+    rec.process(frame, [], 240.0)
+    rec.process(frame, [], 250.0)  # room empty long enough: new visit
+    assert len([e for i in range(5) for e in rec.process(frame, box, 260.0 + 2 * i)]) == 1
