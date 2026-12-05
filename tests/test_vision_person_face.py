@@ -508,3 +508,20 @@ def test_each_person_box_gets_its_own_name_on_video(monkeypatch):
     del state["vision"]  # without per-box names nothing is guessed from the last face seen
     server.draw_overlay(frame.copy(), state)
     assert drawn == ["person", "person"]
+
+
+def test_one_face_in_two_overlapping_boxes_is_not_a_stranger(monkeypatch):
+    """Seen on the Jetson: a second box around the enrolled person announced a stranger (score 0.73)."""
+    import numpy as np
+
+    from board.vision.face import FaceRecognizer
+
+    me = np.zeros(128, dtype=np.float32); me[0] = 1.0
+    cfg = {"vision": _base_vision_cfg(), "enrolled": [{"id": "p1", "name": "Asha", "role": "resident", "embedding": me}]}
+    rec = FaceRecognizer(cfg)
+    monkeypatch.setattr(rec, "_extract_face_embedding", lambda crop: me)
+    frame = np.zeros((720, 1280, 3), dtype=np.uint8)
+    boxes = [(50, 100, 300, 500), (80, 110, 330, 500)]
+    events = [e for i in range(6) for e in rec.process(frame, boxes, 10.0 + 2 * i)]
+    assert [e["data"]["label"] for e in events] == ["resident"]
+    assert sorted(rec.labels_for(boxes), key=str) == ["Asha", None]
