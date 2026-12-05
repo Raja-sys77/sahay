@@ -1,0 +1,44 @@
+{
+ "platform": "jetson",
+ "test": "live_face_recognition_alone",
+ "utc": "2026-12-05T04:55:56Z",
+ "capture": "1280x720",
+ "enrolment": {
+  "poses": 10,
+  "self_check_cosine": [
+   0.8265,
+   0.8131,
+   0.8014
+  ],
+  "nearest_face_width_px_before": [
+   167,
+   219
+  ]
+ },
+ "FACE_THRESH": 0.363,
+ "recognition_events": [
+  {
+   "when": "during start-up",
+   "score": 0.5828
+  },
+  {
+   "when": "after active, greeted by name",
+   "score": 0.8672
+  },
+  {
+   "when": "still in view",
+   "score": 0.7494
+  },
+  {
+   "when": "returned, round 1",
+   "score": 0.7764
+  },
+  {
+   "when": "returned, round 2",
+   "score": 0.7836
+  }
+ ],
+ "unknown_reports": 0,
+ "leave_and_return_rounds": 2,
+ "note": "one enrolled person, one session, about 2.5 minutes; no stranger was tested in this run; not an accuracy trial"
+}
