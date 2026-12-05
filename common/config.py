@@ -190,6 +190,7 @@ class FaceVisionConfig:
     # Tried in order after `detector` if it cannot run a detection on this OpenCV build
     # (2022mar runs on the Jetson's OpenCV 4.5.4, 2023mar on OpenCV >= 4.8). Choice is logged.
     detector_alternatives: tuple = ()
+    FACE_ABSENT_RESET_S: float = 5.0  # room empty this long: the next person is checked afresh
 
 
 @dataclass(frozen=True)
@@ -595,6 +596,7 @@ def load_vision_yaml(path_or_str: str, is_content: bool = False) -> VisionConfig
             UNKNOWN_CONFIRM_N=int(f_raw["UNKNOWN_CONFIRM_N"]),
             DET_MIN_INPUT_PX=int(f_raw["DET_MIN_INPUT_PX"]),
             detector_alternatives=tuple(str(x) for x in (f_raw.get("detector_alternatives") or [])),
+            FACE_ABSENT_RESET_S=float(f_raw.get("FACE_ABSENT_RESET_S", 5.0)),
         ),
     )
 

@@ -1,0 +1,43 @@
+{
+ "platform": "jetson",
+ "test": "live_distance_session_1280x720",
+ "utc": "2026-12-05T04:36:04Z",
+ "capture": "1280x720",
+ "gesture_input_width": 640,
+ "HAND_MIN_PX": 40,
+ "gesture_fps": 7.9,
+ "distances": "requested 1 m and 2 m; not confirmed by tape, so no distance is claimed",
+ "face_width_px": {
+  "count": 255,
+  "min": 16,
+  "max": 356,
+  "at_or_above_60": 119
+ },
+ "Thumb_Up": {
+  "frames": 129,
+  "hand_px_median": 158.8,
+  "hand_px_max": 240.3,
+  "score_median": 0.613,
+  "frames_score_below_0.6": 29
+ },
+ "Open_Palm": {
+  "frames": 91,
+  "hand_px_median": 226.1,
+  "hand_px_max": 297.9,
+  "score_median": 0.637,
+  "frames_score_below_0.6": 10
+ },
+ "Closed_Fist": {
+  "frames": 18,
+  "hand_px_median": 29.7,
+  "hand_px_max": 36.2,
+  "score_median": 0.591,
+  "frames_score_below_0.6": 11
+ },
+ "confirm_events": {
+  "yes": 16,
+  "no": 14
+ },
+ "face_recognition_events": 0,
+ "finding": "faces were large enough but recognition had stopped: FACE_MAX_CHECKS was used up by checks with no face"
+}

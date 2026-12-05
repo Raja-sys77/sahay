@@ -222,6 +222,8 @@ class FaceRecognizer:
         self.face_thresh: float = float(_cfg_get(face_cfg, "FACE_THRESH", 0.363))
         self.face_recheck_s: float = float(_cfg_get(face_cfg, "FACE_RECHECK_S", 1.0))
         self.face_max_checks: int = int(_cfg_get(face_cfg, "FACE_MAX_CHECKS", 10))
+        self.absent_reset_s: float = float(_cfg_get(face_cfg, "FACE_ABSENT_RESET_S", 5.0))
+        self._absent_since: Optional[float] = None
         self.unknown_confirm_n: int = int(_cfg_get(face_cfg, "UNKNOWN_CONFIRM_N", 3))
 
         enrolled_src = _cfg_get(raw_cfg, "enrolled", None)
@@ -484,14 +486,27 @@ class FaceRecognizer:
         ts: float,
         person_zones: Optional[List[Optional[str]]] = None,
     ) -> List[Dict[str, Any]]:
-        """Run face recognition on upper-60% padded crops of person_boxes."""
+        """Run face recognition on upper-60% padded crops of person_boxes.
+
+        Call it for empty rooms too: after FACE_ABSENT_RESET_S without a person the visit ends.
+        A shorter gap is treated as a missed detection, so a visitor is not announced twice.
+        """
         if not person_boxes:
-            self.reset_state()
+            if self._absent_since is None:
+                self._absent_since = float(ts)
+            elif float(ts) - self._absent_since >= self.absent_reset_s:
+                self.reset_state()
             return []
+        if self._absent_since is not None and float(ts) - self._absent_since >= self.absent_reset_s:
+            self.reset_state()
+        self._absent_since = None
 
         count = len(person_boxes)
         new_person = count > self._active_count
         self._active_count = count
+
+        if new_person:
+            self._total_checks = 0
 
         if new_person and self._recognized:
             # A new person arrived in the room; re-evaluate identity.
@@ -513,7 +528,6 @@ class FaceRecognizer:
                 return []
 
         self._last_check_ts = float(ts)
-        self._total_checks += 1
 
         frame_h, frame_w = frame.shape[:2]
         emitted: List[Dict[str, Any]] = []
@@ -530,6 +544,10 @@ class FaceRecognizer:
             if emb is None:
                 continue
 
+            if not saw_any_face:
+                # Only checks that found a face use up FACE_MAX_CHECKS: a back turned or a far
+                # seat for ten seconds must not end recognition for the rest of the visit.
+                self._total_checks += 1
             saw_any_face = True
             zone = person_zones[idx] if (person_zones is not None and idx < len(person_zones)) else None
             matched, score = match_embedding(emb, self.gallery, self.face_thresh)
