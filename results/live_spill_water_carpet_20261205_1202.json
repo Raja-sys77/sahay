@@ -1,0 +1,14 @@
+{
+ "platform": "jetson",
+ "kind": "water on a patterned carpet, floor-change detection (layer 1)",
+ "date": "2026-12-05",
+ "detected_by_runtime": false,
+ "hazards_in_state": [],
+ "first_patch": "already wet when first looked at, so it was most likely part of the stored reference",
+ "second_pour": "reported by the user; compared with a frame saved at 11:59:27",
+ "camera_shift_px": 0.0,
+ "newly_darkened": "no area on the carpet darker by more than 15 grey levels (blurred); only a faint ring around the first patch",
+ "offline_layer1": {"candidates": [], "global_changed_fraction": 0.28, "note": "single-frame reference, so noisier than the runtime's 30-frame median"},
+ "conclusion": "water detection on this carpet was not demonstrated",
+ "limits": "pour amount and place not measured; one attempt, not a trial"
+}
