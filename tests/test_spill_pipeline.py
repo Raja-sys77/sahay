@@ -34,6 +34,10 @@ from tools.capture_spill import save_image_and_sidecar
 from tools.label_crops import apply_labels_to_manifest, compute_inter_annotator_agreement
 
 
+# Fixed 640x480 calibration for the generated 640x480 frames; config/zones.yaml follows the site camera.
+ZONES_480 = "tests/fixtures/zones_640x480.yaml"
+
+
 def _make_textured_floor(h: int = 480, w: int = 640, seed: int = 7) -> np.ndarray:
     """Create a deterministic patterned matte-tile floor image (BGR uint8)."""
     rng = np.random.default_rng(seed)
@@ -115,9 +119,9 @@ def test_layer1_spill_detection_person_mask_lighting_and_persistence():
     cfg["REF_FRAMES"] = 3
     cfg["PERSIST_S"] = 3.0
 
-    zones = load_grounding_from_zones_config("config/zones.yaml")
+    zones = load_grounding_from_zones_config(ZONES_480)
     # Build floor detector using Stage 3 zones.yaml
-    l1 = FloorChangeDetector(cfg, zones_cfg="config/zones.yaml")
+    l1 = FloorChangeDetector(cfg, zones_cfg=ZONES_480)
 
     empty = _make_textured_floor()
     # Collect 3 stable empty reference frames
@@ -202,7 +206,7 @@ def test_spill_detector_lifecycle_repeat_cleared_and_shadow_drop():
     # 1. Classifier disabled -> emits kind="unknown", conf=None
     cfg_disabled = dict(cfg)
     cfg_disabled["classifier"] = dict(cfg["classifier"], enabled=False)
-    det = SpillDetector(cfg_disabled, zones_cfg="config/zones.yaml")
+    det = SpillDetector(cfg_disabled, zones_cfg=ZONES_480)
     det.start()
 
     empty = _make_textured_floor()
@@ -237,7 +241,7 @@ def test_spill_detector_lifecycle_repeat_cleared_and_shadow_drop():
     det.stop()
 
     # 2. Shadow_light suppression & low-confidence fallback in SpillDetector
-    det2 = SpillDetector(cfg, zones_cfg="config/zones.yaml")
+    det2 = SpillDetector(cfg, zones_cfg=ZONES_480)
     det2.start()
     det2.layer1.set_reference(empty, ts=0.0)
 
@@ -270,7 +274,7 @@ def test_config_spill_yaml_classifier_disabled_emits_unknown():
     raw_cfg["REF_FRAMES"] = 2
     raw_cfg["PERSIST_S"] = 3.0
 
-    det = SpillDetector(raw_cfg, zones_cfg="config/zones.yaml")
+    det = SpillDetector(raw_cfg, zones_cfg=ZONES_480)
     det.start()
     assert det.classifier.enabled is False
 
