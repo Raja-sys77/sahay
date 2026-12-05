@@ -1,8 +1,8 @@
 person:
   # tensorrt on the board. onnxruntime only as a deliberate choice; it is logged.
   backend: tensorrt
-  engine: models/yolox/yolox_nano_416_fp16.engine
-  onnx: models/yolox/yolox_nano.onnx
+  engine: models/yolox/yolox_tiny_416_fp16.engine
+  onnx: models/yolox/yolox_tiny.onnx
   PERSON_FPS: 20
   PERSON_CONF: 0.45
   PERSON_NMS: 0.45

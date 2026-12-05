@@ -1,0 +1,25 @@
+{
+ "platform": "jetson",
+ "test": "person_detector_nano_vs_tiny_live",
+ "utc": "2026-12-05T05:21:09Z",
+ "method": "the same 150 live 1280x720 camera frames through both TensorRT FP16 engines; frames not stored",
+ "PERSON_CONF": 0.45,
+ "nano": {
+  "boxes_per_frame": {
+   "0": 1,
+   "1": 72,
+   "2": 77
+  },
+  "median_conf": 0.79,
+  "process_ms_median": 19.5
+ },
+ "tiny": {
+  "boxes_per_frame": {
+   "1": 150
+  },
+  "median_conf": 0.75,
+  "process_ms_median": 25.8
+ },
+ "boxes_over_70pct_of_frame": 0,
+ "note": "one short scene; not a labelled accuracy trial (no mAP)"
+}
