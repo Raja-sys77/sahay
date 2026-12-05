@@ -530,3 +530,45 @@ def test_brain_stall_does_not_declare_healthy_processes_dead(tmp_path, monkeypat
     rows = _audit(tmp_path)
     assert any(r.get("event") == "brain_stall" for r in rows)
     assert not any(r.get("action") == "enter_safe_idle" and "watchdog_dead" in str(r.get("result")) for r in rows)
+
+
+@pytest.mark.parametrize("load_max, expect_dead", [(30.0, False), (0.6, True)])
+def test_process_still_loading_after_checks_pass(tmp_path, load_max, expect_dead):
+    """Seen on the Jetson: every boot check passed while p_gesture was still loading MediaPipe.
+    It is waited for (SAHAY stays in safe idle), and declared dead only after BOOT_LOAD_MAX_S."""
+    cfg = _fast_cfg()
+    timings = dataclasses.replace(cfg.policy.timings, DEAD_AFTER_S=0.3, BOOT_LOAD_MAX_S=load_max)
+    cfg = dataclasses.replace(cfg, policy=dataclasses.replace(cfg.policy, timings=timings))
+    events_q: "queue.Queue[Dict[str, Any]]" = queue.Queue()
+    io_q: "queue.Queue[Dict[str, Any]]" = queue.Queue()
+    stop = threading.Event()
+    t = threading.Thread(
+        target=procs.run_brain,
+        args=(cfg, events_q, queue.Queue(), io_q, queue.Queue(), SECRET, stop, ["p_io", "p_gesture"], str(tmp_path)),
+        daemon=True,
+    )
+    t.start()
+    rings: List[str] = []
+    tick = threading.Event()
+
+    def _beat(names, seconds):
+        end = time.monotonic() + seconds
+        while time.monotonic() < end:
+            for p in names:
+                events_q.put(make_event("heartbeat", {"proc": p, "loop_hz": 20.0}, source=p, seq=1))
+            rings.extend(_rings(_drain(io_q)))
+            tick.wait(0.05)
+
+    try:
+        for check in BOOT_CHECKS:
+            events_q.put(_self_test(check, True))
+        _beat(["p_io"], 1.5)
+        assert "idle" not in rings  # never active while a process is unheard
+        if not expect_dead:
+            _beat(["p_io", "p_gesture"], 1.0)
+    finally:
+        stop.set()
+        t.join(timeout=3.0)
+    dead = any("watchdog_dead:p_gesture" in str(r.get("result")) for r in _audit(tmp_path))
+    assert dead is expect_dead
+    assert ("idle" in rings) is (not expect_dead)

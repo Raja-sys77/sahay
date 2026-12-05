@@ -48,6 +48,7 @@ class TimingsConfig:
     TOKEN_TTL_S: float = 2.0
     HEARTBEAT_S: float = 1.0
     DEAD_AFTER_S: float = 3.0
+    BOOT_LOAD_MAX_S: float = 60.0  # a process that never heartbeats is dead after this
 
 
 @dataclass(frozen=True)
@@ -296,7 +297,7 @@ def load_policy_yaml(path_or_str: str, is_content: bool = False) -> PolicyConfig
         # 0 would switch off the §8.3 "yes and no within the window -> no" safety rule.
         raise ConfigValidationError("timing 'CONFLICT_WINDOW_S' must be > 0 (spec §8.3: 0.5 s)")
 
-    for opt_t in ("T_MANUAL_HOLD", "T_GREET", "T_BOOT_STABLE", "TOKEN_TTL_S", "HEARTBEAT_S", "DEAD_AFTER_S"):
+    for opt_t in ("T_MANUAL_HOLD", "T_GREET", "T_BOOT_STABLE", "TOKEN_TTL_S", "HEARTBEAT_S", "DEAD_AFTER_S", "BOOT_LOAD_MAX_S"):
         if opt_t in timings_raw and float(timings_raw[opt_t]) < 0:
             raise ConfigValidationError(f"timing '{opt_t}' must be non-negative")
 
@@ -363,6 +364,7 @@ def load_policy_yaml(path_or_str: str, is_content: bool = False) -> PolicyConfig
             TOKEN_TTL_S=float(timings_raw.get("TOKEN_TTL_S", 2.0)),
             HEARTBEAT_S=float(timings_raw.get("HEARTBEAT_S", 1.0)),
             DEAD_AFTER_S=float(timings_raw.get("DEAD_AFTER_S", 3.0)),
+            BOOT_LOAD_MAX_S=float(timings_raw.get("BOOT_LOAD_MAX_S", 60.0)),
         ),
         thresholds=ThresholdsConfig(
             AREA_MIN=float(thresh_raw["AREA_MIN"]),
