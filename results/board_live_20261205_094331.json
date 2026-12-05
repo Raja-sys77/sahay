@@ -1,0 +1,32 @@
+{
+ "platform": "jetson",
+ "test": "live_pipeline_snapshot",
+ "utc": "2026-12-05T04:13:31Z",
+ "commit": "3251db8",
+ "command": "-m board.runtime.main --profile demo --no-esp32 --no-lidar (started from the web app on the board)",
+ "frame_source": "live USB camera, 640x360",
+ "audio": "USB-C headset (AB13X) via PULSE_SOURCE/PULSE_SINK",
+ "safe_idle": false,
+ "process_loop_hz": {
+  "p_io": 19.88,
+  "p_audio": 31.01,
+  "p_capture": 29.41,
+  "p_vision": 6.6,
+  "p_gesture": 0.0
+ },
+ "board": {
+  "temp_c_max": 47.2,
+  "ram_used_mb": 1796,
+  "ram_total_mb": 7607,
+  "load_1m": 0.44,
+  "cpus": 6,
+  "platform": "jetson"
+ },
+ "typed_command": {
+  "text": "lights on",
+  "source": "dashboard",
+  "said": "I couldn't do that.",
+  "result": "io_not_executed: device not connected"
+ },
+ "not_tested": "live voice, speaker audibility, gesture, face recognition, spill"
+}
