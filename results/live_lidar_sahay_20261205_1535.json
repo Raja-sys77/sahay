@@ -1,0 +1,19 @@
+{
+ "platform": "jetson",
+ "kind": "LiDAR through SAHAY, informal presence check in an occupied lab",
+ "code_commit": "78fca42",
+ "process": {"p_io_loop_hz": 10.4, "faults_at_start": 0, "bins_with_return_one_scan": 203},
+ "reference": {"scans": 100, "bins_with_value": 358},
+ "idle_check_no_test_running": [
+  {"seconds": 30, "samples": 59, "samples_present": 54},
+  {"seconds": 60, "samples": 117, "samples_present": 53}
+ ],
+ "test": {
+  "asked": "wave an object on the sensor's right side (50-130 deg) three times, 10 s in and 10 s out",
+  "result": "NOT PASSED",
+  "right_side_detections_in_first_minute": 0,
+  "observed": "detections closer than 350 mm appeared at about 190-300 deg in episodes starting 15:32:29, 15:33:22 and 15:34:25; their timing against the waves was not recorded, so they cannot be attributed to the test"
+ },
+ "not_measured": "presence accuracy, false-alarm rate, obstacle detection (walkway sector blocked by an object about 0.3 m away), distance accuracy",
+ "caveat": "other people were in the room near the sensor"
+}
