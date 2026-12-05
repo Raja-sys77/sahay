@@ -26,4 +26,4 @@ face:
   FACE_RECHECK_S: 1
   FACE_MAX_CHECKS: 10   # after this many unchanged checks, look three times less often
   FACE_ABSENT_RESET_S: 5
-  UNKNOWN_CONFIRM_N: 3
+  UNKNOWN_CONFIRM_N: 5   # 3 announced a stranger from a partly hidden face (false large person box)
