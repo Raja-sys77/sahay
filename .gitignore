@@ -58,3 +58,7 @@ models/piper/*.onnx.json
 
 # web app build tooling (the built webapp/dist is committed)
 webapp/ui/node_modules/
+
+# local media, never committed
+demo photos/
+hardware/spill_illustration.png
