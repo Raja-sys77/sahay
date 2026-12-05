@@ -52,7 +52,8 @@ all tokens. If a device is not connected, it says it couldn't do that.
 **Designed, integration pending**
 - ESP32 hub: IR control of the AC, lamp, LED ring, temperature sensor, hardware STOP
   (firmware compiles; not yet run on hardware)
-- 2D LiDAR presence and obstacle mapping (code written; no sensor connected yet)
+- 2D LiDAR presence and obstacle mapping (a sensor streaming LDROBOT-format data is read on the Jetson
+  and drawn on the dashboard map; the one informal presence test did not pass, obstacle detection is untested)
 - Liquid-spill recognition (a classifier is trained but does not yet work on real floors)
 
 ## Results
@@ -128,7 +129,7 @@ Setup and trials, in order: `tools/calibrate_floor.py` (4 tape markers plus a ch
 We are committed to completing these after the Stage 3 submission:
 
 1. Connect the ESP32 hub and verify AC and lamp control by voice.
-2. Connect the LiDAR and calibrate zones.
+2. Validate LiDAR presence and obstacle detection, and calibrate zones.
 3. Collect real floor data and retrain spill recognition.
 4. Run accuracy and false-alarm trials.
 5. Build the enclosures and test in homes with consenting users.
