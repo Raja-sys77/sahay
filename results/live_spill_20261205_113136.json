@@ -1,0 +1,43 @@
+{
+ "platform": "jetson",
+ "test": "live_spill_ask_confirm",
+ "utc": "2026-12-05T06:01:36Z",
+ "calibration": "approximate, board only, no floor marks (areas are not measurements)",
+ "classifier": "disabled (layer 1 floor change only)",
+ "object": "a dark drinking bottle placed on the floor",
+ "view_shift_during_run_px": 0.0,
+ "empty_floor": "about 35 s after active: no hazard",
+ "detected": true,
+ "hazard": {
+  "kind": "unknown",
+  "zone": "walkway",
+  "area_cm2_approx": 503,
+  "bbox_1280x720": [
+   668,
+   544,
+   86,
+   155
+  ]
+ },
+ "asked": "Something is on the floor in the walkway. Please be careful. Shall I turn on the light? (once a person was in view)",
+ "answer": {
+  "channel": "voice",
+  "value": "yes",
+  "conf": 1.0,
+  "answer_ms": 9678
+ },
+ "audit": {
+  "tier": 1,
+  "confirmed_by": "voice",
+  "executed": false,
+  "result": "device not connected"
+ },
+ "heard_wrong_line": "'Turning on the light.' was said before 'I couldn't do that.'; fixed after this run",
+ "trials": 1,
+ "not_measured": [
+  "liquid spill",
+  "'no' answer",
+  "thumbs-up answering a live question",
+  "detection rate"
+ ]
+}

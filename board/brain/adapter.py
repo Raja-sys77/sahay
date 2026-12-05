@@ -195,6 +195,14 @@ class BrainAdapter:
             return text, prompt_id
         return self.prompts.render("failed"), "failed"
 
+    def _say_device_done(self, prompt_id: str, plan_id: str, now: float, **fields: Any) -> None:
+        """"Turning on ..." after a confirmed Tier 1 action. Without the ESP32 hub nothing will
+        happen: nothing is said here, and the "not connected" reply to the command says so."""
+        if not self.context.esp32_connected:
+            return
+        self._send_say(self.prompts.render(prompt_id, **fields), prompt_id=prompt_id, plan_id=plan_id,
+                       tier=1, now=now)
+
     def _send_lamp(
         self,
         on: bool,
@@ -655,26 +663,14 @@ class BrainAdapter:
                     True, plan_id=plan.plan_id, tier=1, now=now, existing_token=self.fsm.issued_token
                 )
                 self.context.lamp_state = True
-                self._send_say(
-                    self.prompts.render("lamp_on_done"),
-                    prompt_id="lamp_on_done",
-                    plan_id=plan.plan_id,
-                    tier=1,
-                    now=now,
-                )
+                self._say_device_done("lamp_on_done", plan.plan_id, now)
             elif plan.action == "ir_send":
                 code = str(plan.action_args.get("code", f"ac_{self.policy_cfg.thresholds.AC_TARGET}"))
                 self._actuating_cmd_id = self._send_ir(
                     code, plan_id=plan.plan_id, tier=1, now=now, existing_token=self.fsm.issued_token
                 )
                 target = code.replace("ac_", "")
-                self._send_say(
-                    self.prompts.render("ac_set_done", target=target),
-                    prompt_id="ac_set_done",
-                    plan_id=plan.plan_id,
-                    tier=1,
-                    now=now,
-                )
+                self._say_device_done("ac_set_done", plan.plan_id, now, target=target)
             return
 
         if state == FSMState.ACTUATING and self._actuating_dispatched:
