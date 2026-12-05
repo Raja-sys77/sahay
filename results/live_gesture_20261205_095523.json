@@ -1,0 +1,30 @@
+{
+ "platform": "jetson",
+ "test": "live_gesture",
+ "utc": "2026-12-05T04:25:23Z",
+ "method": "separate reader of the live camera frames, gesture enabled continuously; distances not measured",
+ "fps": 9.4,
+ "thresholds": {
+  "input_width": 320,
+  "HAND_MIN_PX": 40,
+  "GESTURE_MIN_SCORE": 0.6,
+  "GESTURE_STABLE_N": 5
+ },
+ "Thumb_Up": {
+  "frames": 97,
+  "hand_px_median": 42.0,
+  "hand_px_max": 111.9,
+  "frames_at_or_above_HAND_MIN_PX": 65
+ },
+ "Open_Palm": {
+  "frames": 90,
+  "hand_px_median": 65.7,
+  "hand_px_max": 146.5,
+  "frames_at_or_above_HAND_MIN_PX": 66
+ },
+ "confirm_events": {
+  "yes": 12,
+  "no": 12
+ },
+ "note": "hands below about 40 px (in the 320 px wide input) were seen by MediaPipe but rejected by HAND_MIN_PX"
+}

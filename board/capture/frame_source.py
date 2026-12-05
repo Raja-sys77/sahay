@@ -17,7 +17,8 @@ import logging
 import os
 import struct
 import time
-from multiprocessing import shared_memory
+import multiprocessing
+from multiprocessing import resource_tracker, shared_memory
 from typing import Optional, Tuple
 import numpy as np
 
@@ -86,6 +87,9 @@ class BoardLock:
         self.release()
 
 
+_OWNED_HERE: set = set()  # segments this process writes
+
+
 class FrameSharedMemoryWriter:
     """Single-writer lock-free shared-memory frame publisher."""
 
@@ -107,6 +111,7 @@ class FrameSharedMemoryWriter:
         self._open_shm()
 
     def _open_shm(self) -> None:
+        _OWNED_HERE.add(self.shm_name)
         try:
             existing = shared_memory.SharedMemory(name=self.shm_name, create=False)
             if existing.size >= self.total_bytes:
@@ -216,6 +221,11 @@ class FrameSource:
     def _init_source(self) -> None:
         if self.mode == "shared":
             self._shm = shared_memory.SharedMemory(name=self.shm_name, create=False)
+            # Python 3.10 also registers readers with the resource tracker, so a separate program
+            # (a tool, the web app) would delete the live segment when it exits. The runtime's own
+            # child processes share the writer's tracker and must keep the registration.
+            if multiprocessing.parent_process() is None and self.shm_name not in _OWNED_HERE:
+                resource_tracker.unregister(self._shm._name, "shared_memory")
             return
 
         if self.mode == "camera":

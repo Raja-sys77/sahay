@@ -36,7 +36,6 @@ import threading
 import time
 from http.cookies import SimpleCookie
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from multiprocessing import resource_tracker
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 from urllib.parse import parse_qs, urlparse
@@ -234,8 +233,6 @@ class FrameFeed:
 
     def _attach(self) -> None:
         self._src = FrameSource(mode="shared", shm_name=self.shm_name)
-        # Python 3.10 would otherwise delete the segment when the web app exits.
-        resource_tracker.unregister(self._src._shm._name, "shared_memory")
         self._seq, self._changed = -1, time.monotonic()
 
     def read(self) -> Optional[np.ndarray]:

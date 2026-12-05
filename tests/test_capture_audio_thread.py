@@ -92,3 +92,23 @@ def test_a_failing_microphone_makes_capture_fail_loudly(monkeypatch):
                 svc.step()
     finally:
         svc.stop()
+
+
+def test_separate_reader_process_does_not_delete_the_frame_buffer():
+    """Seen on the Jetson: a one-off script that read camera frames removed /dev/shm/sahay_frame on exit."""
+    import subprocess
+    import sys
+    import uuid
+    from multiprocessing import shared_memory
+
+    from board.capture.frame_source import FrameSharedMemoryWriter
+
+    name = f"sahay_test_{uuid.uuid4().hex[:8]}"
+    writer = FrameSharedMemoryWriter(shm_name=name, width=8, height=8)
+    try:
+        code = f"from board.capture.frame_source import FrameSource; FrameSource(mode='shared', shm_name='{name}').close()"
+        done = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, timeout=60)
+        assert done.returncode == 0, done.stderr
+        shared_memory.SharedMemory(name=name, create=False).close()  # still there
+    finally:
+        writer.close()

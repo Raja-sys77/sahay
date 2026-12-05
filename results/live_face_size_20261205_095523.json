@@ -1,0 +1,14 @@
+{
+ "platform": "jetson",
+ "test": "live_face_size",
+ "utc": "2026-12-05T04:25:23Z",
+ "method": "YuNet on full 640x360 live frames for 8 s with people seated at the desk; distance not measured; numbers only",
+ "frames": 34,
+ "faces": 55,
+ "face_width_px_range": [
+  23,
+  32
+ ],
+ "FACE_MIN_PX": 60,
+ "result": "no face reached FACE_MIN_PX, so recognition never ran in this session"
+}
